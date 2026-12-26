@@ -363,9 +363,7 @@ def test_rx_polarity_recovers_ox_mode(sense, mode):
             for part, value in (("i", z.real), ("q", z.imag))
         }
     )
-    array = CadiArray(
-        lat=45.0, lon=0.0, diagonal_m=30.0, rx_polarity={2: -1, 3: -1}
-    )
+    array = CadiArray(lat=45.0, lon=0.0, diagonal_m=30.0, rx_polarity={2: -1, 3: -1})
     iq = map_file_iq_to_physical_rx(row, array)
     found, phase_deg = classify_ox_mode(iq, array)
     assert found == mode
