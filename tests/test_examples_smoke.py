@@ -87,3 +87,19 @@ def test_ionogram_filter_wi937_example_runs(monkeypatch, tmp_path):
     figs = tmp_path / "docs" / "examples" / "figures"
     for name in ("ionogram_filter_wi937.png", "ionogram_filter_wi937_riq_power.png"):
         assert (figs / name).stat().st_size > 0
+
+
+def test_vision_scaler_example_runs(monkeypatch, tmp_path):
+    """Run examples/digisonde/vision_scaler.py on its made-up ionograms."""
+    pytest.importorskip("cv2", reason="needs pynasonde[digisonde-scaler]")
+    pytest.importorskip("scipy", reason="needs pynasonde[digisonde-scaler]")
+    for name in ("VISION_GLOB", "VISION_GYRO", "VISION_DIP", "VISION_OFFSET_KM"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.chdir(tmp_path)
+    runpy.run_path(
+        str(PROJECT_ROOT / "examples/digisonde/vision_scaler.py"), run_name="__main__"
+    )
+    assert (tmp_path / "tmp" / "vision_scaled_example.csv").stat().st_size > 0
+    figs = tmp_path / "docs" / "examples" / "figures"
+    assert (figs / "vision_steps.png").stat().st_size > 0
+    assert (figs / "vision_day.png").stat().st_size > 0

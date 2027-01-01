@@ -13,5 +13,22 @@
             - SaoSummaryPlots
             - SkySummaryPlots
             - RsfIonogram
+            - plot_ionogram_steps
+            - plot_day_comparison
             - search_color_schemes
 
+## Style
+
+Colors, sizes and axes of the figures, in one place.
+
+::: pynasonde.plot_style
+    handler: python
+    options:
+        show_root_heading: true
+        show_source: true
+        members:
+            - plot_style
+            - open_frame
+            - horizontal_grid
+            - even_ticks
+            - legend_above

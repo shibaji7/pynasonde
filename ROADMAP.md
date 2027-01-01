@@ -62,6 +62,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 | CADI MD2/MD4 (`digisonde.cadi`) | ✅ | Reader, extractor, plots |
 | Raw IQ pipeline (`digisonde.raw`) | ✅ | |
 | Autoscaler (`digisonde.scaler`) | ✅ | New in 2.0. Needs the `digisonde-scaler` extra (scikit-learn); tested on synthetic data and two bundled RSF files |
+| Day scaler (`digisonde.scaler.vision`) | ✅ | New in 2.0. OpenCV, Viterbi and physics; tested on made-up ionograms. foF2 is often too high in spread F |
 | DIDBase connector (`digisonde.didbase`) | ✅ | Needs `digisonde-db`; the live login test is opt-in (`make test-live`) |
 | Plotting (`SaoSummaryPlots`, `RsfIonogram`, ...) | ✅ | Works on Matplotlib 3.11 |
 

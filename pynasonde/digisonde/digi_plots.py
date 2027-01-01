@@ -8,13 +8,20 @@ parsers and analyses. The main classes are:
 - ``SkySummaryPlots``: polar/skymap plotting helpers and drift plots.
 - ``RsfIonogram``: RSF-format ionogram renderer.
 
+Two functions show results of ``pynasonde.digisonde.scaler.vision``:
+``plot_ionogram_steps`` (from the raw echoes to the trace) and ``plot_day_comparison``
+(values through a day beside those of another source).
+
 Each class accepts pandas DataFrames produced by the library parsers and
 offers simple, documented methods for common visualizations.
 """
 
+from __future__ import annotations
+
 import datetime as dt
+from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 import matplotlib.dates as mdates
 import matplotlib.patches as mpatches
@@ -23,8 +30,14 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.dates import DateFormatter
+from matplotlib.lines import Line2D
 
 import pynasonde.digisonde.digi_utils as utils
+from pynasonde import plot_style as ps
+
+if TYPE_CHECKING:
+    from pynasonde.digisonde.scaler.vision.grid import EchoGrid
+    from pynasonde.digisonde.scaler.vision.trace import IonogramTrace
 
 DATE_FORMAT: str = r"$%H^{%M}$"
 
@@ -2250,3 +2263,194 @@ class CadiIonogram(DigiPlots):
             text=text,
             del_ticks=del_ticks,
         )
+
+
+_CRITICAL = {"foE": "E", "foF1": "F1", "foF2": "F2"}
+
+
+def plot_ionogram_steps(
+    echoes: Sequence[EchoGrid],
+    traces: Sequence[IonogramTrace],
+    titles: Sequence[str],
+    values: Sequence[Mapping[str, float]] | None = None,
+    other: Sequence[Mapping[str, float]] | None = None,
+    *,
+    other_label: str = "Autoscaled",
+    frequency_lim: tuple[float, float] = (1.5, 13.0),
+    height_lim: tuple[float, float] = (80.0, 700.0),
+) -> plt.Figure:
+    """Show how traces are found, one row for each ionogram.
+
+    Left the raw echoes, in the middle the image after OpenCV and the physical rules,
+    right the trace with its critical frequencies.
+
+    Args:
+        echoes: The ionograms.
+        traces: Their traces, from ``trace_ionogram``.
+        titles: Title of each row, for example station, date and time.
+        values: For each ionogram ``foE``, ``foF1`` and ``foF2`` in MHz; missing or nan
+            values are not drawn.
+        other: The same from another source, drawn as dashed lines.
+        other_label: Name of the other source in the legend.
+        frequency_lim: Frequency axis (MHz).
+        height_lim: Height axis (km).
+
+    Returns:
+        The figure. Save it with ``fig.savefig(path, dpi=170)`` or more.
+
+    Raises:
+        ValueError: If the inputs are empty or differ in length.
+    """
+    rows = len(echoes)
+    values = [{}] * rows if values is None else values
+    other = [{}] * rows if other is None else other
+    if not rows or any(len(x) != rows for x in (traces, titles, values, other)):
+        raise ValueError("give one trace, title and set of values for each ionogram")
+    shown, has_other = set(), False
+    with ps.plot_style():
+        size = (ps.WIDTH_IN, 0.24 + 2.22 * rows)
+        fig, axes = plt.subplots(
+            rows, 3, figsize=size, sharex=True, sharey=True, squeeze=False
+        )
+        for r, (e, t) in enumerate(zip(echoes, traces)):
+            i, j = np.nonzero(e.amplitude_db > 0)
+            for c, color in ((0, ps.OTHER_COLOR), (2, ps.ECHO_COLOR)):
+                axes[r, c].scatter(
+                    e.frequency_mhz[i],
+                    e.height_km[j],
+                    s=1.2,
+                    c=color,
+                    lw=0,
+                    rasterized=True,
+                )
+            axes[r, 1].pcolormesh(
+                t.image_mhz,
+                t.image_km,
+                np.ma.masked_equal(t.image, 0).T,
+                cmap=ps.IMAGE_CMAP,
+                vmin=-0.3,
+                vmax=1,
+                rasterized=True,
+            )
+            f2 = ps.LAYER_COLORS["F2"]
+            axes[r, 2].plot(t.frequency_mhz, t.height_km, "o", ms=1.8, color=f2, mew=0)
+            for name, layer in _CRITICAL.items():
+                own, theirs = values[r].get(name), other[r].get(name)
+                if own is not None and np.isfinite(own):
+                    shown.add(name)
+                    axes[r, 2].axvline(
+                        own, color=ps.LAYER_COLORS[layer], lw=ps.LINE_WIDTH
+                    )
+                if theirs is not None and np.isfinite(theirs):
+                    has_other = True
+                    axes[r, 2].axvline(
+                        theirs, color=ps.OTHER_COLOR, lw=ps.OTHER_LINE_WIDTH, ls="--"
+                    )
+            axes[r, 0].set_title(titles[r], loc="left")
+            axes[r, 0].set_ylabel("Virtual height (km)")
+        axes[0, 1].set_title("After OpenCV and the physical rules", loc="left")
+        axes[0, 2].set_title("Viterbi trace", loc="left")
+        for ax in axes.flat:
+            ax.set(xlim=frequency_lim, ylim=height_lim)
+            ps.even_ticks(ax.xaxis, ax.yaxis)
+            ps.open_frame(ax)
+        for ax in axes[-1]:
+            ax.set_xlabel("Frequency (MHz)")
+        handles = [Line2D([], [], marker="o", ls="", ms=3, color=f2)]
+        labels = ["Trace"]
+        for name, layer in _CRITICAL.items():
+            if name in shown:
+                handles.append(Line2D([], [], color=ps.LAYER_COLORS[layer]))
+                labels.append(name)
+        if has_other:
+            handles.append(Line2D([], [], color=ps.OTHER_COLOR, ls="--"))
+            labels.append(other_label)
+        ps.legend_above(fig, handles, labels)
+    return fig
+
+
+def _certain(table: pd.DataFrame, name: str) -> pd.Series:
+    """Values of one column; nan where the table says that they are uncertain."""
+    v = table[name].astype(float).copy()
+    limit = {"foF2": ("off_F2", 0.3), "foE": ("off_E", 0.2)}.get(name)
+    if limit and limit[0] in table:
+        v[table[limit[0]] > limit[1]] = np.nan
+    if name in ("foF1", "hmF1") and "good_F1" in table:
+        v[~table["good_F1"].astype(bool)] = np.nan
+    if name == "hmE" and "E_points" in table:
+        v[~(table["E_points"] >= 3)] = np.nan
+    return v
+
+
+def plot_day_comparison(
+    tables: Mapping[str, pd.DataFrame],
+    other: Mapping[str, pd.DataFrame] | None = None,
+    *,
+    own_label: str = "raw",
+    other_label: str = "Autoscaled",
+    hour_lim: tuple[float, float] = (0.0, 24.0),
+    frequency_lim: tuple[float, float] = (1.5, 13.0),
+    height_lim: tuple[float, float] = (80.0, 360.0),
+) -> plt.Figure:
+    """Compare the values of a day with those of another source, one row per station.
+
+    Critical frequencies are on the left, peak heights on the right. Own values are
+    dots, other values crosses. Uncertain own values are left out: ``off_F2`` above 0.3
+    MHz, ``off_E`` above 0.2 MHz, F1 without ``good_F1``, hmE with fewer than three
+    ``E_points``.
+
+    Args:
+        tables: Title of each row and its table from ``scale_day``, with ``hour`` and
+            any of ``foE``, ``foF1``, ``foF2``, ``hmE``, ``hmF1`` and ``hmF2``.
+        other: Tables of the other source with the same titles and column names; a
+            station may be missing.
+        own_label: What the legend says about the own values.
+        other_label: Name of the other source in the legend.
+        hour_lim: Time axis (UT hours).
+        frequency_lim: Axis of the critical frequencies (MHz).
+        height_lim: Axis of the heights (km).
+
+    Returns:
+        The figure. Save it with ``fig.savefig(path, dpi=170)`` or more.
+
+    Raises:
+        ValueError: If there is no table.
+    """
+    if not tables:
+        raise ValueError("give at least one table")
+    other = other or {}
+    rows = len(tables)
+    span = hour_lim[1] - hour_lim[0]
+    every = next((s for s in (1, 2, 3, 4, 6) if span / s <= 8), 6)
+    with ps.plot_style():
+        size = (ps.WIDTH_IN, 0.24 + 1.87 * rows + 0.1 * (rows == 1))
+        fig, axes = plt.subplots(rows, 2, figsize=size, sharex=True, squeeze=False)
+        for r, (title, table) in enumerate(tables.items()):
+            theirs = other.get(title)
+            for ax, kind in zip(axes[r], ("fo", "hm")):
+                for layer, color in ps.LAYER_COLORS.items():
+                    name = kind + layer
+                    if theirs is not None and name in theirs:
+                        ax.plot(theirs["hour"], theirs[name], **ps.OTHER_MARKER)
+                    if name in table:
+                        v = _certain(table, name)
+                        ax.plot(table["hour"], v, color=color, **ps.OWN_MARKER)
+                ps.even_ticks(ax.yaxis)
+                ps.open_frame(ax)
+                ps.horizontal_grid(ax)
+                ax.set_title(title, loc="left")
+                ax.set_xlim(hour_lim)
+                ax.set_xticks(np.arange(np.ceil(hour_lim[0]), hour_lim[1] + 0.1, every))
+            axes[r, 0].set(ylabel="Frequency (MHz)", ylim=frequency_lim)
+            axes[r, 1].set(ylabel="Height (km)", ylim=height_lim)
+        for ax in axes[-1]:
+            ax.set_xlabel("UT (hours)")
+        handles = [
+            Line2D([], [], marker="o", ls="", color=c) for c in ps.LAYER_COLORS.values()
+        ]
+        labels = [f"{layer} layer, {own_label}" for layer in ps.LAYER_COLORS]
+        if other:
+            handles.append(Line2D([], [], marker="x", ls="", color=ps.OTHER_COLOR))
+            labels.append(other_label)
+        ps.legend_above(fig, handles, labels)
+    return fig

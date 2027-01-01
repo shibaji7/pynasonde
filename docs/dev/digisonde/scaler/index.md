@@ -17,6 +17,7 @@ output is first normalised to a canonical echo schema, then filtered
 | [hmF2](hmF2.md) | `ScaleHmF2` peak height scaling |
 | [presets](presets.md) | Tuning presets and solar parameter sets (`get_viterbi_preset`) |
 | [solar](solar.md) | Solar zenith angle and day/twilight/night regime helpers |
+| [vision](vision.md) | `scale_day`: foE, foF1, foF2, hmE, hmF1 and hmF2 through a day with OpenCV, Viterbi and physics |
 | [postprocess](postprocess.md) | `despike_scaled_parameters` post-processing |
 
 ## Quick start
@@ -35,3 +36,10 @@ result = scale_dataframe_with_preset(
 ```
 
 See the [RSF Viterbi autoscaling example](../../../examples/digisonde/rsf_scaler.md).
+
+## Which scaler?
+
+`scale_dataframe*` scales one echo table at a time. [`scale_day`](vision.md) scales all
+ionograms of a day together, so that one bad sounding is outvoted by its neighbors, and
+also gives true heights and uncertainties. It needs the gyrofrequency and the dip of the
+magnetic field. Example: [a day of ionograms](../../../examples/digisonde/vision_scaler.md).

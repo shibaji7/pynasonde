@@ -94,6 +94,7 @@ nav:
                     - Read/Plot DVL: examples/digisonde/dvl.md
                     - RSF Parse and Inspect: examples/digisonde/rsf.md
                     - RSF Viterbi Autoscaling: examples/digisonde/rsf_scaler.md
+                    - Day Scaling (OpenCV + Viterbi): examples/digisonde/vision_scaler.md
                     - RSF Direction Ionogram + Directogram: examples/digisonde/rsf_direction_ionogram.md
                     - MMM ModMax Ionogram: examples/digisonde/mmm.md
                     - SAO Multi-Record Day-Files: examples/digisonde/sao_multi.md
@@ -123,6 +124,7 @@ nav:
                                 - hmF2: dev/digisonde/scaler/hmF2.md
                                 - presets: dev/digisonde/scaler/presets.md
                                 - solar: dev/digisonde/scaler/solar.md
+                                - vision: dev/digisonde/scaler/vision.md
                                 - postprocess: dev/digisonde/scaler/postprocess.md
                         - Digisonde Datatypes:
                                 - SAO XML: dev/digisonde/datatypes/saoxmldatatypes.md
