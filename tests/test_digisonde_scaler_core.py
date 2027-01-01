@@ -121,3 +121,20 @@ def test_scale_hmf2_calculate_m3000f2() -> None:
     )
 
     assert m3000 > 1.0
+
+
+def test_echoes_without_noise_level_are_kept() -> None:
+    """A canonical table without ``mpa_db`` used to lose every echo."""
+    kwargs = dict(
+        method="viterbi", scaler_kwargs={"min_echoes": 2, "dbscan_min_samples": 1}
+    )
+    with_level = _canonical_echoes()
+    expected = scale_dataframe(with_level, **kwargs)
+    without = scale_dataframe(with_level.drop(columns="mpa_db"), **kwargs)
+    assert without.foF2_mhz == pytest.approx(7.0)
+    assert without.foF2_mhz == expected.foF2_mhz
+
+    below = with_level.copy()
+    below.loc[5, "mpa_db"] = 50.0  # a known level still counts
+    below.loc[:4, "mpa_db"] = np.nan
+    assert scale_dataframe(below, **kwargs).foF2_mhz == pytest.approx(6.0)

@@ -172,7 +172,8 @@ class IonoscaleBase:
             else df.copy()
         )
         if "amplitude_db" in o.columns and "mpa_db" in o.columns:
-            o = o[o["amplitude_db"] >= o["mpa_db"]]
+            # A missing noise level says nothing about the echo, so it is kept.
+            o = o[(o["amplitude_db"] >= o["mpa_db"]) | o["mpa_db"].isna()]
         return o.reset_index(drop=True)
 
     # ------------------------------------------------------------------
