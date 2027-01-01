@@ -11,14 +11,16 @@
 
 ## pynasonde 2.0 scope
 
-Two modules are part of the stable 2.0 analysis API:
+Three modules are part of the stable 2.0 analysis API:
 
 | Module | Processor → Result | Summary |
 |--------|--------------------|---------|
 | [polarization](polarization.md) | `PolarizationClassifier` → `PolarizationResult` | O/X mode separation via PP chirality; configurable sign convention per hemisphere |
 | [scaler](scaler.md) | `IonogramScaler` → `ScaledParameters` | URSI/CCIR parameter scaling: foE, foF1, foF2, h′F, MUF(3000), bootstrap σ |
+| [echo_grid](echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` | foE, foF1, foF2, hmE, hmF1, hmF2 through a day with OpenCV, Viterbi and physics |
 
-Both need only the core install (`pip install pynasonde`).
+The first two need only the core install (`pip install pynasonde`); `echo_grid` needs
+`pip install "pynasonde[vipir]"`.
 
 !!! note "Other analysis modules"
     `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and

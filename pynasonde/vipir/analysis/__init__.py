@@ -28,6 +28,11 @@ scaler
     Automatic ionogram parameter scaling (foF2, foE, h'F, MUF, …).
     :class:`IonogramScaler` → :class:`ScaledParameters`
 
+echo_grid
+    Bridge to the OpenCV and Viterbi scaler in
+    :mod:`pynasonde.digisonde.scaler.vision`: :func:`echo_grid_from_riq` and
+    :func:`echo_grid_from_ngi`.  Needs ``pynasonde[vipir]``.
+
 irregularities
     Small-scale irregularity spectral-index estimation from EP statistics.
     :class:`IrregularityAnalyzer` → :class:`IrregularityProfile`
@@ -47,7 +52,7 @@ es_imaging
 
 pynasonde 2.0 scope
 -------------------
-Only :mod:`polarization` and :mod:`scaler` are part of the 2.0 stable API
+Only :mod:`polarization`, :mod:`scaler` and :mod:`echo_grid` are part of the 2.0 stable API
 (``__all__``).  The remaining modules are unchanged and their 1.x imports
 (``from pynasonde.vipir.analysis import AbsorptionAnalyzer`` etc.) keep
 working, but they are not yet covered by 2.0 docs, examples or extras.
@@ -59,6 +64,8 @@ _LAZY = {
     "PolarizationResult": "pynasonde.vipir.analysis.polarization",
     "IonogramScaler": "pynasonde.vipir.analysis.scaler",
     "ScaledParameters": "pynasonde.vipir.analysis.scaler",
+    "echo_grid_from_riq": "pynasonde.vipir.analysis.echo_grid",
+    "echo_grid_from_ngi": "pynasonde.vipir.analysis.echo_grid",
     # kept for 1.x compatibility, outside the 2.0 scope
     "EsCaponImager": "pynasonde.vipir.analysis.es_imaging",
     "EsImagingResult": "pynasonde.vipir.analysis.es_imaging",
@@ -84,6 +91,8 @@ __all__ = [
     "PolarizationResult",
     "IonogramScaler",
     "ScaledParameters",
+    "echo_grid_from_riq",
+    "echo_grid_from_ngi",
 ]
 
 
