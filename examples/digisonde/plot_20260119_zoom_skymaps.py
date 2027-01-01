@@ -300,7 +300,7 @@ def plot_zoom(
             left_yparams=[fparam],
             right_yparams=[hparam],
             ylabels=[LAYER_LABELS[fparam], LAYER_LABELS[hparam]],
-            xlabel="Time, UT" if is_last else "",
+            xlabel="Time (UT)" if is_last else "",
             left_ylim=[7, 14],
             right_ylim=[80, 400],
             xlim=xlim,

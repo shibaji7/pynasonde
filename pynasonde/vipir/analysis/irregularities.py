@@ -68,6 +68,8 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -148,6 +150,7 @@ class IrregularityProfile:
             f"n_echoes={self.n_echoes_total}"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Two-panel plot: structure function (left) and α profile (right).
 
@@ -163,7 +166,7 @@ class IrregularityProfile:
             Left axes (structure function).
         """
         if ax is None:
-            fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+            fig, axes = plt.subplots(1, 2, figsize=(ps.WIDTH_IN, 2.6))
         else:
             axes = [ax, ax]
 
@@ -173,7 +176,9 @@ class IrregularityProfile:
         if not sf.empty and sf["D_EP_deg2"].notna().any():
             df_mhz = sf["delta_f_mhz"]
             d_ep = sf["D_EP_deg2"]
-            ax0.scatter(df_mhz, d_ep, s=20, color="steelblue", zorder=3, label="D_EP")
+            ax0.scatter(
+                df_mhz, d_ep, s=20, color=ps.LAYER_COLORS["F2"], zorder=3, label="D_EP"
+            )
 
             # Overlay power-law fit
             if not (np.isnan(self.spectral_index) or np.isnan(self.amplitude_coeff)):
@@ -183,7 +188,7 @@ class IrregularityProfile:
                     f_fit,
                     d_fit,
                     "--",
-                    color="tab:red",
+                    color=ps.WARN_COLOR,
                     linewidth=1.5,
                     label=f"α = {self.spectral_index:.2f}",
                 )
@@ -192,7 +197,7 @@ class IrregularityProfile:
             if not np.isnan(self.outer_scale_mhz):
                 ax0.axvline(
                     self.outer_scale_mhz,
-                    color="grey",
+                    color=ps.OTHER_COLOR,
                     linestyle=":",
                     linewidth=1.2,
                     label=f"L_outer = {self.outer_scale_mhz:.3f} MHz",
@@ -203,7 +208,7 @@ class IrregularityProfile:
         ax0.set_xlabel("Δf  (MHz)")
         ax0.set_ylabel("D_EP  (deg²)")
         ax0.set_title("EP structure function")
-        ax0.legend(fontsize=8)
+        ps.light_legend(ax0)
 
         # ── right: α height profile ─────────────────────────────────────
         ax1 = axes[1]
@@ -214,7 +219,7 @@ class IrregularityProfile:
                 valid["spectral_index"],
                 valid["height_bin_km"],
                 "o-",
-                color="darkorange",
+                color=ps.LAYER_COLORS["F1"],
                 ms=4,
             )
         ax1.set_xlabel("Spectral index α")

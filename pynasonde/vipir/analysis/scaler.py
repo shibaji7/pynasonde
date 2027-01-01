@@ -48,6 +48,8 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -137,6 +139,7 @@ class ScaledParameters:
             f"MUF(3000)={self.MUF3000_mhz:.2f} MHz  M(3000)F2={self.M3000F2:.2f}"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Bar chart of the key scaled parameters with uncertainty bars.
 
@@ -147,7 +150,7 @@ class ScaledParameters:
             matplotlib.axes.Axes:
         """
         if ax is None:
-            _, ax = plt.subplots(figsize=(7, 4))
+            _, ax = plt.subplots(figsize=(0.55 * ps.WIDTH_IN, 2.6))
 
         params = {
             "foE": (self.foE_mhz, np.nan),
@@ -164,9 +167,8 @@ class ScaledParameters:
             vals,
             yerr=errs,
             capsize=5,
-            color="steelblue",
-            alpha=0.8,
-            edgecolor="white",
+            width=0.5,
+            color=[ps.layer_color(name) or ps.OTHER_COLOR for name in labels],
         )
         ax.set_xticks(x)
         ax.set_xticklabels(labels)
@@ -175,16 +177,9 @@ class ScaledParameters:
 
         # Annotate h'F2
         if not np.isnan(self.h_prime_F2_km):
-            ax.text(
-                0.98,
-                0.95,
-                f"h'F2 = {self.h_prime_F2_km:.0f} ± "
-                f"{self.h_prime_F2_sigma_km:.0f} km",
-                transform=ax.transAxes,
-                ha="right",
-                va="top",
-                fontsize=9,
-                bbox=dict(boxstyle="round,pad=0.3", fc="lightyellow", ec="grey"),
+            ax.set_title(
+                f"h'F2 = {self.h_prime_F2_km:.0f} ± {self.h_prime_F2_sigma_km:.0f} km",
+                loc="right",
             )
         return ax
 

@@ -28,6 +28,10 @@ Colors, sizes and axes of the figures, in one place.
         show_source: true
         members:
             - plot_style
+            - styled
+            - style_settings
+            - layer_color
+            - text_color_on
             - open_frame
             - horizontal_grid
             - even_ticks

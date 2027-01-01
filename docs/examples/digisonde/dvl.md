@@ -72,7 +72,7 @@ ax.set_xlim([date, date + dt.timedelta(1)])  # Highlight a single-day interval.
 ax = dvlplot.axes[1]
 axt = ax.twinx()  # Overlay virtual height on a secondary axis.
 axt.scatter(dvl_df.datetime, 0.5 * (dvl_df.Hb + dvl_df.Ht), marker="D", s=3, color="m")
-axt.set_ylabel("Virtual Height, km", fontdict={"color": "m"})
+axt.set_ylabel("Virtual height (km)", fontdict={"color": "m"})
 axt.set_ylim(250, 500)
 ax.xaxis.set_major_locator(mdates.HourLocator(interval=6))
 ax.set_xlim([date, date + dt.timedelta(1)])

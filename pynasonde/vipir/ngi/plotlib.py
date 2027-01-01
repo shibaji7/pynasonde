@@ -12,9 +12,12 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.dates import DateFormatter
 
 import pynasonde.vipir.ngi.utils as utils
+from pynasonde import plot_style as ps
 
 COLOR_MAPS = SimpleNamespace(
     **dict(
+        Sequential=ps.SEQUENTIAL,
+        Diverging=ps.DIVERGING,
         Inferno=LinearSegmentedColormap.from_list(
             "inferno",
             [
@@ -25,7 +28,7 @@ COLOR_MAPS = SimpleNamespace(
                 (0.8, "#FFFF00"),  # yellow
                 (1.0, "#FFFFAA"),  # pale yellow
             ],
-        )
+        ),
     )
 )
 
@@ -49,7 +52,7 @@ class Ionogram(object):
         fig_title: str = "",
         nrows: int = 2,
         ncols: int = 3,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (6, 3),
     ):
         """Initialize the figure canvas and subplot grid.
@@ -59,44 +62,45 @@ class Ionogram(object):
             fig_title: Title added above the first subplot.
             nrows: Number of subplot rows.
             ncols: Number of subplot columns.
-            font_size: Base font size applied through `utils.setsize`.
+            font_size: Base font size in points.
             figsize: Base width/height (in inches) of a single subplot.
         """
         self.dates = dates
         self.ncols = ncols
         self.nrows = nrows
-        self.fig, self.axes = plt.subplots(
-            figsize=(figsize[0] * ncols, figsize[1] * nrows),
-            dpi=300,
-            nrows=nrows,
-            ncols=ncols,
-        )  # Size for website
+        with ps.plot_style(font_size):
+            self.fig, self.axes = plt.subplots(
+                figsize=(figsize[0] * ncols, figsize[1] * nrows),
+                dpi=300,
+                nrows=nrows,
+                ncols=ncols,
+            )  # Size for website
         if type(self.axes) == list or type(self.axes) == np.ndarray:
             self.axes = self.axes.ravel()
         self.fig_title = fig_title
         self.font_size = font_size
-        utils.setsize(font_size)
         self._num_subplots_created = 0
         return
 
+    @ps.styled
     def add_ionogram(
         self,
         frequency: np.array,
         height: np.array,
         value: np.array,
         mode: str = "O",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [50, 800],
         xlim: List[float] = [1, 22],
         add_cbar: bool = False,
-        cbar_label: str = "{}-mode Power, dB",
-        cmap: Union[str, LinearSegmentedColormap] = COLOR_MAPS.Inferno,
+        cbar_label: str = "{}-mode power (dB)",
+        cmap: Union[str, LinearSegmentedColormap] = ps.SEQUENTIAL,
         prange: List[float] = [5, 70],
         xticks: List[float] = [1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0],
         text: str = None,
         del_ticks: bool = True,
-        txt_color: str = "w",
+        txt_color: str = None,
     ) -> None:
         """Render a single ionogram heatmap into the next subplot slot.
 
@@ -116,6 +120,7 @@ class Ionogram(object):
             xticks: Explicit tick positions shown when `del_ticks` is False.
             text: Optional annotation placed inside the axes.
             del_ticks: Remove axis ticks for a cleaner grid layout.
+            txt_color: Color of the annotation; by default one readable on `cmap`.
 
         Returns:
             Matplotlib axes instance that received the plot.
@@ -141,7 +146,7 @@ class Ionogram(object):
         )
         if np.logical_not(del_ticks):
             ax.set_xticks(np.log10(xticks))
-            ax.set_xticklabels(xticks)
+            ax.set_xticklabels([f"{x:g}" for x in xticks])
         if text:
             ax.text(
                 0.05,
@@ -150,19 +155,23 @@ class Ionogram(object):
                 ha="left",
                 va="center",
                 transform=ax.transAxes,
-                fontdict={"size": self.font_size, "color": txt_color},
+                fontdict={
+                    "size": self.font_size,
+                    "color": txt_color or ps.text_color_on(cmap),
+                },
             )
         if add_cbar:
             self._add_colorbar(im, self.fig, ax, label=cbar_label.format(mode))
         return ax
 
+    @ps.styled
     def add_ionogram_traces(
         self,
         frequency: np.array,
         height: np.array,
         mode: str = "O",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [50, 400],
         xlim: List[float] = [1, 22],
         xticks: List[float] = [1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0],
@@ -170,7 +179,7 @@ class Ionogram(object):
         del_ticks: bool = True,
         alpha: float = 0.8,
         ms: float = 0.7,
-        color: str = "r",
+        color: str = ps.LAYER_COLORS["F2"],
         ax=None,
     ) -> None:
         """Overlay traced ionogram echoes as point markers.
@@ -188,7 +197,7 @@ class Ionogram(object):
             del_ticks: Remove ticks for cleaner multipanel layouts.
             alpha: Marker transparency.
             ms: Marker size.
-            color: Base color (combined with "." marker).
+            color: Matplotlib color of the points.
             ax: Optional axes to draw on (defaults to the next subplot).
 
         Returns:
@@ -202,10 +211,18 @@ class Ionogram(object):
             ylabel,
             fontdict={"size": self.font_size},
         )
-        ax.plot(np.log10(frequency), height, color + ".", ms=ms, alpha=alpha)
+        ax.plot(
+            np.log10(frequency),
+            height,
+            marker=".",
+            ls="",
+            color=color,
+            ms=ms,
+            alpha=alpha,
+        )
         if np.logical_not(del_ticks):
             ax.set_xticks(np.log10(xticks))
-            ax.set_xticklabels(xticks)
+            ax.set_xticklabels([f"{x:g}" for x in xticks])
         text = (
             text if text else f"{mode}-mode/{self.dates[0].strftime('%Y%m%d %H%M')} UT"
         )
@@ -230,33 +247,27 @@ class Ionogram(object):
         if del_ticks:
             ax.set_xticks([])
             ax.set_yticks([])
+        ax.tick_params(labelsize=self.font_size)
         if self._num_subplots_created == 0:
-            ax.text(
-                0.01,
-                1.05,
-                self.fig_title,
-                ha="left",
-                va="center",
-                transform=ax.transAxes,
-                fontdict={"size": self.font_size},
-            )
+            ax.set_title(self.fig_title, loc="left")
         self._num_subplots_created += 1
         return ax
 
+    @ps.styled
     def add_interval_plots(
         self,
         df: pd.DataFrame,
         mode: str = "O",
-        xlabel: str = "Time, UT",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Time (UT)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [50, 800],
         xlim: List[dt.datetime] = None,
         add_cbar: bool = True,
-        cbar_label: str = "{}-mode Power, dB",
-        cmap: str = "Spectral",
+        cbar_label: str = "{}-mode power (dB)",
+        cmap: Union[str, LinearSegmentedColormap] = ps.SEQUENTIAL,
         prange: List[float] = [5, 70],
         noise_scale: float = 1.2,
-        date_format: str = r"$%H^{%M}$",
+        date_format: str = ps.TIME_FORMAT,
         del_ticks: bool = False,
         xtick_locator: mdates.HourLocator = mdates.HourLocator(interval=4),
         xdate_lims: List[dt.datetime] = None,
@@ -368,15 +379,14 @@ class Ionogram(object):
             )
             # Optionally label the contour lines
             ax.clabel(cs, inline=True, fontsize=self.font_size * 0.5)
-        ax.text(
-            0.01, 1.05, self.fig_title, ha="left", va="center", transform=ax.transAxes
-        )
+        ax.set_title(self.fig_title, loc="left")
         if xdate_lims is not None:
             ax.set_xlim(xdate_lims)
         if add_cbar:
             self._add_colorbar(im, self.fig, ax, label=cbar_label.format(mode))
         return ax
 
+    @ps.styled
     def add_TS(
         self,
         time: List,
@@ -385,9 +395,9 @@ class Ionogram(object):
         alpha=0.7,
         ylim: List = None,
         xlim: List[dt.datetime] = None,
-        ylabel: str = r"$foF_2$, MHz",
-        xlabel: str = "Time, UT",
-        color: str = "r",
+        ylabel: str = "foF2 (MHz)",
+        xlabel: str = "Time (UT)",
+        color: str = ps.LAYER_COLORS["F2"],
         marker: str = ".",
         major_locator: mdates.RRuleLocator = mdates.HourLocator(byhour=range(0, 24, 4)),
         minor_locator: mdates.RRuleLocator = mdates.MinuteLocator(
@@ -402,7 +412,7 @@ class Ionogram(object):
             ms: Marker size.
             alpha: Marker transparency.
             ylim: Optional y-axis limits; defaults to data min/max.
-            xlim: Optional x-axis limits.
+            xlim: Optional x-axis limits; defaults to first and last time.
             ylabel: Y-axis label text.
             xlabel: X-axis label text.
             color: Matplotlib color specification.
@@ -415,14 +425,15 @@ class Ionogram(object):
         """
         ylim = ylim if ylim else [np.min(ys), np.max(ys)]
         ax = self._add_axis(del_ticks=False)
-        ax.set_xlim(xlim)
+        ax.set_xlim(xlim if xlim is not None else [min(time), max(time)])
         ax.set_xlabel(xlabel)
         ax.set_ylim(ylim)
         ax.set_ylabel(ylabel)
         ax.xaxis.set_major_locator(major_locator)
-        ax.xaxis.set_major_locator(minor_locator)
-        ax.xaxis.set_major_formatter(DateFormatter(r"%H^{%M}"))
+        ax.xaxis.set_minor_locator(minor_locator)
+        ax.xaxis.set_major_formatter(DateFormatter(ps.TIME_FORMAT))
         ax.plot(time, ys, marker=marker, color=color, ms=ms, alpha=alpha, ls="None")
+        ps.horizontal_grid(ax)
         return ax
 
     def _add_colorbar(self, im, fig, ax, label=""):
@@ -444,6 +455,7 @@ class Ionogram(object):
         cax = fig.add_axes(cpos)
         cb = fig.colorbar(im, ax=ax, cax=cax)
         cb.set_label(label)
+        cb.outline.set_visible(False)
         return
 
     def save(self, filepath):

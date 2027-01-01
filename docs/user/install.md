@@ -57,7 +57,7 @@ The core install has only `numpy`, `pandas`, `matplotlib`, `loguru`, `toml` and
 | `vipir-analysis` | nothing extra | `PolarizationClassifier` and `IonogramScaler` (core only; reading RIQ files needs `vipir`) |
 | `time` | `pytz`, `timezonefinder` | Local-time conversion (`TimeZoneConversion`) |
 | `web` | `requests`, `beautifulsoup4`, `lxml` | `Webhook` NGI/RIQ downloads |
-| `plots` | `SciencePlots` | Optional publication plot styles |
+| `plots` | `SciencePlots` | Optional publication styles for your own figures; Pynasonde has its own style |
 | `all` | every module extra above (not `matlab`) | Everything at once |
 | `dev` / `docs` | test, format and docs tooling | Contributors |
 

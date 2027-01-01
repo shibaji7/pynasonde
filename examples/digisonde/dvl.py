@@ -68,7 +68,7 @@ axt.scatter(
     color="m",
     linewidths=0.3,
 )
-axt.set_ylabel("Virtual Height, km", fontdict={"color": "m"})
+axt.set_ylabel("Virtual height (km)", fontdict={"color": "m"})
 axt.tick_params(axis="both", labelsize=font_size, colors="m")
 axt.set_ylim(250, 500)
 ax.xaxis.set_major_locator(mdates.HourLocator(interval=6))

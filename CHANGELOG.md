@@ -46,6 +46,16 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - The 2.0 `vipir.analysis` scope is `polarization` and `scaler`. The other
   analysis modules are untouched and still importable, but are not covered by
   2.0 docs, examples or extras (see the 1.3 docs for them).
+- **All plots have one style** (`pynasonde.plot_style`), for Digisonde, CADI, raw IQ and
+  VIPIR: 8 pt type, open axes, units in brackets, `HH:MM` times, one color per layer
+  (F2 blue, F1 green, E yellow), one light-to-dark blue color map, and red to blue for
+  Doppler. Method names and arguments are the same; pass `cmap`, `color` or `font_size`
+  for another look. The old color maps stay in `COLOR_MAPS`, and `plot_TS` picks random
+  colors as before if it gets a `color_map`.
+- The plot classes no longer change the settings of Matplotlib, so the font size of one
+  figure does not reach the next. `setsize` gives your own figures the style; it no
+  longer uses `scienceplots`.
+- `plot_dvl_drift_velocities` draws a figure of 7.6 x 5.7 inches by default.
 - Version is single-sourced from the git tag via setuptools-scm.
 - `pyproject.toml` is the single metadata source (`setup.py` is a stub).
 - `examples/digisonde/rsf_direction_ionogram.py` is portable: station and data directory
@@ -64,7 +74,11 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   dependencies and the per-module extras.
 - `SaoSummaryPlots` isodensity plots failed to save with Matplotlib 3.11
   (out-of-range contour labels).
-- `vipir.ngi.utils.setsize` required `scienceplots`; it is now optional.
+- `vipir.ngi.utils.setsize` required `scienceplots`.
+- The isodensity plot did not show its contour lines and labels: they were drawn in 1970.
+- `plot_TS` left out series of the right axis if the left axis had fewer.
+- `vipir.ngi.plotlib.Ionogram.add_TS` was empty without `xlim`, and its time labels
+  overlapped.
 - A leftover local worktree pointer (`.claude/worktrees/...`, committed by mistake in the
   v1.3.0 release commit) is removed; `.claude/` is git-ignored, `make release` no longer
   runs `git add -A`, and CI fails if a submodule/worktree pointer is committed.
