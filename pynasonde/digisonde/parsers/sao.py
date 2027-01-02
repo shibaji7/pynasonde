@@ -251,7 +251,7 @@ class SaoExtractor(object):
             self.stn_info["LAT"],
             self.stn_info["LONG"],
         )
-        (trace["datetime"], trace["local_datetime"], trace["lat"], trace["lon"]) = (
+        trace["datetime"], trace["local_datetime"], trace["lat"], trace["lon"] = (
             self.date,
             self.local_time,
             self.stn_info["LAT"],

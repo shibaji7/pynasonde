@@ -1,10 +1,8 @@
 # Analysis Sub-package (`pynasonde.vipir.analysis`)
 
-Instrument-agnostic algorithms that operate on filtered echo DataFrames, scaled O-mode traces, or raw IQ cubes — from HF absorption to 3-D electron density inversion and high-resolution sporadic-E layer imaging.
+Tells the O from the X mode, and prepares VIPIR soundings for the day scaler.
 
-## pynasonde 2.0 scope
-
-Two modules are part of the stable 2.0 analysis API:
+## Modules
 
 | Module | Processor → Result | Summary |
 |--------|--------------------|---------|
@@ -14,13 +12,13 @@ Two modules are part of the stable 2.0 analysis API:
 The first needs only the core install (`pip install pynasonde`); `echo_grid` needs
 `pip install "pynasonde[vipir]"`. [`IonogramScaler`](scaler.md) is retired.
 
-:::{admonition} Other analysis modules
+:::{admonition} Removed in 2.0
 :class: note
 
-`absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and
-`es_imaging` are unchanged and their 1.x imports still work, but they are
-not part of 2.0 yet and are not covered by 2.0 docs. See the
-[1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/) for them.
+The modules `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and
+`es_imaging` are gone. A script that needs them can stay on 1.3:
+`pip install "pynasonde<2"`, with the
+[1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/).
 :::
 
 ## Typical pipeline

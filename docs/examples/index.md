@@ -56,7 +56,6 @@ They need your own RIQ or NGI files, because these are too large for the reposit
 | [Drift Velocity — WI937](vipir/drift_velocity_wi937.md) | Estimate the 3-D ionospheric drift vector [Vx, Vy, Vz] from line-of-sight velocities using height-binned weighted least-squares with iterative sigma-clipping. Includes whole-sounding and height-resolved fits. |
 | [VIPIR FTI Interval Plot Example](vipir/fti.md) | Load a day of VIPIR NGI ionogram cubes in parallel, flatten per-band power grids into a long-form dataframe, and produce O-mode FTI stacked panels. |
 | [NGI AutoScaler — Sanity-Check Figures](vipir/scale_module.md) | Stage a day of NGI files, run the full autoscaling pipeline (median filter → image segmentation → Otsu + DBSCAN binary traces), and emit a QA sanity-check figure. |
-| [Es Layer Imaging — High-Resolution Capon Analysis](vipir/es_imaging.md) | Resolve thin sporadic E layers with the Capon method: a made-up test, one RIQ file, and eight files together. |
 
 ```{toctree}
 :hidden:
@@ -72,5 +71,4 @@ vipir/ionogram_full_analysis_wi937
 vipir/drift_velocity_wi937
 vipir/fti
 vipir/scale_module
-vipir/es_imaging
 ```
