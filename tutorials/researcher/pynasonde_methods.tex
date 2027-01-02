@@ -86,9 +86,8 @@
 \noindent
 \textbf{pynasonde} is an open-source Python toolkit for reading, analysing, and
 visualising ionosonde data from both \textbf{VIPIR} and \textbf{DIGISONDE DPS4D}
-instruments.  This document gives the mathematical foundations for each analysis
-algorithm, the design rationale behind key implementation choices, and a compact
-API cheat-sheet.  Target audience: researchers who want to understand the
+instruments.  This document shows the file formats, the processing of VIPIR
+echoes and the O/X polarization, with a compact API cheat-sheet.  Target audience: researchers who want to understand the
 algorithms, extend the toolkit, or apply it to new data sets.
 
 \medskip\noindent
@@ -106,11 +105,11 @@ algorithms, extend the toolkit, or apply it to new data sets.
 
 \marginnotetext{Figure~2 of the SoftwareX paper shows the two-module structure
 (digisonde, vipir) with colour-coded data types and plotting methods.  The
-analysis layer described here is entirely new post-publication.}
+classes marked new came after publication.}
 
 The library is organised into two instrument modules (\texttt{digisonde} and
-\texttt{vipir}) each with dedicated parsers and plotting routines, plus a new
-cross-instrument analysis layer added after publication.
+\texttt{vipir}) each with dedicated parsers and plotting routines, plus one
+day scaler for both, added after publication.
 
 \subsection{Complete file-format and class index}
 
@@ -140,16 +139,9 @@ cross-instrument analysis layer added after publication.
     \texttt{.NGI}     & NetCDF & \texttt{DataSource}    & \texttt{load()}, multi-file data cube aggregation \\
     \texttt{.NGI}     & —      & \texttt{AutoScaler}    & noise profiling, segmentation, binary trace extraction \\
     \midrule
-    \multicolumn{4}{l}{\textit{Analysis layer (all new post-v1.0)}} \\
+    \multicolumn{4}{l}{\textit{Analysis (all new post-v1.0)}} \\
     —  & — & \texttt{PolarizationClassifier} & O/X mode separation via PP; hemisphere-aware \\
-    —  & — & \texttt{TrueHeightInversion}    & Titheridge/POLAN lamination; \texttt{EDPResult} \\
-    —  & — & \texttt{AbsorptionAnalyzer}     & LOF, O/X differential, calibrated, $\kappa(z)$ \\
-    —  & — & \texttt{SpreadFAnalyzer}        & Range / frequency / mixed spread-F classification \\
-    —  & — & \texttt{IrregularityAnalyzer}   & EP structure function $\to$ $\alpha(h)$, outer scale, anisotropy \\
     —  & — & \texttt{scale\_day()}         & foE, foF1, foF2, true heights, MUF through a day \\
-    —  & — & \texttt{EsCaponImager}          & Capon cross-spectrum, $\Delta r = r_0/K$ \\
-    —  & — & \texttt{RiqAggregator}          & Multi-file A+B+C, $\sim$24~dB SNR gain \\
-    —  & — & \texttt{FullPipeline}           & End-to-end RIQ $\to$ N(h) automation \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -274,292 +266,22 @@ filtered = IonogramFilter(snr_threshold_db=6.0, ep_threshold_deg=30.0,
 \end{lstlisting}
 
 %% ==================================================================
-\section{Capon Cross-Spectrum Es Layer Imaging}
-\label{sec:capon}
-%% ==================================================================
-
-\subsection{Physical motivation}
-
-Sporadic-E (Es) layers are thin metallic-ion sheets at 90--130~km altitude.
-Their vertical thickness ($< 1$~km) is below the native range resolution of
-most ionosondes ($r_0 = 1.5$--$4$~km).
-
-\marginnotetext{Liu et al.\ (2023) demonstrated 384~m resolution from a 3.84~km
-native gate using 256 pulses from the WISS digisonde.}
-
-The pulse-compressed range profile $R_{ss}(t)$ is a complex sequence of $V$
-samples.  Its FFT (the \emph{cross-power spectrum}) is
-\begin{equation}
-  G_{ss}(f_m) = \operatorname{FFT}\{R_{ss}\}(f_m)
-              = U(f_m)\,e^{j4\pi r f_m/c},
-  \label{eq:Gss}
-\end{equation}
-where $U(f)=|S(f)|^2$ encodes signal power and the exponential encodes range $r$.
-
-\subsection{Hankel subband matrix and covariance}
-
-Partition $G_{ss}$ into a Hankel matrix $\Gmat$ of shape $(Z,\,V-Z+1)$:
-\begin{equation}
-  G[i,j] = G_{ss}[f_{i+j}],\quad i=0\ldots Z-1,\; j=0\ldots V-Z.
-  \label{eq:hankel}
-\end{equation}
-The spatial covariance with diagonal loading $\varepsilon$:
-\begin{equation}
-  \Rf = \frac{\Gmat\Gmat\Herm}{V-Z+1}
-        + \varepsilon\,\frac{\tr(\Rf)}{Z}\,\mathbf{I}_Z.
-  \label{eq:Rf}
-\end{equation}
-
-\subsection{Capon pseudospectrum}
-
-Steering vector $\avec(\omega_\ell)\in\mathbb{C}^Z$ with
-$a_k(\omega_\ell) = e^{jk\omega_\ell}$ and $\omega_\ell = 2\pi\ell/(KV)$:
-\begin{equation}
-  \boxed{P\!\left(\frac{\ell r_0}{K}\right)
-    = \frac{1}{\avec\Herm(\omega_\ell)\,\Rfinv\,\avec(\omega_\ell)}},
-  \quad \ell = 1,\ldots,KV.
-  \label{eq:capon}
-\end{equation}
-Effective range resolution: $\Delta r = r_0/K$.
-
-\subsection{Singularity constraints}
-\label{sec:singularity}
-
-\marginnote{\footnotesize\textit{Parameter roles:}\\[2pt]
-  \begin{tabular}{@{}lp{3cm}@{}}
-    $Z$ & Covariance size; affects rank of $\Rf$ \\
-    $K$ & Output grid only; does \textbf{not} enter $\Rf$ \\
-  \end{tabular}}
-
-$\Rf$ has shape $(Z,Z)$ and rank at most $V-Z+1$.  For full rank:
-\begin{equation}
-  V - Z + 1 \ge Z \quad\Longrightarrow\quad Z \le \frac{V+1}{2}.
-  \label{eq:Zconstraint}
-\end{equation}
-\textbf{$K$ has no singularity constraint.}  Earlier implementations
-incorrectly clipped $K \le \lfloor V/Z\rfloor$; pynasonde $\ge$1.0 removes
-this constraint entirely.
-
-\marginnotetext{Liu et al.\ Fig.~1: $Z=50$ (unresolved), $Z=100$ (resolved,
-  optimal), $Z=150$ ($>(V{+}1)/2$, rank-deficient, partially recovered via
-  diagonal loading).}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.90\linewidth]{es_imaging_sanity_check.png}
-  \caption{Synthetic sanity check reproducing Liu et al.\ (2023) Fig.~1.
-           Two layers at 110 and 112~km ($r_0=3.84$~km, $V=200$, $K=10$).
-           (a)~Conventional; (b)~$Z=50$; (c)~$Z=100$; (d)~$Z=150$; (e)~first pulse; (f)~SNR scan.}
-  \label{fig:sanity}
-\end{figure}
-
-\begin{figure}[H]
-  \centering
-  \begin{minipage}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{analysis_es_imaging.png}
-    \caption{Single-file Es Capon image (1-D profile).}
-    \label{fig:es_single}
-  \end{minipage}\hfill
-  \begin{minipage}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{analysis_es_imaging_rti.png}
-    \caption{Slow RTI from \texttt{RiqAggregator} (A+B+C, 8 files).}
-    \label{fig:es_rti}
-  \end{minipage}
-\end{figure}
-
-\begin{lstlisting}[caption={EsCaponImager — single file}]
-from pynasonde.vipir.analysis import EsCaponImager
-imager = EsCaponImager(n_subbands=100, resolution_factor=10,
-                       gate_spacing_km=1.499, gate_start_km=90.0)
-result = imager.fit(iq_cube)
-\end{lstlisting}
-
-%% ==================================================================
-\section{Multi-File A+B+C Combining (RiqAggregator)}
-\label{sec:aggregator}
-%% ==================================================================
-
-\subsection{Combining strategy}
-
-\marginnotetext{Calibrated Rx weights from the antenna position table
-(SCT header \texttt{station.rx\_position}) will be supported once the RIQ
-header reader exposes them.}
-
-\textbf{Option A} — Coherent Rx beamforming:
-\begin{equation}
-  R_{\mathrm{beam}}[p,g] = \mathbf{S}[p,g,:]\,\wvec^*, \quad
-  \Delta\mathrm{SNR} = 10\log_{10}(n_{rx})\;\mathrm{dB}.
-\end{equation}
-\textbf{Option B} — Incoherent pulse averaging (per file):
-\begin{equation}
-  P_{\mathrm{file}} = \frac{1}{n_p}\sum_{p} P_{\mathrm{Capon}}(R_{\mathrm{beam}}[p,:]).
-\end{equation}
-\textbf{Option C} — Incoherent file stacking:
-\begin{equation}
-  P_{\mathrm{final}} = \frac{1}{n_f}\sum_{f} P_{\mathrm{file},f}.
-\end{equation}
-
-\marginnote{\footnotesize\textit{SNR budget} (8 files $\times$ 4 pulses $\times$ 8 Rx):\\[2pt]
-  \begin{tabular}{@{}lc@{}}
-    \toprule Step & Gain \\ \midrule
-    Opt.\ A (8 Rx) & $+9$~dB \\
-    Opt.\ B (4p avg) & $\div 4$ var \\
-    Opt.\ C (8f stack) & $\div 8$ var \\ \midrule
-    \textbf{Total} & $\approx +24$~dB \\ \bottomrule
-  \end{tabular}}
-
-\begin{lstlisting}[caption={RiqAggregator — multi-file A+B+C}]
-from pynasonde.vipir.analysis import RiqAggregator
-agg = RiqAggregator(n_subbands=100, resolution_factor=10,
-                    output_mode="slow_rti")  # or "single"
-result = agg.fit(file_list, freq_target_khz=5000.0, freq_tol_khz=50.0)
-\end{lstlisting}
-
-%% ==================================================================
-\section{HF Radio Absorption}
-\label{sec:absorption}
-%% ==================================================================
-
-No-field, weak-collision Appleton-Hartree absorption rate (dB~km$^{-1}$):
-\begin{equation}
-  \kappa(h) = \frac{4.343\,\nu(h)\,X(h)}{c_{\mathrm{km}}\sqrt{1-X(h)}},
-  \qquad X = (f_p/f)^2.
-  \label{eq:kappa}
-\end{equation}
-LOF index: $A = f_{\min}^2 - f_{\mathrm{ref}}^2\;[\mathrm{MHz}^2]$.
-Differential O/X: $\Delta L(f) = \mathrm{SNR}_O - \mathrm{SNR}_X\;[\mathrm{dB}]$.
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.90\linewidth]{analysis_absorption.png}
-  \caption{Absorption analysis panels: (a)~LOF index, (b)~differential O/X
-           $\Delta L(f)$, (c)~total calibrated $L(f)$, (d)~height-resolved $\kappa(z)$.}
-  \label{fig:absorption}
-\end{figure}
-
-\begin{lstlisting}[caption={AbsorptionAnalyzer — all four estimators}]
-from pynasonde.vipir.analysis import AbsorptionAnalyzer
-import numpy as np
-
-aa = AbsorptionAnalyzer(f_ref_mhz=1.0)
-lof  = aa.lof_absorption(filtered_df)                           # LOF
-diff = aa.differential_absorption(pol.annotated_df)             # O/X
-total= aa.total_absorption(filtered_df, tx_eirp_dbw=70.0)       # calibrated
-prof = aa.absorption_profile(edp, nu_hz=lambda h: 1e6*np.exp(-h/8.0))  # k(z)
-\end{lstlisting}
-
-%% ==================================================================
-\section{True Height Inversion}
-\label{sec:inversion}
-%% ==================================================================
-
-The Titheridge (1967) lamination method discretises the Abel integral:
-\begin{equation}
-  h_n = h'(f_n) - \sum_{j=1}^{n-1}\bigl(\mu'(f_n,f_j)-1\bigr)\,\Delta h_j,
-  \quad \mu'(f,f_p) = \frac{1}{\sqrt{1-(f_p/f)^2}}.
-  \label{eq:lamination}
-\end{equation}
-
-\marginnotetext{Stability caveat: adjacent freq.\ steps $<0.1$~MHz cause
-near-singular $\mu'$ contributions. pynasonde bins to $\sim$0.3~MHz before
-applying \cref{eq:lamination} (POLAN prescription).}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=0.90\linewidth]{analysis_inversion.png}
-  \caption{True height inversion output: N(h) electron density profile
-           (left) and virtual vs.\ true height comparison (right).}
-  \label{fig:inversion}
-\end{figure}
-
-\begin{lstlisting}[caption={TrueHeightInversion API}]
-from pynasonde.vipir.analysis import TrueHeightInversion
-inv = TrueHeightInversion(monotone_enforce=True, bin_width_mhz=0.05)
-edp = inv.fit_from_df(pol.annotated_df)  # O-mode filter applied automatically
-print(edp.summary())   # foF2=8.12 MHz  hmF2=287.4 km  NmF2=8.2e5 cm^-3
-\end{lstlisting}
-
-%% ==================================================================
-\section{Polarization \& Spread-F}
-\label{sec:polar_spreadf}
+\section{O/X Polarization}
+\label{sec:polar}
 %% ==================================================================
 
 \begin{figure}[H]
   \centering
-  \begin{minipage}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{analysis_polarization.png}
-    \caption{PP histogram with O/X classification regions.}
-  \end{minipage}\hfill
-  \begin{minipage}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{analysis_spread_f.png}
-    \caption{Spread-F detection: range/frequency/mixed type classification.}
-  \end{minipage}
+  \includegraphics[width=0.60\linewidth]{analysis_polarization.png}
+  \caption{PP histogram with O/X classification regions.}
 \end{figure}
 
-\begin{lstlisting}[caption={Polarization and Spread-F}]
-from pynasonde.vipir.analysis import PolarizationClassifier, SpreadFAnalyzer
+\begin{lstlisting}[caption={O/X polarization}]
+from pynasonde.vipir.analysis import PolarizationClassifier
 
 pol = PolarizationClassifier(o_mode_sign=-1).fit(filtered_df)
-sf  = SpreadFAnalyzer().fit(filtered_df)
-print(sf.summary())   # type=range  foEs=4.2 MHz  h_spread_km=38.1
-\end{lstlisting}
-
-%% ==================================================================
-\section{Ionospheric Irregularity Analysis}
-\label{sec:irregularities}
-%% ==================================================================
-
-\subsection{Physical motivation}
-
-The EP (residual phase) parameter from the Dynasonde signal model carries
-information about sub-wavelength irregularities in the ionospheric reflection layer.
-Irregularities imprint a structured signature on EP as a function of sounding
-frequency $f$.
-
-\marginnotetext{EP is the wavefront residual phase: the part of the echo phase
-not explained by the nominal group-range and Doppler shift.  Random phase
-perturbations are evidence of small-scale density irregularities.}
-
-\subsection{Structure function approach}
-
-The second-order structure function of EP as a function of frequency lag $\Delta f$:
-\begin{equation}
-  D_{EP}(\Delta f) = \bigl\langle [EP(f+\Delta f) - EP(f)]^2 \bigr\rangle.
-  \label{eq:strfunc}
-\end{equation}
-For a power-law irregularity spectrum with spectral index $\alpha$:
-\begin{equation}
-  D_{EP}(\Delta f) \propto \Delta f^\alpha.
-  \label{eq:powerlaw}
-\end{equation}
-A log-log fit of $D_{EP}$ vs $\Delta f$ yields $\alpha$ and amplitude $A_0$.
-The outer scale $L_{\mathrm{outer}}$ is estimated as the lag at which $D_{EP}$
-saturates.
-
-\subsection{Height-resolved and anisotropy analysis}
-
-Echoes are binned by virtual height, and the fit is computed independently per bin,
-giving a profile $\alpha(h)$.  When both O-mode and X-mode EP are available:
-\begin{equation}
-  \text{anisotropy proxy} = \frac{\sigma_{EP}(O)}{\sigma_{EP}(X)}.
-  \label{eq:aniso}
-\end{equation}
-A ratio near unity indicates isotropic scattering; deviations indicate field-aligned anisotropy.
-
-\begin{lstlisting}[caption={IrregularityAnalyzer API}]
-from pynasonde.vipir.analysis import IrregularityAnalyzer
-
-irr = IrregularityAnalyzer(
-    height_bin_km=10.0,      # virtual height bin width
-    min_echoes_per_bin=5,    # minimum echoes for a valid fit
-    lag_max=2.0,             # maximum frequency lag (MHz) for structure function
-)
-result = irr.fit(filtered_df)
-# result.profile_df: columns = height_km, alpha, A0, outer_scale_km, anisotropy
-# result.alpha_profile:   1-D alpha(h) array
-# result.outer_scale_km:  1-D L_outer(h) array
-result.plot_spectral_profile()   # alpha(h) + outer scale overlay
-result.plot_structure_function(height_km=200.0)  # D_EP vs lag at one height
+print(pol.summary())
+o_df = pol.o_mode_df()
 \end{lstlisting}
 
 %% ==================================================================
@@ -576,7 +298,8 @@ from pynasonde.digisonde.parsers.rsf import RsfExtractor
 from pynasonde.digisonde.parsers.sbf import SbfExtractor
 from pynasonde.digisonde.parsers.dft import DftExtractor
 from pynasonde.digisonde.parsers.dvl import DvlExtractor
-from pynasonde.digisonde.parsers.sky import SkyExtractor, SkySummaryPlots
+from pynasonde.digisonde.parsers.sky import SkyExtractor
+from pynasonde.digisonde.digi_plots import SkySummaryPlots
 from pynasonde.digisonde.parsers.edp import EdpExtractor
 
 # VIPIR I/O
@@ -586,16 +309,10 @@ from pynasonde.vipir.riq.parsers.filter import IonogramFilter
 from pynasonde.vipir.ngi.source import DataSource
 from pynasonde.vipir.ngi.scale import AutoScaler
 
-# Analysis layer
+# Analysis
 from pynasonde.vipir.analysis import (
     PolarizationClassifier, PolarizationResult,
-    TrueHeightInversion, EDPResult,
-    AbsorptionAnalyzer, LOFResult, DifferentialResult,
-    TotalAbsorptionResult, AbsorptionProfileResult,
-    SpreadFAnalyzer, SpreadFResult,
-    IrregularityAnalyzer, IrregularityProfile,
     echo_grid_from_riq, echo_grid_from_ngi,
-    EsCaponImager, RiqAggregator, EsImagingResult,
 )
 \end{lstlisting}
 
@@ -603,38 +320,15 @@ from pynasonde.vipir.analysis import (
 
 \begin{table}[H]
   \centering
-  \caption{Key constructor parameters for all analysis classes.}
+  \caption{Key constructor parameters.}
   \small
   \begin{tabular}{llll}
     \toprule
     Class & Parameter & Default & Notes \\
     \midrule
-    \multirow{4}{*}{\texttt{EsCaponImager}}
-      & \texttt{n\_subbands}        & 100     & $Z$; recommended $\le (V{+}1)/2$ \\
-      & \texttt{resolution\_factor} & 10      & $K$; no singularity limit \\
-      & \texttt{gate\_spacing\_km}  & 3.84    & $r_0$; VIPIR WI937 = 1.499 km \\
-      & \texttt{diagonal\_loading}  & 1e-3    & $\varepsilon$ for $\Rf$ conditioning \\
-    \midrule
-    \multirow{3}{*}{\texttt{RiqAggregator}}
-      & \texttt{rx\_weights}        & None    & None = uniform $1/n_{rx}$ \\
-      & \texttt{output\_mode}       & single  & or \texttt{slow\_rti} \\
-      & \texttt{gate\_spacing\_km}  & 1.499   & overridden from RIQ header \\
-    \midrule
-    \multirow{3}{*}{\texttt{TrueHeightInversion}}
-      & \texttt{method}             & lamination & only supported method \\
-      & \texttt{bin\_width\_mhz}    & 0.05    & trace decimation for stability \\
-      & \texttt{monotone\_enforce}  & True    & remove non-monotone layers \\
-    \midrule
-    \texttt{AbsorptionAnalyzer}
-      & \texttt{f\_ref\_mhz}        & 1.0     & quiet-day reference for LOF \\
-    \midrule
     \texttt{PolarizationClassifier}
       & \texttt{o\_mode\_sign}      & $-1$    & $+1$ for southern hemisphere \\
-    \midrule
-    \multirow{3}{*}{\texttt{IrregularityAnalyzer}}
-      & \texttt{height\_bin\_km}    & 10.0    & virtual height bin width \\
-      & \texttt{min\_echoes\_per\_bin} & 5   & minimum for valid power-law fit \\
-      & \texttt{lag\_max}           & 2.0~MHz & max frequency lag for $D_{EP}$ \\
+      & \texttt{pp\_ambiguous\_threshold\_deg} & 20 & smaller $|PP|$: ``ambiguous'' \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -649,19 +343,6 @@ from pynasonde.vipir.analysis import (
     \toprule
     Class & Key attributes & Shape \\
     \midrule
-    \texttt{EsImagingResult}
-      & \texttt{pseudospectrum\_db} & $(n_s, KV)$ \\
-      & \texttt{heights\_km}       & $(KV,)$ \\
-      & \texttt{effective\_resolution\_km} & scalar \\
-    \midrule
-    \texttt{EDPResult}
-      & \texttt{true\_height\_km}, \texttt{plasma\_freq\_mhz} & $(n_L,)$ \\
-      & \texttt{foF2\_mhz}, \texttt{hmF2\_km}, \texttt{NmF2\_cm3} & scalar \\
-    \midrule
-    \texttt{AbsorptionProfileResult}
-      & \texttt{profile\_df} ($h$, $\nu$, $f_p$, $X$, $\kappa$) & DataFrame \\
-      & \texttt{total\_absorption\_db} & scalar \\
-    \midrule
     \texttt{PolarizationResult}
       & \texttt{annotated\_df} (\texttt{mode} column) & DataFrame \\
       & \texttt{o\_mode\_count}, \texttt{x\_mode\_count} & int \\
@@ -674,11 +355,6 @@ from pynasonde.vipir.analysis import (
 %% ==================================================================
 
 \begin{itemize}\small
-  \item Liu, T., Yang, G., \& Jiang, C. (2023). High-resolution sporadic E layer
-        observation. \textit{Space Weather}, 21, e2022SW003195.
-        \url{https://doi.org/10.1029/2022SW003195}
-  \item Titheridge, J.\ E. (1967). \textit{JATP}, 29, 763--778.
-  \item Paul, A.\ K. (1975). POLAN. \textit{NOAA Technical Report ERL 324-SEL 31}.
   \item Davies, K. (1990). \textit{Ionospheric Radio}. Peter Peregrinus.
   \item Budden, K.\ G. (1985). \textit{The Propagation of Radio Waves}. Cambridge.
   \item Grubb, R.\ N., et al.\ (2011). New science with VIPIR. \textit{Radio Science}.

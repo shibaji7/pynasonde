@@ -117,11 +117,10 @@
   \begin{block}{Installed capabilities}
     \scriptsize
     \textbf{12 file formats} read (incl.\ CADI, GRM)\\
-    \textbf{10 digisonde} parsers + cross-format scaler\\
+    \textbf{10 digisonde} parsers\\
     \textbf{8 VIPIR} I/O classes (echo, filter, scale, polarize)\\
-    \textbf{7 analysis} modules \textit{(in development)}\\
-    \textbf{25+} public API classes\\
-    \textbf{Full pipeline} automation
+    \textbf{O/X modes} and a \textbf{day scaler}\\
+    \textbf{20+} public API classes
   \end{block}
   \begin{alertblock}{Cite as}
     \tiny
@@ -243,7 +242,7 @@
 \node[newD,below=2pt of mmm]  (cadi) {\texttt{CadiExtractor}};
 
 \node[newD] (didb) at (4.2, 1.6) {\texttt{DidBaseConnector}};
-\node[newD,below=2pt of didb] (scl) {cross-format \texttt{scale\_dataframe()}};
+\node[newD,below=2pt of didb] (scl) {\texttt{scale\_day()}};
 \node[ioD,below=2pt of scl]   (rout) {RSF / SBF / MMM / CADI};
 
 \draw[->] (rsf.east)  -- ++(0.4,0) |- (grm.west);
@@ -261,8 +260,8 @@ extraction, DIDBase access, and cross-format scaling are new since v1.0
 and are delivered, tested features of this release.}
 \end{frame}
 
-%% ---- Extended architecture (post-v1.0): VIPIR + analysis layer ----
-\begin{frame}{Extended Architecture — VIPIR I/O {\footnotesize\color{orange!80!black}[delivered]} \& Analysis Layer \textcolor{gray!60!black}{[in development]}}
+%% ---- Extended architecture (post-v1.0): VIPIR ----
+\begin{frame}{Extended Architecture — VIPIR}
 \vspace{-0.1cm}
 \begin{center}
 \begin{tikzpicture}[
@@ -272,50 +271,32 @@ and are delivered, tested features of this release.}
               minimum width=2.6cm,minimum height=0.44cm,align=center},
   newV/.style={draw,fill=orange!30,rounded corners=2pt,
                minimum width=2.6cm,minimum height=0.44cm,align=center},
-  an/.style={draw,fill=gray!20,rounded corners=2pt,
-             minimum width=2.8cm,minimum height=0.44cm,align=center},
   hdr/.style={font=\bfseries\small},
   scale=0.82,transform shape
 ]
 
 %% Row 0: headers
-\node[hdr] (hV) at ( 0.0,2.4)  {VIPIR I/O {\footnotesize\color{orange!80!black}[new, delivered]}};
-\node[hdr,text=gray!50!black] (hA) at ( 4.6,2.4)  {Analysis Layer {\footnotesize[in development]}};
-
-%% VIPIR I/O column
-\node[ioV] (riq)  at (0.0, 1.8)  {\texttt{RiqDataset}};
-\node[newV,below=2pt of riq]  (echo) {\texttt{EchoExtractor} \textbf{[new]}};
-\node[newV,below=2pt of echo] (filt) {\texttt{IonogramFilter} \textbf{[new]}};
-\node[newV,below=2pt of filt] (scl2) {\texttt{scale\_day()} \textbf{[new]}};
-\node[newV,below=2pt of scl2] (pol)  {\texttt{PolarizationClassifier} \textbf{[new]}};
-
-%% Analysis layer — two sub-columns (in development)
-\node[an] (inv)  at (4.6, 1.8)  {\texttt{TrueHeightInversion}};
-\node[an,below=2pt of inv]  (abs)  {\texttt{AbsorptionAnalyzer}};
-\node[an,below=2pt of abs]  (sf)   {\texttt{SpreadFAnalyzer}};
-\node[an,below=2pt of sf]   (irr)  {\texttt{IrregularityAnalyzer}};
-
-\node[an] (es) at (7.6, 1.8)  {\texttt{EsCaponImager}};
-\node[an,below=2pt of es]   (agg)  {\texttt{RiqAggregator}};
-
-%% Arrows: VIPIR processing chain
-\draw[->] (riq.south)  -- (echo.north);
-\draw[->] (echo.south) -- (filt.north);
-\draw[->] (filt.south) -- (scl2.north);
-\draw[->] (scl2.south) -- (pol.north);
-\draw[->] (pol.east)   -- ++(0.5,0) |- (inv.west);
-\draw[->] (filt.east)  -- ++(0.5,0) |- (sf.west);
-\draw[->] (filt.east)  -- ++(0.5,0) |- (irr.west);
-\draw[->] (inv.south)  -- (abs.north);
-\draw[->] (riq.east)   -- ++(0.6,0) |- (es.west);
+%% VIPIR chain
+\node[ioV] (riq) at (0.0, 1.8) {\texttt{RiqDataset}};
+\node[right=8pt of riq] {reads the raw file};
+\node[newV,below=8pt of riq] (echo) {\texttt{EchoExtractor}};
+\node[right=8pt of echo] {seven values for each echo};
+\node[newV,below=8pt of echo] (filt) {\texttt{IonogramFilter}};
+\node[right=8pt of filt] {takes out noise and second hops};
+\node[newV,below=8pt of filt] (pol) {\texttt{PolarizationClassifier}};
+\node[right=8pt of pol] {tells O from X mode};
+\node[newV,below=8pt of pol] (scl2) {\texttt{scale\_day()}};
+\node[right=8pt of scl2] {foE, foF1, foF2, true heights, MUF(3000)};
+\draw[->] (riq) -- (echo);
+\draw[->] (echo) -- (filt);
+\draw[->] (filt) -- (pol);
+\draw[->] (echo.west) -- ++(-0.5,0) |- (scl2.west);
 
 \end{tikzpicture}
 \end{center}
 \vspace{0.1cm}
-{\scriptsize Orange = new, delivered VIPIR I/O (echo extraction, filtering,
-scaling, polarization). Gray = analysis-layer modules present in the
-codebase but \textbf{not yet validated/released} — shown as a preview of
-ongoing work, not a claim of a stable API.}
+{\scriptsize Dark orange = new since v1.0. \texttt{scale\_day()} takes the echoes of all
+soundings of a day, through \texttt{echo\_grid\_from\_riq()}.}
 \end{frame}
 
 % ================================================================
@@ -325,8 +306,8 @@ ongoing work, not a claim of a stable API.}
 \begin{frame}{DIGISONDE Module — File Formats \& Parsers}
 \vspace{-0.1cm}
 \begin{center}
-\scriptsize
-\begin{tabular}{lll>{\raggedright\arraybackslash}p{5.0cm}}
+\fontsize{6}{6.9}\selectfont
+\begin{tabular}{lll>{\raggedright\arraybackslash}p{7.6cm}}
   \toprule
   \textbf{Ext.} & \textbf{Type} & \textbf{Parser class} & \textbf{Key methods / output} \\
   \midrule
@@ -344,7 +325,7 @@ ongoing work, not a claim of a stable API.}
   \bottomrule
 \end{tabular}
 \end{center}
-\vspace{0.15cm}
+\vspace{-0.15cm}
 \begin{columns}
 \column{0.50\textwidth}
   \begin{block}{\small Parallel loading}
@@ -357,8 +338,8 @@ ongoing work, not a claim of a stable API.}
     \scriptsize
     DFT waterfall, RSF direction-coded ionogram + directogram,
     multi-panel SKY sequence, GRM/MMM plotting, CADI support,
-    \texttt{DidBaseConnector} remote access, cross-format
-    \texttt{scale\_dataframe()} (RSF/SBF/MMM/CADI)
+    \texttt{DidBaseConnector} remote access,
+    \texttt{scale\_day()} (RSF/SBF/MMM)
   \end{alertblock}
 \end{columns}
 \end{frame}
@@ -581,8 +562,6 @@ day = scale_day(
     foE, foF1, foF2, true heights, MUF(3000), M(3000)F2 \\
   \texttt{.RIQ} & — & \texttt{PolarizationClassifier} \textbf{[new]} &
     O/X wave-mode labelling via PP chirality, hemisphere-aware \\
-  \texttt{.RIQ} & — & \texttt{FullPipeline} \textbf{[new]} &
-    end-to-end: RIQ $\to$ echoes $\to$ filter $\to$ O/X $\to$ N(h) \\
   \bottomrule
 \end{tabular}
 \end{center}
@@ -599,9 +578,8 @@ day = scale_day(
   \begin{alertblock}{\small New since v1.0}
     \scriptsize
     EchoExtractor + IonogramFilter + scale\_day +
-    PolarizationClassifier + FullPipeline —
-    the complete signal-processing chain from raw I/Q
-    to geophysical parameters
+    PolarizationClassifier: from raw I/Q to critical
+    frequencies and true heights
   \end{alertblock}
 \end{columns}
 \end{frame}
@@ -609,7 +587,7 @@ day = scale_day(
 \begin{frame}[fragile]{VIPIR — RIQ Loading, Echo Extraction \& Filtering}
 \begin{columns}
 \column{0.54\textwidth}
-  \begin{lstlisting}
+  \begin{lstlisting}[basicstyle=\ttfamily\fontsize{5}{5.8}\selectfont]
 from pynasonde.vipir.riq.parsers.read_riq \
     import RiqDataset, VIPIR_VERSION_MAP
 from pynasonde.vipir.riq.echo \
@@ -681,42 +659,10 @@ params = scaler.scaled_parameters
 \end{columns}
 \end{frame}
 
-% ================================================================
-\section{Analysis Layer}
-% ================================================================
-
-\begin{frame}{Analysis Layer — Seven Modules \textcolor{orange!80!black}{(In Development)}}
-{\scriptsize\color{orange!80!black} Implemented in the codebase but not yet
-validated/released — shown as a preview of ongoing work.
-\texttt{PolarizationClassifier} and \texttt{scale\_day()} have already
-graduated to the delivered VIPIR module (previous section).}
-\vspace{0.1cm}
-\begin{center}
-\scriptsize
-\begin{tabular}{ll>{\raggedright\arraybackslash}p{6.0cm}}
-  \toprule
-  \textbf{Class} & \textbf{Module} & \textbf{What it does} \\
-  \midrule
-  \texttt{TrueHeightInversion}    & \texttt{inversion}       & Virtual $\to$ true height via Titheridge lamination (POLAN) \\
-  \texttt{AbsorptionAnalyzer}     & \texttt{absorption}      & LOF, differential O/X, calibrated total, height-resolved $\kappa(z)$ \\
-  \texttt{SpreadFAnalyzer}        & \texttt{spread\_f}       & Range / frequency / mixed spread-F detection \& classification \\
-  \texttt{IrregularityAnalyzer}   & \texttt{irregularities}  & EP structure function $\to$ spectral index $\alpha(h)$, outer scale \\
-  \texttt{EsCaponImager}          & \texttt{es\_imaging}     & Capon cross-spectrum: $10\times$ range resolution, single file \\
-  \texttt{RiqAggregator}          & \texttt{es\_imaging}     & Multi-file A+B+C combining: $\sim$24~dB SNR, slow RTI \\
-  \bottomrule
-\end{tabular}
-\end{center}
-\vspace{0.15cm}
-\begin{center}
-  \small\textbf{Import:}\;
-  \texttt{from pynasonde.vipir.analysis import \textit{ClassName}}
-\end{center}
-\end{frame}
-
-\begin{frame}[fragile]{O/X Polarization Separation \textcolor{orange!80!black}{\scriptsize[Delivered — VIPIR Module]}}
+\begin{frame}[fragile]{VIPIR — O/X Polarization Separation}
 \begin{columns}
 \column{0.52\textwidth}
-  \begin{lstlisting}
+  \begin{lstlisting}[basicstyle=\ttfamily\fontsize{6}{7}\selectfont]
 from pynasonde.vipir.analysis import (
     PolarizationClassifier,
 )
@@ -740,250 +686,13 @@ o_df = pol.o_mode_df()
   \begin{block}{\small Key parameters}
     \scriptsize
     \texttt{o\_mode\_sign}: $-1$ (N. hemisphere) / $+1$ (S. hemisphere)\\
-    \texttt{pp\_ambiguous\_threshold\_deg}: exclusion zone around $\pm90°$
+    \texttt{pp\_ambiguous\_threshold\_deg}: smaller $|PP|$ is ``ambiguous''
   \end{block}
 \column{0.44\textwidth}
   \begin{center}
     \figlw{0.88}{analysis_polarization.png}
   \end{center}
   {\scriptsize PP histogram with O/X classification regions.}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{True Height Inversion — N(h) Profile \textcolor{orange!80!black}{\scriptsize[In Development]}}
-\begin{columns}
-\column{0.52\textwidth}
-  \begin{lstlisting}
-from pynasonde.vipir.analysis import (
-    TrueHeightInversion,
-)
-
-# Titheridge lamination (POLAN)
-inv = TrueHeightInversion(
-    monotone_enforce=True,
-    bin_width_mhz=0.05,
-)
-# O-mode filter applied automatically
-edp = inv.fit_from_df(o_df)
-
-print(edp.summary())
-# foF2=8.12 MHz
-# hmF2=287.4 km
-# NmF2=8.2e5 cm^-3
-
-edp.plot()
-  \end{lstlisting}
-  \vspace{0.1cm}
-  \begin{block}{\small Key parameters}
-    \scriptsize
-    \texttt{bin\_width\_mhz}: frequency decimation for numerical stability\\
-    \texttt{monotone\_enforce}: remove non-monotone layer contributions
-  \end{block}
-\column{0.44\textwidth}
-  \begin{center}
-    \figlw{0.88}{analysis_inversion.png}
-  \end{center}
-  {\scriptsize N(h) profile and virtual vs.\ true height comparison.}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{HF Absorption — Four Estimators \textcolor{orange!80!black}{\scriptsize[In Development]}}
-\begin{columns}
-\column{0.52\textwidth}
-  \begin{lstlisting}
-from pynasonde.vipir.analysis import (
-    AbsorptionAnalyzer,
-)
-import numpy as np
-
-aa = AbsorptionAnalyzer(f_ref_mhz=1.0)
-
-# 1. LOF index (no calibration needed)
-lof  = aa.lof_absorption(filtered_df)
-
-# 2. Differential O/X SNR
-diff = aa.differential_absorption(
-           pol.annotated_df)
-
-# 3. Calibrated total absorption (dB)
-total= aa.total_absorption(
-           filtered_df, tx_eirp_dbw=70.0)
-
-# 4. Height-resolved kappa(z) profile
-prof = aa.absorption_profile(
-    edp,
-    nu_hz=lambda h: 1e6*np.exp(-h/8.0))
-  \end{lstlisting}
-\column{0.44\textwidth}
-  \begin{center}
-    \figlw{0.88}{analysis_absorption.png}
-  \end{center}
-  {\scriptsize (a)~LOF, (b)~O/X differential, (c)~calibrated total,
-   (d)~$\kappa(z)$ profile.}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Spread-F \& Irregularity Analysis \textcolor{orange!80!black}{\scriptsize[In Development]}}
-\begin{columns}
-\column{0.52\textwidth}
-  \begin{lstlisting}[title={Spread-F — type classification}]
-from pynasonde.vipir.analysis import (
-    SpreadFAnalyzer,
-    IrregularityAnalyzer,
-)
-
-sf = SpreadFAnalyzer().fit(filtered_df)
-print(sf.summary())
-# type=range  foEs=4.2 MHz
-# h_spread_km=38.1
-  \end{lstlisting}
-  \vspace{4pt}
-  \begin{lstlisting}[title={Irregularities — spectral index profile}]
-irr = IrregularityAnalyzer(
-    height_bin_km=10.0,
-    min_echoes_per_bin=5,
-).fit(filtered_df)
-
-# result: alpha(h), outer_scale_km,
-#         anisotropy proxy O/X
-irr.plot_spectral_profile()
-irr.plot_structure_function(
-    height_km=200.0)
-  \end{lstlisting}
-  \vspace{4pt}
-  {\scriptsize Spread-F types: \textbf{range} (height spread $>$100~km IQR),
-   \textbf{frequency} (echoes above foF2), \textbf{mixed} (both).}
-\column{0.44\textwidth}
-  \begin{center}
-    \figlw{0.97}{analysis_spread_f.png}
-  \end{center}
-  {\scriptsize Spread-F detection: type + foEs + height spread metrics.}
-\end{columns}
-\end{frame}
-
-% ================================================================
-\section{Es Layer Imaging (In Development)}
-% ================================================================
-
-\begin{frame}{Sporadic-E Imaging — Capon Cross-Spectrum (Liu et al.\ 2023) \textcolor{orange!80!black}{\scriptsize[In Development]}}
-{\scriptsize\color{orange!80!black} This entire section is implemented in the
-codebase but not yet a validated/released feature.}
-\begin{columns}
-\column{0.50\textwidth}
-  \textbf{Physical motivation}
-  \begin{itemize}\small
-    \item Es: thin metallic-ion layer, 90--130~km, $<$1~km thick
-    \item VIPIR gate: $r_0 = 1.499$~km — cannot resolve
-    \item Capon (Liu et al.\ 2023): \textbf{10$\times$ finer resolution},
-          no extra hardware required
-    \item Effective resolution: $\Delta r = r_0/K$
-  \end{itemize}
-  \vspace{0.1cm}
-  \begin{block}{\small Resolution}
-    \scriptsize
-    \begin{tabular}{lcc}
-      \toprule
-      & $r_0$ & $\Delta r$ ($K{=}10$) \\
-      \midrule
-      WISS  & 3.84~km & 384~m \\
-      VIPIR & 1.499~km & \textbf{150~m} \\
-      \bottomrule
-    \end{tabular}
-  \end{block}
-  \vspace{0.1cm}
-  \begin{alertblock}{\small Key constraint (Liu et al.)}
-    \scriptsize
-    All snapshots must be at the \textbf{same carrier frequency}.
-    Different frequencies see different ionospheric reflectors
-    — mixing them corrupts the covariance matrix $R_f$.
-  \end{alertblock}
-\column{0.47\textwidth}
-  \begin{center}
-    \figlw{0.88}{es_imaging_sanity_check.png}
-  \end{center}
-  {\scriptsize Synthetic sanity check (Liu et al.\ Fig.~1). Two layers at
-   110 + 112~km resolved with $Z=100$, $K=10$, $V=200$.}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Es Imaging — Single-File Sanity Check (Real Data)}
-\vspace{-0.3cm}
-\begin{columns}[T]
-\column{0.42\textwidth}
-  \begin{lstlisting}
-# 1. Load closest pulset, avg 8 Rx
-cube = _load_cube(
-    "WI937.RIQ",
-    freq_khz=3000.0)    # (4, 960)
-
-# 2. Blank below 60 km (direct wave)
-blank = int((60 - gate_start) / r0)
-cube[:, :blank] = 0
-
-# 3. Capon Z=50 and Z=100
-res50  = EsCaponImager(
-    n_subbands=50,  K=10).fit(cube)
-res100 = EsCaponImager(
-    n_subbands=100, K=10).fit(cube)
-  \end{lstlisting}
-  \vspace{0.15cm}
-  \begin{block}{\scriptsize Pipeline}
-    \scriptsize
-    RIQ $\to$ Rx-avg $\to$ blank $<60$~km\\
-    $\to$ Capon ($Z{=}50$, $Z{=}100$, $K{=}10$)\\
-    $\to$ window renorm (80--120~km)
-  \end{block}
-\column{0.55\textwidth}
-  \begin{center}
-    \figlw{0.97}{es_aggregator_example.png}
-  \end{center}
-  \vspace{-0.2cm}
-  {\scriptsize\centering
-   (a)~Conventional, (b)~Capon $Z{=}50$, (c)~Capon $Z{=}100$,
-   (d)~mean profile.  WI937, 3~MHz, gate blanking $<60$~km.}
-\end{columns}
-\end{frame}
-
-\begin{frame}[fragile]{Es Imaging — 20-File Time-Series RTI}
-\vspace{-0.2cm}
-\begin{columns}[T]
-\column{0.38\textwidth}
-  \begin{lstlisting}
-from concurrent.futures import (
-    ThreadPoolExecutor,
-    as_completed)
-
-ordered = {}
-with ThreadPoolExecutor() as ex:
-    futures = {
-        ex.submit(
-            _process_file, src): i
-        for i, src in enumerate(
-            paths[:20])}
-    for f in as_completed(futures):
-        i = futures[f]
-        ordered[i] = f.result()
-
-# re-sort, concatenate -> (80, n_hr)
-results = [ordered[i]
-           for i in sorted(ordered)]
-  \end{lstlisting}
-  \vspace{0.1cm}
-  \begin{block}{\scriptsize Parallelism}
-    \scriptsize
-    \textbf{20 files $\times$ 4 pulses = 80 columns}\\
-    numpy releases GIL during\\
-    FFT + \texttt{linalg.inv} + einsum\\
-    $\Rightarrow$ real concurrent Capon runs
-  \end{block}
-\column{0.59\textwidth}
-  \begin{center}
-    \figlw{0.99}{es_aggregator_timeseries.png}
-  \end{center}
-  \vspace{-0.2cm}
-  {\scriptsize\centering
-   (a)~Conventional, (b)~Capon $Z{=}50$, (c)~Capon $Z{=}100$.
-   Tick marks = file boundaries ($\approx$60~s cadence). WI937, 3~MHz.}
 \end{columns}
 \end{frame}
 
@@ -1000,7 +709,7 @@ results = [ordered[i]
     \item MMM ionogram plotting (O/X pcolormesh)
     \item \texttt{CadiExtractor} — CADI MD2/MD4, interferometric echoes
     \item \texttt{DidBaseConnector} — GIRO DIDBase remote access
-    \item \texttt{scale\_dataframe()} — one autoscaler across RSF/SBF/MMM/CADI
+    \item \texttt{scale\_day()} — one scaler for RSF/SBF/MMM and VIPIR
   \end{itemize}
   \smallskip
   \textbf{VIPIR signal-processing chain \textcolor{green!50!black}{(delivered)}}
@@ -1009,14 +718,6 @@ results = [ordered[i]
     \item \texttt{IonogramFilter} — 6-stage pipeline
     \item \texttt{scale\_day()} — foE, foF1, foF2, true heights, MUF(3000)
     \item \texttt{PolarizationClassifier} — O/X separation
-    \item \texttt{FullPipeline} — end-to-end automation
-  \end{itemize}
-  \smallskip
-  \textbf{Analysis layer \textcolor{orange!80!black}{(in development)}}
-  \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
-    \item \texttt{TrueHeightInversion}, \texttt{AbsorptionAnalyzer}
-    \item \texttt{SpreadFAnalyzer}, \texttt{IrregularityAnalyzer}
-    \item \texttt{EsCaponImager}, \texttt{RiqAggregator}
   \end{itemize}
 \column{0.47\textwidth}
   \textbf{Versioning roadmap status}\\[4pt]
@@ -1033,19 +734,14 @@ results = [ordered[i]
     v3.0 & Directional info & \textcolor{green!60!black}{Done} \\
     v3.0 & Polarization info & \textcolor{green!60!black}{Done} \\
     v4.0 & Cisium plotting & \textcolor{gray!60}{Planned} \\
-    \midrule
-    Extra & Modified POLAN & \textcolor{orange!80!black}{In dev.} \\
-    Extra & Es Capon imaging & \textcolor{orange!80!black}{In dev.} \\
-    Extra & Absorption analysis & \textcolor{orange!80!black}{In dev.} \\
-    Extra & Irregularities & \textcolor{orange!80!black}{In dev.} \\
+    Later & Es Capon imaging & \textcolor{gray!60}{Planned} \\
     \bottomrule
   \end{tabular}
   \vspace{0.3cm}
   \begin{alertblock}{}
     \scriptsize
     \textbf{v2.0 is ready to release} on the strength of the delivered
-    Digisonde and VIPIR items above. The analysis layer continues toward
-    validation as a subsequent release.
+    Digisonde and VIPIR items above.
   \end{alertblock}
 \end{columns}
 \end{frame}
@@ -1058,7 +754,7 @@ results = [ordered[i]
 \begin{columns}
 \column{0.47\textwidth}
   \small\textbf{DIGISONDE I/O \& Scaling}\\[2pt]
-  \scriptsize
+  \fontsize{6}{7}\selectfont
   \begin{tabular}{ll}
     \texttt{SaoExtractor}    & SAO profiles + params \\
     \texttt{SaoSummaryPlots} & Isodensity, time-series \\
@@ -1073,10 +769,10 @@ results = [ordered[i]
     \texttt{ModMaxExtractor} & MMM O/X ionogram \\
     \texttt{CadiExtractor}   & \textbf{[new]} CADI MD2/MD4, echoes \\
     \texttt{DidBaseConnector} & \textbf{[new]} GIRO remote access \\
-    \texttt{scale\_dataframe()} & \textbf{[new]} RSF/SBF/MMM/CADI scaling \\
+    \texttt{scale\_day()} & \textbf{[new]} foE to MUF(3000), whole day \\
   \end{tabular}\\[5pt]
   \small\textbf{VIPIR I/O}\\[2pt]
-  \scriptsize
+  \fontsize{6}{7}\selectfont
   \begin{tabular}{ll}
     \texttt{RiqDataset}     & Load .RIQ + SCT/PCT \\
     \texttt{EchoExtractor}  & \textbf{[new]} 7-param echoes \\
@@ -1085,24 +781,18 @@ results = [ordered[i]
     \texttt{PolarizationClassifier} & \textbf{[new]} O/X via PP \\
     \texttt{DataSource}     & NGI/SDR data cube \\
     \texttt{AutoScaler}     & Segment + scale \\
-    \texttt{FullPipeline}   & \textbf{[new]} End-to-end \\
   \end{tabular}
 \column{0.50\textwidth}
-  \small\textbf{Analysis Layer \textcolor{orange!80!black}{(in development)}}\\[2pt]
+  \small\textbf{Import}\\[2pt]
   \scriptsize
-  \begin{tabular}{ll}
-    \texttt{TrueHeightInversion}    & N(h), foF2, hmF2 \\
-    \texttt{EDPResult}              & profile dataclass \\
-    \texttt{AbsorptionAnalyzer}     & 4 estimators \\
-    \texttt{LOFResult}              & LOF index \\
-    \texttt{SpreadFAnalyzer}        & Type + metrics \\
-    \texttt{SpreadFResult}          & classification \\
-    \texttt{IrregularityAnalyzer}   & $\alpha(h)$, $L_{\rm outer}$ \\
-    \texttt{EsCaponImager}          & Capon 1-file \\
-    \texttt{EsImagingResult}        & pseudospectrum \\
-    \texttt{RiqAggregator}          & Multi-file RTI \\
-  \end{tabular}\\[4pt]
-  {\scriptsize\color{orange!80!black} Implemented, not yet validated/released.}\\[6pt]
+  \begin{tabular}{l}
+    \texttt{from pynasonde import SaoExtractor} \\
+    \texttt{from pynasonde.vipir import RiqDataset} \\
+    \texttt{from pynasonde.vipir.analysis import} \\
+    \quad\texttt{PolarizationClassifier, echo\_grid\_from\_riq} \\
+    \texttt{from pynasonde.digisonde.scaler.vision} \\
+    \quad\texttt{import scale\_day} \\
+  \end{tabular}\\[6pt]
   \href{https://pynasonde.readthedocs.io}{\small pynasonde.readthedocs.io}
 \end{columns}
 \end{frame}
@@ -1117,11 +807,9 @@ results = [ordered[i]
     \item \textbf{GRM/RSF/MMM ionogram plotting}, corrected \textbf{DFT}
           reader, \textbf{DIDBase} remote access
     \item \textbf{CADI support} with interferometric echo extraction
-    \item One \textbf{cross-format autoscaler} spanning RSF/SBF/MMM/CADI
+    \item One \textbf{day scaler} for RSF/SBF/MMM and VIPIR
     \item \textbf{VIPIR}: 7-parameter echo extraction, automated
-          URSI/CCIR scaling, O/X polarization classification
-    \item \textbf{In development}: true-height inversion, spread-F/irregularity
-          characterisation, Capon Es imaging
+          scaling through the day, O/X polarization classification
   \end{enumerate}
 \column{0.44\textwidth}
   \begin{block}{\small Quick start}
@@ -1135,8 +823,8 @@ results = [ordered[i]
     DOI: 10.1016/j.softx.2026.102617
   \end{alertblock}
   \begin{exampleblock}{\small Next}
-    \scriptsize Validate and release the analysis layer
-    (true-height inversion, Es Capon imaging)
+    \scriptsize Capon imaging of sporadic E, planned
+    for a later version
   \end{exampleblock}
 \end{columns}
 \end{frame}
@@ -1151,7 +839,6 @@ results = [ordered[i]
           via Capon cross-spectrum. \textit{Space Weather} 21, e2022SW003195.
     \item Capon, J.\ (1969). High-resolution frequency-wavenumber spectrum
           analysis. \textit{Proceedings of the IEEE} 57(8), 1408--1418.
-    \item Titheridge, J.\,E.\ (1967). \textit{JATP} 29, 763--778.
     \item Reinisch, B.\,W., \& Galkin, I.\,A.\ (2011). Global Ionospheric Radio
           Observatory (GIRO). \textit{Earth, Planets and Space} 63, 377--381.
     \item Grubb, R.\,N.\ et al.\ (2008). VIPIR. \textit{URSI General Assembly}.
