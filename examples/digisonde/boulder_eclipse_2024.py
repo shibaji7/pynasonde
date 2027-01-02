@@ -4,7 +4,7 @@ Downloads the raw ionograms of the day from NOAA, scales foE, foF1, foF2, hmE, h
 hmF2 with OpenCV, a Viterbi search and physics, and compares them with the values that
 ARTIST scaled at the station.
 
-    pip install "pynasonde[digisonde-scaler]"
+    pip install "pynasonde[digisonde-scaler]" PyIRI
     python examples/digisonde/boulder_eclipse_2024.py
 
 Outputs:

@@ -7,7 +7,7 @@ Scripts in the folder `examples/`. Each page shows what the script does, its fig
 They run as they are: with open files of Boulder from NOAA, or with made-up files.
 
 ```bash
-pip install "pynasonde[digisonde-scaler]"
+pip install "pynasonde[digisonde-scaler]" PyIRI
 python examples/digisonde/boulder_eclipse_2024.py
 ```
 
