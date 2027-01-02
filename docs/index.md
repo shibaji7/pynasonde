@@ -7,9 +7,10 @@ ionograms of a whole day become critical frequencies and true heights.
 **Beta.** Version 2.0 is not out yet. Names may still change.
 :::
 
-![The eclipse of 8 April 2024 at Boulder](examples/figures/boulder_eclipse_day.png)
+![From a raw ionogram to the critical frequencies of the day](examples/figures/boulder_eclipse_overview.png)
 
-*Layer values scaled from the raw ionograms of Boulder on the day of the 2024 eclipse: [the example](examples/digisonde/boulder_eclipse.md).*
+*Boulder on the day of the 2024 eclipse. Left: one raw ionogram with the trace that pynasonde found. Right: the critical frequencies of the
+E, F1 and F2 layers from the ionograms of the day. [See the example](examples/digisonde/boulder_eclipse.md).*
 
 ```bash
 pip install "pynasonde[digisonde]"
