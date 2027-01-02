@@ -87,7 +87,6 @@ nav:
                     - Echo Extraction (7-param, WI937): examples/vipir/echo_extraction_wi937.md
                     - Read/Plot FTI: examples/vipir/fti.md
                     - O/X Mode Separation (Polarization): examples/vipir/polarization.md
-                    - Automatic Scaling (IonogramScaler): examples/vipir/scaler.md
             - Digisonde Examples:
                     - Eclipse at Boulder (raw to values): examples/digisonde/boulder_eclipse.md
                     - SAO Height Profiles + F2: examples/digisonde/sao.md
@@ -95,7 +94,6 @@ nav:
                     - Read/Plot SKY: examples/digisonde/sky.md
                     - Read/Plot DVL: examples/digisonde/dvl.md
                     - RSF Parse and Inspect: examples/digisonde/rsf.md
-                    - RSF Viterbi Autoscaling: examples/digisonde/rsf_scaler.md
                     - Day Scaling (OpenCV + Viterbi): examples/digisonde/vision_scaler.md
                     - RSF Direction Ionogram + Directogram: examples/digisonde/rsf_direction_ionogram.md
                     - MMM ModMax Ionogram: examples/digisonde/mmm.md
@@ -117,17 +115,10 @@ nav:
                                 - GRM: dev/digisonde/parsers/grm.md
                                 - EDP: dev/digisonde/parsers/edp.md
                                 - DVL: dev/digisonde/parsers/dvl.md
-                        - Digisonde Autoscaler:
+                        - Digisonde Scaler:
                                 - Overview: dev/digisonde/scaler/index.md
                                 - schema: dev/digisonde/scaler/schema.md
-                                - rfi_filter: dev/digisonde/scaler/rfi_filter.md
-                                - core: dev/digisonde/scaler/core.md
-                                - viterbi: dev/digisonde/scaler/viterbi.md
-                                - hmF2: dev/digisonde/scaler/hmF2.md
-                                - presets: dev/digisonde/scaler/presets.md
-                                - solar: dev/digisonde/scaler/solar.md
                                 - vision: dev/digisonde/scaler/vision.md
-                                - postprocess: dev/digisonde/scaler/postprocess.md
                         - Digisonde Datatypes:
                                 - SAO XML: dev/digisonde/datatypes/saoxmldatatypes.md
                                 - SBF:  dev/digisonde/datatypes/sbfdatatypes.md
@@ -161,5 +152,5 @@ nav:
                         - VIPIR Analysis:
                                 - Overview: dev/vipir/analysis/index.md
                                 - Polarization (O/X): dev/vipir/analysis/polarization.md
-                                - Ionogram Scaler: dev/vipir/analysis/scaler.md
+                                - Ionogram Scaler (retired): dev/vipir/analysis/scaler.md
                                 - Day Scaler (OpenCV + Viterbi): dev/vipir/analysis/echo_grid.md

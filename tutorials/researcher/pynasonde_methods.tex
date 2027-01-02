@@ -146,7 +146,7 @@ cross-instrument analysis layer added after publication.
     —  & — & \texttt{AbsorptionAnalyzer}     & LOF, O/X differential, calibrated, $\kappa(z)$ \\
     —  & — & \texttt{SpreadFAnalyzer}        & Range / frequency / mixed spread-F classification \\
     —  & — & \texttt{IrregularityAnalyzer}   & EP structure function $\to$ $\alpha(h)$, outer scale, anisotropy \\
-    —  & — & \texttt{IonogramScaler}         & foF2, foE, $h'$F, MUF from O-mode trace \\
+    —  & — & \texttt{scale\_day()}         & foE, foF1, foF2, true heights, MUF through a day \\
     —  & — & \texttt{EsCaponImager}          & Capon cross-spectrum, $\Delta r = r_0/K$ \\
     —  & — & \texttt{RiqAggregator}          & Multi-file A+B+C, $\sim$24~dB SNR gain \\
     —  & — & \texttt{FullPipeline}           & End-to-end RIQ $\to$ N(h) automation \\
@@ -594,7 +594,7 @@ from pynasonde.vipir.analysis import (
     TotalAbsorptionResult, AbsorptionProfileResult,
     SpreadFAnalyzer, SpreadFResult,
     IrregularityAnalyzer, IrregularityProfile,
-    IonogramScaler, ScaledParameters,
+    echo_grid_from_riq, echo_grid_from_ngi,
     EsCaponImager, RiqAggregator, EsImagingResult,
 )
 \end{lstlisting}

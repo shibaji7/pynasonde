@@ -14,7 +14,7 @@ from loguru import logger
 
 from pynasonde.digisonde.scaler.vision import critical as C
 from pynasonde.digisonde.scaler.vision.grid import EchoGrid, read_echo_grid
-from pynasonde.digisonde.scaler.vision.heights import invert_trace
+from pynasonde.digisonde.scaler.vision.heights import invert_trace, muf3000
 from pynasonde.digisonde.scaler.vision.trace import strongest_echo, trace_ionogram
 
 # Limits of a certain value, the same for every station
@@ -183,8 +183,9 @@ def scale_day(
         ``off_F2``; ``top_E`` (highest frequency with an E echo), ``proof_F1`` (evidence
         for the F1 bend); ``hmE``, ``hmF1``, ``hmF2`` with ``misfit`` (km), ``trace`` and
         ``E_points`` (points of the F and E trace), ``reach`` (end of the trace over
-        foF2); ``good_E``, ``good_F1``, ``good_F2``, ``good_hmE``: whether the value is
-        certain. Every critical frequency has a value at every time, also where no echo
+        foF2); ``MUF3000`` (highest usable frequency over 3000 km) and ``M3000F2`` (its
+        ratio to foF2), nan without a trace; ``good_E``, ``good_F1``, ``good_F2``, ``good_hmE``,
+        ``good_MUF``: whether the value is certain. Every critical frequency has a value at every time, also where no echo
         supports it, so use the ``good_*`` columns. ``good_F2`` does not notice spread F.
     """
     if date is not None:
@@ -263,6 +264,7 @@ def scale_day(
             "off_F2": off_f2[i],
             **dict.fromkeys(("hmE", "hmF1", "hmF2", "misfit"), np.nan),
             **{"trace": 0, "E_points": 0, "reach": np.nan},
+            **{"MUF3000": np.nan, "M3000F2": np.nan},
         }
         fe = NIGHT_FOE_MHZ if night else foe[i]
         f, h = _mean_trace(group, fe, height_offset_km)
@@ -283,9 +285,13 @@ def scale_day(
                     E_points=int((f < 0.97 * fe).sum()),
                     reach=f[f < fof2[i]].max() / fof2[i],
                 )
+        f2 = (f > (fof1[i] if good_f1 else 1.03 * fe)) & (f < fof2[i])
+        row["MUF3000"], beyond = muf3000(f[f2], h[f2])
+        row["M3000F2"] = row["MUF3000"] / fof2[i]
         row["good_E"] = bool(off_e[i] <= CERTAIN_MHZ["foE"])
         row["good_F1"] = good_f1
         row["good_F2"] = bool(off_f2[i] <= CERTAIN_MHZ["foF2"])
         row["good_hmE"] = row["E_points"] >= LEAST_E_POINTS
+        row["good_MUF"] = bool(row["good_F2"] and beyond)
         rows.append(row)
     return pd.DataFrame(rows)

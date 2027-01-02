@@ -50,11 +50,11 @@ The core install has only `numpy`, `pandas`, `matplotlib`, `loguru`, `toml` and
 | Extra | Adds | Use it for |
 |-------|------|------------|
 | `digisonde` | `lxml`, `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `joblib` | SAO, RSF, SBF, MMM, DFT, DVL, SKY, EDP, CADI and raw IQ parsers and plots |
-| `digisonde-scaler` | `digisonde` + `scikit-learn`, `opencv-python-headless` | Digisonde autoscalers (`pynasonde.digisonde.scaler`) |
+| `digisonde-scaler` | `digisonde` + `opencv-python-headless` | Scaling of ionograms (`pynasonde.digisonde.scaler`) |
 | `digisonde-db` | `digisonde` + `fdb` | DIDBase (Firebird) connector |
 | `ocr` | `opencv-python-headless`, `pytesseract` | Ionogram image parser (also needs the `tesseract` system package) |
 | `vipir` | `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `pysolar`, `joblib`, `scikit-learn`, `scikit-image`, `opencv-python-headless` | VIPIR NGI and RIQ readers and tools |
-| `vipir-analysis` | nothing extra | `PolarizationClassifier` and `IonogramScaler` (core only; reading RIQ files needs `vipir`) |
+| `vipir-analysis` | nothing extra | `PolarizationClassifier` (core only; reading RIQ files needs `vipir`) |
 | `time` | `pytz`, `timezonefinder` | Local-time conversion (`TimeZoneConversion`) |
 | `web` | `requests`, `beautifulsoup4`, `lxml` | `Webhook` NGI/RIQ downloads |
 | `plots` | `SciencePlots` | Optional publication styles for your own figures; Pynasonde has its own style |
@@ -94,9 +94,10 @@ Measured by importing each name on an install that has only that extra:
 
 | You want to use | Install |
 |-----------------|---------|
-| `PolarizationClassifier`, `IonogramScaler` (`pynasonde.vipir.analysis`) | core only |
-| Scaler utilities: `normalize_echo_dataframe`, `detect_echo_schema`, `classify_solar_regime`, `solar_zenith_angle`, `get_viterbi_preset`, `ScaleHmF2`, `despike_scaled_parameters` (`pynasonde.digisonde.scaler`) | core only |
-| `IonogramAutoScaler`, `ViterbiTracer`, the RFI filters, `scale_dataframe`, `scale_dataframes`, `scale_dataframe_with_preset`, and `scale_day`, `trace_ionogram` and the rest of `pynasonde.digisonde.scaler.vision` | `digisonde-scaler` |
+| `PolarizationClassifier` (`pynasonde.vipir.analysis`) | core only |
+| `normalize_echo_dataframe`, `detect_echo_schema` (`pynasonde.digisonde.scaler`) | core only |
+| `scale_day`, `trace_ionogram` and the rest of `pynasonde.digisonde.scaler.vision` | `digisonde-scaler` |
+| `echo_grid_from_riq`, `echo_grid_from_ngi` and `scale_day` for VIPIR | `vipir` |
 | `SaoExtractor`, `RsfExtractor`, `SbfExtractor`, `DftExtractor`, `DvlExtractor`, `ModMaxExtractor`, `SkyExtractor`, `EdpExtractor`, `CadiReader`, `CadiExtractor`, and the plot classes (`SaoSummaryPlots`, `SkySummaryPlots`, `RsfIonogram`, `CadiIonogram`, `DigiPlots`) | `digisonde` |
 | `IonogramImageExtractor` | `ocr` |
 | `DidBaseConnector` (`pynasonde.digisonde.didbase`; importing is light, connecting needs `fdb`) | `digisonde-db` |

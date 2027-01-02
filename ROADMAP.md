@@ -26,7 +26,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 |-----------|-----------------|--------|
 | **v1.0.0** | Initial release (SoftwareX submission), 2025-10-29 | ✅ released |
 | **v1.3.0** | CADI MD2/MD4 support, GRM parser, MMM parser rewrite, DIDBase connector, 2026-06-26 | ✅ released |
-| **v2.0.0** | Selective update of 1.x with **full backward compatibility**: lean core plus per-module install extras, lazy imports, version from the git tag, versioned docs, Digisonde autoscaler, CI per extra, Google-style docstrings and type hints in the documented scope | 🟡 in progress, see the checklist below |
+| **v2.0.0** | Selective update of 1.x with **full backward compatibility**: lean core plus per-module install extras, lazy imports, version from the git tag, versioned docs, one scaler for Digisonde and VIPIR, CI per extra, Google-style docstrings and type hints in the documented scope | 🟡 in progress, see the checklist below |
 | **v2.x** | Bring the remaining VIPIR analysis modules into the documented API, one at a time, each with examples and tests | 🔵 planned |
 | **Later** | Typed package (`py.typed`), Python 3.13, more bundled sample data | 🔵 planned |
 
@@ -38,8 +38,8 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 - [x] Lazy package imports; every 1.x import path still works
 - [x] Version single-sourced from the git tag
 - [x] Changelog, "What's new in 2.0" and install pages; docs config for versioned builds
-- [x] Digisonde autoscaler (`pynasonde.digisonde.scaler`) with API pages, example and tests
-- [x] 2.0 VIPIR analysis scope: `polarization` and `scaler` documented, with examples
+- [x] One scaler for Digisonde and VIPIR (`scale_day`) with API pages, examples and tests
+- [x] 2.0 VIPIR analysis scope: `polarization` and `echo_grid` documented
 - [x] CI workflow: full suite on Python 3.11 and 3.12, one job per install extra,
       lint, strict docs build (each job's commands were reproduced locally)
 - [x] Google-style docstrings and type hints in the documented scope
@@ -61,7 +61,6 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 | Ionogram image (OCR) parser | ✅ | Needs the `ocr` extra and the `tesseract` system package |
 | CADI MD2/MD4 (`digisonde.cadi`) | ✅ | Reader, extractor, plots |
 | Raw IQ pipeline (`digisonde.raw`) | ✅ | |
-| Autoscaler (`digisonde.scaler`) | ✅ | New in 2.0. Needs the `digisonde-scaler` extra (scikit-learn); tested on made-up data |
 | Day scaler (`digisonde.scaler.vision`) | ✅ | New in 2.0. OpenCV, Viterbi and physics; tested on made-up ionograms. foF2 is often too high in spread F |
 | DIDBase connector (`digisonde.didbase`) | ✅ | Needs `digisonde-db`; the live login test is opt-in (`make test-live`) |
 | Plotting (`SaoSummaryPlots`, `RsfIonogram`, ...) | ✅ | Works on Matplotlib 3.11 |
@@ -70,9 +69,9 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 
 | Area | Status | Notes |
 |------|--------|-------|
-| NGI reader and AutoScaler (`vipir.ngi`) | ✅ | |
+| NGI reader (`vipir.ngi`) | ✅ | Its `AutoScaler` is retired in 2.0 |
 | RIQ reader, echo extractor, `IonogramFilter` (`vipir.riq`) | ✅ | |
-| Analysis: `polarization`, `scaler` | ✅ | Documented 2.0 scope; run on the core install |
+| Analysis: `polarization`, `echo_grid` | ✅ | Documented 2.0 scope. `IonogramScaler` is retired in 2.0 |
 | Analysis: `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz`, `es_imaging` | 🟡 | Unchanged, tested and still importable, but not part of the 2.0 documented API; pages remain in the 1.3 docs |
 
 ### Platform

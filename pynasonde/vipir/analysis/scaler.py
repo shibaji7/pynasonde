@@ -1,4 +1,10 @@
-"""scaler.py — Automatic ionogram parameter scaling.
+"""scaler.py — Automatic ionogram parameter scaling (retired).
+
+Retired since 2.0 and removed in a later release. Use
+:func:`~pynasonde.vipir.analysis.echo_grid.echo_grid_from_riq` with
+:func:`pynasonde.digisonde.scaler.vision.scale_day` instead. The values here are the extremes
+of the echoes, so interference makes foF2 too high, and MUF(3000) is about 30 % too high
+because its formula takes the Earth as flat.
 
 Derives the standard URSI/CCIR scaled parameters from a filtered,
 O-mode-labelled echo DataFrame:
@@ -40,6 +46,7 @@ Solar-Terrestrial Physics.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 from typing import Dict, Optional
 
@@ -192,6 +199,8 @@ class ScaledParameters:
 class IonogramScaler:
     """Derive standard ionospheric parameters from a filtered echo DataFrame.
 
+    Retired since 2.0: use ``echo_grid_from_riq`` with ``scale_day`` instead.
+
     The scaler operates on O-mode echoes only.  If the ``mode_col`` column
     is absent all echoes are treated as O-mode (consistent with
     :class:`~pynasonde.vipir.analysis.spread_f.SpreadFAnalyzer`).
@@ -230,6 +239,14 @@ class IonogramScaler:
         n_bootstrap: int = _N_BOOTSTRAP,
         mode_col: str = "mode",
     ) -> None:
+        warnings.warn(
+            "IonogramScaler is retired and will be removed: interference makes its foF2 "
+            "too high, and its MUF(3000) is about 30 % too high. Use echo_grid_from_riq "
+            "(pynasonde.vipir.analysis) with scale_day "
+            "(pynasonde.digisonde.scaler.vision).",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self.e_height_range = e_layer_height_range_km
         self.f1_height_range = f1_layer_height_range_km
         self.f2_height_range = f2_layer_height_range_km

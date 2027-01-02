@@ -57,8 +57,8 @@ A class-level attribute, dataclass field, or `@property`.
 | [SBF Parser](digisonde/parsers/sbf.md) | Read binary SBF ionogram amplitude/phase blocks |
 | [MMM Parser](digisonde/parsers/mmm.md) | Read binary ModMax MMM ionogram blocks |
 | [Image Parser](digisonde/parsers/image.md) | Extract ionogram images (`IonogramImageExtractor`) |
-| [Day scaler](digisonde/scaler/vision.md) | `scale_day`, `trace_ionogram`, `invert_trace` — foE, foF1, foF2, hmE, hmF1, hmF2 with OpenCV, Viterbi and physics |
-| [Autoscaler](digisonde/scaler/index.md) | `IonogramAutoScaler`, RFI filters, `ViterbiTracer`, presets, solar regime helpers |
+| [Day scaler](digisonde/scaler/vision.md) | `scale_day`, `trace_ionogram`, `invert_trace`, `muf3000` — foE, foF1, foF2, hmE, hmF1, hmF2, MUF(3000) |
+| [Echo schema](digisonde/scaler/schema.md) | The same column names for RSF, SBF and MMM echo tables |
 | [SAO XML Datatypes](digisonde/datatypes/saoxmldatatypes.md) | Dataclasses for SAO XML records |
 | [SBF Datatypes](digisonde/datatypes/sbfdatatypes.md) | Dataclasses for SBF binary format |
 | [MMM Datatypes](digisonde/datatypes/mmmdatatypes.md) | Dataclasses for MMM/ModMax binary format |
@@ -89,5 +89,5 @@ A class-level attribute, dataclass field, or `@property`.
 |--------|---------|
 | [Analysis Overview](vipir/analysis/index.md) | Physics analysis sub-package overview, pipeline diagram, all public imports |
 | [Polarization](vipir/analysis/polarization.md) | `PolarizationClassifier` → `PolarizationResult` — O/X mode labelling from PP chirality |
-| [Scaler](vipir/analysis/scaler.md) | `IonogramScaler` → `ScaledParameters` — foE, foF2, h′F, MUF, bootstrap uncertainty |
+| [Scaler](vipir/analysis/scaler.md) | `IonogramScaler` — retired, use the day scaler |
 | [Day scaler](vipir/analysis/echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` — VIPIR soundings for the OpenCV and Viterbi scaler (`scale_day`) |

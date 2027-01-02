@@ -2,7 +2,7 @@
 
 The [OpenCV and Viterbi scaler](../../digisonde/scaler/vision.md) needs only the echoes of
 an ionogram on even steps. These two functions make them from a VIPIR sounding, so that
-foE, foF1, foF2, hmE, hmF1 and hmF2 can be scaled as for a Digisonde.
+foE, foF1, foF2, hmE, hmF1, hmF2 and MUF(3000) can be scaled as for a Digisonde.
 
 Needs `pip install "pynasonde[vipir]"`.
 

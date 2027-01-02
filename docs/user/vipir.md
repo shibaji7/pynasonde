@@ -211,7 +211,7 @@ operate on filtered echo DataFrames or raw IQ cubes:
 | `TrueHeightInversion` | Virtual height → true height; outputs N(h) |
 | `PolarizationClassifier` | O/X mode separation via PP chirality |
 | `SpreadFAnalyzer` | Spread-F detection (range/frequency/mixed) |
-| `IonogramScaler` | Automatic foF2, foE, h′F, MUF scaling |
+| `echo_grid_from_riq`, `echo_grid_from_ngi` | Input for [`scale_day`](../dev/vipir/analysis/echo_grid.md): foE, foF1, foF2, true heights, MUF |
 
 ### High-resolution Es layer imaging
 

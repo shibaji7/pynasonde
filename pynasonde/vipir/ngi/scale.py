@@ -1,6 +1,12 @@
-"""Automatic ionogram scaling utilities for VIPIR NGI datasets."""
+"""Automatic ionogram scaling utilities for VIPIR NGI datasets (retired).
+
+Retired since 2.0 and removed in a later release. Use
+:func:`~pynasonde.vipir.analysis.echo_grid.echo_grid_from_ngi` with
+:func:`pynasonde.digisonde.scaler.vision.scale_day` instead.
+"""
 
 import traceback
+import warnings
 from typing import List, Tuple
 
 import cv2
@@ -53,6 +59,8 @@ class NoiseProfile(object):
 class AutoScaler(object):
     """Pipeline that filters, segments, and extracts traces from an ionogram.
 
+    Retired since 2.0: use ``echo_grid_from_ngi`` with ``scale_day`` instead.
+
     Attributes:
         ds: Source dataset containing power/noise arrays and metadata.
         noise_profile: Instance describing how to scale the noise floor.
@@ -80,6 +88,13 @@ class AutoScaler(object):
         segmentation_method: str = "k-means",
     ):
         """Instantiate the scaler and immediately extract the mode-specific view."""
+        warnings.warn(
+            "AutoScaler is retired and will be removed. Use echo_grid_from_ngi "
+            "(pynasonde.vipir.analysis) with scale_day "
+            "(pynasonde.digisonde.scaler.vision).",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         self.ds = ds
         self.noise_profile = noise_profile
         self.mode = mode
