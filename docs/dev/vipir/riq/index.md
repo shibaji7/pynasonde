@@ -2,14 +2,15 @@
 
 This section documents the RIQ binary-format sub-package.
 
-Contents
+```{toctree}
+:maxdepth: 1
 
-- `echo.py` — Dynasonde-style seven-parameter echo extractor (`Echo`, `EchoExtractor`)
-- `parsers/` — low-level binary reader and IQ-data processing functions
-- `datatypes/` — `SctType` and `PctType` configuration-table dataclasses
-- `utils.md` — shared RIQ utility functions
-
-Example quick start
+echo
+parsers/index
+datatypes/index
+utils
+```
+## Quick start
 
 ```py
 # Load a RIQ file and extract Dynasonde-style echoes

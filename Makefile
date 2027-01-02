@@ -114,14 +114,14 @@ check-docs: ## Check docs code blocks, API directives and example imports agains
 	$(RUN) python tools/check_docs.py
 	printf "\n$(GREEN)  ✔  Docs match the code.$(RESET)\n\n"
 
-docs: ## Build the MkDocs site (strict) into site/
+docs: ## Build the Sphinx docs into site/; warnings are errors
 	@set -euo pipefail
-	printf "\n$(CYAN)  ▶ mkdocs build ...$(RESET)\n\n"
-	$(RUN) mkdocs build --strict
+	printf "\n$(CYAN)  ▶ sphinx build ...$(RESET)\n\n"
+	$(RUN) python -m sphinx -W --keep-going -j auto -b dirhtml docs site
 	printf "\n$(GREEN)  ✔  Site built in site/$(RESET)\n\n"
 
-docs-serve: ## Serve the docs locally with live reload
-	@$(RUN) mkdocs serve
+docs-serve: docs ## Build the docs and show them at http://localhost:8000
+	@$(RUN) python -m http.server -d site 8000
 
 # --------------------------------------------------------------------------- #
 #  build / clean

@@ -1,23 +1,22 @@
 # RSF Direction Ionogram and Daily Directogram
 
-<div class="hero">
-  <h3>Where the Echoes Come From</h3>
-  <p>
-    Color the echoes of one RSF sounding by their direction (like Figure 3-8 of the
-    Digisonde-4D Manual), and stack a whole day by time and ground distance
-    (like Figures 3-11 and 3-12).
-  </p>
-</div>
+Color the echoes of one RSF sounding by their direction (like Figure 3-8 of the Digisonde-4D Manual), and stack a whole day by time and ground distance (like Figures 3-11 and 3-12).
 
 This page explains `examples/digisonde/rsf_direction_ionogram.py`.
 
-!!! note "Data"
-    The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
-    noise, no measurement. The archive that the Boulder examples use has no RSF files
-    of that station. Set `RSF_EXAMPLE_DIR` to use your own.
+:::{admonition} Data
+:class: note
 
-!!! note "Install"
-    `pip install "pynasonde[digisonde]"` (includes `joblib` for parallel loading).
+The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
+noise, no measurement. The archive that the Boulder examples use has no RSF files
+of that station. Set `RSF_EXAMPLE_DIR` to use your own.
+:::
+
+:::{admonition} Install
+:class: note
+
+`pip install "pynasonde[digisonde]"` (includes `joblib` for parallel loading).
+:::
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
@@ -34,13 +33,16 @@ This page explains `examples/digisonde/rsf_direction_ionogram.py`.
 4. `RsfIonogram.add_directogram` finds the height of the vertical echoes in each sounding
    and draws the ground distance of the others, west to the left and east to the right.
 
-!!! note "Why joblib instead of multiprocessing.Pool?"
-    `multiprocessing.Pool.map` sends results back through an OS pipe whose
-    buffer is typically 64 KB.  Large DataFrames overflow the pipe, causing
-    `BrokenPipeError: [Errno 32]`.  `joblib` with the `loky` backend uses
-    memory-mapped temporary files for large objects, so arbitrarily large
-    DataFrames are returned safely.  `joblib` is already a dependency of
-    pynasonde — no extra install needed.
+:::{admonition} Why joblib instead of multiprocessing.Pool?
+:class: note
+
+`multiprocessing.Pool.map` sends results back through an OS pipe whose
+buffer is typically 64 KB.  Large DataFrames overflow the pipe, causing
+`BrokenPipeError: [Errno 32]`.  `joblib` with the `loky` backend uses
+memory-mapped temporary files for large objects, so arbitrarily large
+DataFrames are returned safely.  `joblib` is already a dependency of
+pynasonde — no extra install needed.
+:::
 
 ## Echo Direction Color Scheme
 
@@ -81,20 +83,22 @@ RSF_EXAMPLE_DIR=/path/to/day RSF_EXAMPLE_N_PROCS=8 \
 
 ## Output Figures
 
-<figure markdown>
-![Direction-coded ionogram of made-up echoes](../figures/rsf_direction_ionogram.png)
-<figcaption>Direction-coded ionogram of made-up echoes</figcaption>
-</figure>
+:::{figure} ../figures/rsf_direction_ionogram.png
+:alt: Direction-coded ionogram of made-up echoes
 
-<figure markdown>
-![Directogram of a made-up day](../figures/rsf_directogram_daily.png)
-<figcaption>Directogram of a made-up day</figcaption>
-</figure>
+Direction-coded ionogram of made-up echoes
+:::
+
+:::{figure} ../figures/rsf_directogram_daily.png
+:alt: Directogram of a made-up day
+
+Directogram of a made-up day
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/rsf_direction_ionogram.py"
+```{literalinclude} ../../../examples/digisonde/rsf_direction_ionogram.py
+:language: python
 ```
 
 ## Related Files
@@ -107,5 +111,5 @@ RSF_EXAMPLE_DIR=/path/to/day RSF_EXAMPLE_N_PROCS=8 \
 ## See Also
 
 - [RSF Parse and Inspect](rsf.md)
-- [DIGISONDE RSF Format Guide](../../user/digisonde.md#rsf----raw-sounding-file)
+- [DIGISONDE RSF Format Guide](../../user/digisonde.md#rsf--raw-sounding-file)
 - [RSF API Reference](../../dev/digisonde/parsers/rsf.md)

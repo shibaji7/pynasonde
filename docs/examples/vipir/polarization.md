@@ -1,20 +1,17 @@
 # O/X Mode Separation — PolarizationClassifier
 
-<div class="hero">
-  <h3>Label VIPIR echoes as O-mode, X-mode or ambiguous</h3>
-  <p>
-    Uses the PP (polarization chirality) angle of each filtered echo,
-    with a configurable sign convention per hemisphere.
-  </p>
-</div>
+Uses the PP (polarization chirality) angle of each filtered echo, with a configurable sign convention per hemisphere.
 
 This page explains `examples/vipir/analysis/polarization_example.py`.
 
 Data used: WI937 RIQ file `WI937_2022233235902.RIQ` (loaded through `_load_data.load_echoes`).
 
-!!! note "Install"
-    `PolarizationClassifier` needs only the core dependencies: `pip install pynasonde`.
-    Reading RIQ files needs `pip install "pynasonde[vipir]"`.
+:::{admonition} Install
+:class: note
+
+`PolarizationClassifier` needs only the core dependencies: `pip install pynasonde`.
+Reading RIQ files needs `pip install "pynasonde[vipir]"`.
+:::
 
 ## Pipeline
 

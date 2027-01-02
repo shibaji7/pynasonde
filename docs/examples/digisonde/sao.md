@@ -1,21 +1,18 @@
 # SAO: Height Profiles and F2 Layer
 
-<div class="hero">
-  <h3>A Day of SAO Files</h3>
-  <p>
-    Load the <code>.SAO</code> files of a day, and draw the electron density over time and
-    height and the F2 layer.
-  </p>
-</div>
+Load the `.SAO` files of a day, and draw the electron density over time and height and the F2 layer.
 
 This page explains `examples/digisonde/sao.py`.
 
-!!! note "Data"
-    The files of Boulder (BC840) on 8 April 2024 come from the public archive of
-    [NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
-    The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
-    another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
-    Sun covered at 18:40 UT.
+:::{admonition} Data
+:class: note
+
+The files of Boulder (BC840) on 8 April 2024 come from the public archive of
+[NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
+The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
+another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
+Sun covered at 18:40 UT.
+:::
 
 ## Steps
 
@@ -33,20 +30,22 @@ python examples/digisonde/sao.py
 
 ## Output Figures
 
-<figure markdown>
-![Electron density over Boulder on 8 April 2024](../figures/stack_sao_ne.png)
-<figcaption>Electron density over Boulder on 8 April 2024</figcaption>
-</figure>
+:::{figure} ../figures/stack_sao_ne.png
+:alt: Electron density over Boulder on 8 April 2024
 
-<figure markdown>
-![foF2 and hmF2 of the same day](../figures/stack_sao_F2.png)
-<figcaption>foF2 and hmF2 of the same day</figcaption>
-</figure>
+Electron density over Boulder on 8 April 2024
+:::
+
+:::{figure} ../figures/stack_sao_F2.png
+:alt: foF2 and hmF2 of the same day
+
+foF2 and hmF2 of the same day
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/sao.py"
+```{literalinclude} ../../../examples/digisonde/sao.py
+:language: python
 ```
 
 ## Related Files

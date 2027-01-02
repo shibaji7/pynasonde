@@ -2,16 +2,18 @@
 
 This section documents the Digisonde-related modules in the `pynasonde.digisonde` package.
 
-Contents
-- `digi_utils.md` — helpers and IO utilities
-- `digi_plots.md` — plotting helpers and summary plot classes
-- `parsers/` — per-file parser documentation (skymap, SAO, SBF, MMM, DFT, RSF, EDP, DVL)
-- `raw.md` — raw binary/stream handling and plotting utilities
-- `datatypes.md` — datatype definitions used by parsers
+```{toctree}
+:maxdepth: 1
 
-Each page combines a short narrative, mkdocstrings directives to auto-generate API docs, and small usage examples.
-
-Example quick start
+digi_utils
+digi_plots
+didbase
+parsers/index
+scaler/index
+datatypes/index
+raw/index
+```
+## Quick start
 
 ```py
 # Short package-level imports (available after the sub-package __init__.py

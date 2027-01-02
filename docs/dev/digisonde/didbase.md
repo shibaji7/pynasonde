@@ -1,3 +1,6 @@
 # DIDBase Connector
 
-::: pynasonde.digisonde.didbase
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.didbase
+   :members:
+```

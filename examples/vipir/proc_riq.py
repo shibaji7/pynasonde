@@ -1,4 +1,4 @@
-"""Example script for converting VIPIR RIQ files into ionogram plots for MkDocs.
+"""Example script for converting VIPIR RIQ files into ionogram plots for the docs.
 
 Steps covered:
 

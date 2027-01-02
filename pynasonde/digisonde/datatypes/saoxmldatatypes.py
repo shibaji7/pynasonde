@@ -6,7 +6,7 @@ Digisonde SAO exports. It includes utility parsing functions in
 elements into rich Python dataclasses.
 
 These dataclasses are intentionally lightweight and closely mirror the
-XML element attributes so mkdocstrings can render field-level API docs
+XML element attributes so Sphinx can render field-level API docs
 for consumers and examples.
 """
 
@@ -139,7 +139,7 @@ class CharacteristicList:
         Modeled: List[Modeled]
             List of `Modeled` parameter entries.
         Custom: List[Custom]
-            List of `Custom parameter entries.
+            List of `Custom` parameter entries.
         Num: Optional[int]
             Optional count attribute from the XML (coerced to int in
             ``__post_init__`` when present).

@@ -1,43 +1,19 @@
-<!--
-Author(s): Shibaji Chakraborty
+# pynasonde
 
-Disclaimer:
+Read, analyse and plot ionosonde data from Digisonde and VIPIR sounders, in Python. The raw files become tidy pandas tables, and the
+ionograms of a whole day become critical frequencies and true heights.
 
--->
+:::{warning}
+**Beta.** Version 2.0 is not out yet. Names may still change.
+:::
 
-# Pynasonde
+![From a raw ionogram to the critical frequencies of the day](examples/figures/boulder_eclipse_overview.png)
 
-<div class="hero">
-  <h2>Precision Ionospheric Radio Sounding in Python</h2>
-  <p>
-    Pynasonde is a Python toolkit for ingesting, analyzing, and visualizing
-    ionosonde data from DIGISONDE DPS4D and VIPIR radar systems — built for
-    Space Weather research and operational ionospheric monitoring.
-  </p>
-</div>
-
-!!! warning "Beta Status"
-    Pynasonde is in active development. APIs and documentation may change as features are added and validated.
-
-<div style="text-align: center;">
-  <img src="assets/Colab-pynasonde-logo2.jpg" alt="Pynasonde" width="40%">
-</div>
-
-[![License: MIT](https://img.shields.io/badge/License%3A-MIT-green)](https://choosealicense.com/licenses/mit/)
-[![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-![GitHub Stable Release (latest by date)](https://img.shields.io/github/v/release/shibaji7/pynasonde)
-[![Documentation Status](https://img.shields.io/readthedocs/pynasonde?logo=readthedocs&label=docs)](https://pynasonde.readthedocs.io/en/latest/?badge=latest)
-[![codecov](https://codecov.io/gh/shibaji7/pynasonde/branch/main/graph/badge.svg)](https://codecov.io/gh/shibaji7/pynasonde)
-
-Pynasonde reads raw ionosonde data files (`.RSF`, `.SBF`, `.DFT`, `.SAO`, `.SKY`, `.DVL`,
-`.RIQ`) and exposes them as tidy pandas DataFrames.  It ships ready-made
-summary plotters for electron-density profiles, isodensity contours,
-direction-coded ionograms, Doppler waterfalls, and plasma-drift directograms.
-
-## Quick Start
+*Boulder on the day of the 2024 eclipse. Left: one raw ionogram with the trace that pynasonde found. Right: the critical frequencies of the
+E, F1 and F2 layers from the ionograms of the day. [See the example](examples/digisonde/boulder_eclipse.md).*
 
 ```bash
-pip install pynasonde
+pip install "pynasonde[digisonde]"
 ```
 
 ```python
@@ -47,48 +23,65 @@ df = SaoExtractor.load_SAO_files(folders=["path/to/SAO/"], func_name="height_pro
 print(df.head())
 ```
 
-## Source Code
+| You want to | Go to |
+|---|---|
+| install it, with only the parts you need | [Install](user/install.md) |
+| come from version 1 | [What is new in 2.0](user/whats_new_2_0.md) |
+| read RSF, SBF, MMM, SAO, SKY, DVL or DFT files | [Digisonde](user/digisonde.md) |
+| read RIQ or NGI files | [VIPIR](user/vipir.md) |
+| scale foE, foF1, foF2, true heights and MUF from raw ionograms | [Day scaler](dev/digisonde/scaler/vision.md), [for VIPIR](dev/vipir/analysis/echo_grid.md) |
+| see code with figures | [Examples](examples/index.md) |
+| look up a function | [Reference](dev/index.md) |
+| cite pynasonde | [Citing](user/citing.md) |
 
-The library source code can be found on the [pynasonde GitHub](https://github.com/shibaji7/pynasonde) repository.
+The source code is on [GitHub](https://github.com/shibaji7/pynasonde). Questions and bugs are welcome as an
+[issue](https://github.com/shibaji7/pynasonde/issues).
 
-If you have any questions or concerns please submit an **Issue** on the [pynasonde GitHub](https://github.com/shibaji7/pynasonde) repository.
+```{toctree}
+:hidden:
+:maxdepth: 1
+:caption: Start here
 
-## Documentation Links
+Install <user/install>
+What is new in 2.0 <user/whats_new_2_0>
+```
 
-<div class="doc-card-grid">
-  <div class="doc-card">
-    <strong>Installation</strong>
-    Setup guidance, virtual environments, and developer install.<br>
-    <a href="user/install/">Open Installation</a>
-  </div>
-  <div class="doc-card">
-    <strong>DIGISONDE</strong>
-    DPS4D file formats: RSF, SBF, DFT, SAO, SKY, DVL — parsers and plotters.<br>
-    <a href="user/digisonde/">Open DIGISONDE Guide</a>
-  </div>
-  <div class="doc-card">
-    <strong>VIPIR</strong>
-    RIQ file format, SCT/PCT structures, and ionogram analysis.<br>
-    <a href="user/vipir/">Open VIPIR Guide</a>
-  </div>
-  <div class="doc-card">
-    <strong>Examples</strong>
-    End-to-end worked examples for SAO, RSF, DFT, and VIPIR data.<br>
-    <a href="examples/digisonde/sao/">Open Examples</a>
-  </div>
-  <div class="doc-card">
-    <strong>API Reference</strong>
-    Module, class, and method reference pages.<br>
-    <a href="dev/">Open API</a>
-  </div>
-  <div class="doc-card">
-    <strong>HF Ray Tracing</strong>
-    Why ray paths matter and how to forward-model them with PyTrace.<br>
-    <a href="tools/raytrace/">Open Ray Tracing Guide</a>
-  </div>
-  <div class="doc-card">
-    <strong>Citing & Authors</strong>
-    Citation guidance and contributor listing.<br>
-    <a href="user/citing/">Citing</a> | <a href="user/authors/">Authors</a>
-  </div>
-</div>
+```{toctree}
+:hidden:
+:maxdepth: 1
+:caption: Guide
+
+Digisonde files <user/digisonde>
+VIPIR files <user/vipir>
+AutoScale-ISCA <tools/isca>
+Range-time plots <tools/fti>
+Ray tracing <tools/raytrace>
+Citing <user/citing>
+Authors <user/authors>
+```
+
+```{toctree}
+:hidden:
+:maxdepth: 2
+:caption: Examples
+
+examples/index
+```
+
+```{toctree}
+:hidden:
+:maxdepth: 2
+:caption: Reference
+
+dev/index
+```
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+:caption: Project
+
+Roadmap <project/roadmap>
+project/changelog
+Contributing <project/contributing>
+```

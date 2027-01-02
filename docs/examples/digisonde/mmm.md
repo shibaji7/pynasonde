@@ -1,21 +1,18 @@
 # MMM: ModMax Ionogram
 
-<div class="hero">
-  <h3>Read and Draw an MMM File</h3>
-  <p>
-    Read a <code>.MMM</code> (ModMax) file with its modes and Doppler channels, and draw
-    the ionogram.
-  </p>
-</div>
+Read a `.MMM` (ModMax) file with its modes and Doppler channels, and draw the ionogram.
 
 This page explains `examples/digisonde/mmm.py`.
 
-!!! note "Data"
-    The files of Boulder (BC840) on 8 April 2024 come from the public archive of
-    [NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
-    The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
-    another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
-    Sun covered at 18:40 UT.
+:::{admonition} Data
+:class: note
+
+The files of Boulder (BC840) on 8 April 2024 come from the public archive of
+[NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
+The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
+another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
+Sun covered at 18:40 UT.
+:::
 
 An MMM file holds only the strongest echo over all Doppler channels at each frequency and
 height. Of each byte,
@@ -43,20 +40,22 @@ MMM_FILE=/path/to/file.MMM python examples/digisonde/mmm.py
 
 ## Output Figures
 
-<figure markdown>
-![Ionogram of Boulder near the maximum of the eclipse](../figures/mmm_ionogram.png)
-<figcaption>Ionogram of Boulder near the maximum of the eclipse</figcaption>
-</figure>
+:::{figure} ../figures/mmm_ionogram.png
+:alt: Ionogram of Boulder near the maximum of the eclipse
 
-<figure markdown>
-![The same sounding, O and X mode](../figures/mmm_ionogram_OX.png)
-<figcaption>The same sounding, O and X mode</figcaption>
-</figure>
+Ionogram of Boulder near the maximum of the eclipse
+:::
+
+:::{figure} ../figures/mmm_ionogram_OX.png
+:alt: The same sounding, O and X mode
+
+The same sounding, O and X mode
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/mmm.py"
+```{literalinclude} ../../../examples/digisonde/mmm.py
+:language: python
 ```
 
 ## Related Files

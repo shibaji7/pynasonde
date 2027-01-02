@@ -1,14 +1,16 @@
 # Scaler — vision
 
-<span class="api-badge api-class">C</span> <span class="api-badge api-func">F</span>
 `pynasonde.digisonde.scaler.vision`
 
 Scales foE, foF1, foF2, hmE, hmF1, hmF2 and MUF(3000) through a day from raw ionograms,
 with OpenCV, a Viterbi search and ionospheric physics. There is no training data and no
 setting for a station.
 
-!!! note "Install"
-    `pip install "pynasonde[digisonde-scaler]"`
+:::{admonition} Install
+:class: note
+
+`pip install "pynasonde[digisonde-scaler]"`
+:::
 
 ## Steps
 
@@ -63,82 +65,37 @@ certain = day[day.good_F2]
 - Measure the height offset of your sounder: for an echo that went up once and the same
   one that went up twice, it is 2 x first - second.
 
-::: pynasonde.digisonde.scaler.vision.day
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - scale_day
-            - gyro_and_dip
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.day
+   :members: scale_day, gyro_and_dip
+```
 
-::: pynasonde.digisonde.scaler.vision.grid
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - EchoGrid
-            - read_echo_grid
-            - read_rsf_grid
-            - read_mmm_grid
-            - echo_grid_from_dataframe
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.grid
+   :members: EchoGrid, read_echo_grid, read_rsf_grid, read_mmm_grid, echo_grid_from_dataframe
+```
 
-::: pynasonde.digisonde.scaler.vision.image
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - ionogram_image
-            - clean_image
-            - keep_inner_edge
-            - weaken_x_mode
-            - weaken_upper_lines
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.image
+   :members: ionogram_image, clean_image, keep_inner_edge, weaken_x_mode, weaken_upper_lines
+```
 
-::: pynasonde.digisonde.scaler.vision.trace
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - IonogramTrace
-            - trace_ionogram
-            - viterbi_path
-            - find_traces
-            - select_first_echo
-            - strongest_echo
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.trace
+   :members: IonogramTrace, trace_ionogram, viterbi_path, find_traces, select_first_echo, strongest_echo
+```
 
-::: pynasonde.digisonde.scaler.vision.critical
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - foe_evidence
-            - fof1_evidence
-            - fof2_evidence
-            - path_through_time
-            - blocked_frequencies
-            - simple_trace
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.critical
+   :members: foe_evidence, fof1_evidence, fof2_evidence, path_through_time, blocked_frequencies, simple_trace
+```
 
-::: pynasonde.digisonde.scaler.vision.heights
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - TrueHeights
-            - invert_trace
-            - muf3000
-            - group_index
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.heights
+   :members: TrueHeights, invert_trace, muf3000, group_index
+```
 
-::: pynasonde.digisonde.scaler.vision.synthetic
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: true
-        members:
-            - make_ionogram
-            - plasma_profile
-            - virtual_heights
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.scaler.vision.synthetic
+   :members: make_ionogram, plasma_profile, virtual_heights
+```

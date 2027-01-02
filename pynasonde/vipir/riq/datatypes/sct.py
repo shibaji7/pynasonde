@@ -3,11 +3,11 @@
 This module defines the in-memory datatypes used to represent a
 station/sounder configuration (SCT) including station, timing,
 frequency, receiver, exciter and monitor sub-structures. It also
-provides a small helper,: func:`read_dtype`, used by the binary
+provides a small helper, :func:`read_dtype`, used by the binary
 readers to populate these dataclasses from VIPIR binary files.
 
 The docstrings in this module are written to be machine-readable for
-documentation generation (mkdocstrings) and to give callers clear
+documentation generation (Sphinx) and to give callers clear
 contracts for the read/clean helpers.
 """
 

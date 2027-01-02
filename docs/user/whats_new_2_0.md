@@ -1,18 +1,15 @@
 # What's New in 2.0
 
-<div class="hero">
-  <h3>A leaner install, with every 1.x import still working</h3>
-  <p>
-    pynasonde 2.0 is a selective update. Install only the modules you need,
-    and keep your existing scripts unchanged.
-  </p>
-</div>
+pynasonde 2.0 is a selective update. Install only the modules you need, and keep your existing scripts unchanged.
 
-!!! info "Looking for the 1.x docs?"
-    Use the version menu to switch, or open the
-    [1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/). The
-    [changelog](https://github.com/shibaji7/pynasonde/blob/main/CHANGELOG.md)
-    lists every release.
+:::{admonition} Looking for the 1.x docs?
+:class: note
+
+Use the version menu to switch, or open the
+[1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/). The
+[changelog](https://github.com/shibaji7/pynasonde/blob/main/CHANGELOG.md)
+lists every release.
+:::
 
 ## Upgrading from 1.x
 

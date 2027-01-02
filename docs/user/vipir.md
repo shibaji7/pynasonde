@@ -1,20 +1,6 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
-
 # VIPIR: _Vertical Incidence Pulsed Ionospheric Radar_
 
-<div class="hero">
-  <h2>RIQ File Format, SCT/PCT Structures, and Ionogram Analysis</h2>
-  <p>
-    VIPIR is a pulsed HF radar system for vertical-incidence ionospheric sounding.
-    Pynasonde reads its binary RIQ files and exposes the Sounding Control Table,
-    Pulse Configuration Table, and raw IQ samples as Python data structures.
-  </p>
-</div>
+VIPIR is a pulsed HF radar system for vertical-incidence ionospheric sounding. Pynasonde reads its binary RIQ files and exposes the Sounding Control Table, Pulse Configuration Table, and raw IQ samples as Python data structures.
 
 VIPIR was developed by Scion Associates under a SBIR grant from AFRL.  The first
 installation was at NASA Wallops Island Flight Facility in 2008; 15 instruments have
@@ -59,9 +45,12 @@ pulsets = riq.pulsets  # one entry per frequency step, holding its pulse records
 The SCT describes the complete instrument configuration for a sounding.
 Pynasonde maps it to a Python dataclass (format version 1.20).
 
-!!! note "Format compatibility"
-    `C` uses null-filled strings; `FORTRAN` uses space-filled strings.
-    Both are supported.  64-bit C code must use `packed` struct alignment.
+:::{admonition} Format compatibility
+:class: note
+
+`C` uses null-filled strings; `FORTRAN` uses space-filled strings.
+Both are supported.  64-bit C code must use `packed` struct alignment.
+:::
 
 ### Top-level SCT fields
 

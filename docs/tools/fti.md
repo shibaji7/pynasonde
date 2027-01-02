@@ -1,31 +1,17 @@
-<!-- 
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
 # Range-Time Interval Plots
 This function provides a powerful mechanism for targeted analysis of ionospheric data by allowing users to isolate specific frequency and range windows of interest for a chosen propagation mode (O or X). The implications are significant for research and monitoring: scientists can efficiently extract and visualize relevant signal characteristics (power and noise) from large datasets, facilitating the study of specific ionospheric phenomena, tracking layer movements, or assessing radio communication conditions within defined parameters. By automating the data filtering, processing, and visualization steps, it streamlines the workflow for identifying trends, disturbances, or features like Sporadic E layers or F-region traces within the ionosphere.
 
-<figure markdown>
-![Figure 01](../figures/RTI-001.png)
-<figcaption>Figure 01: This RTI plot from station WI937 on August 21, 2022, displays O-mode power dynamics across a full day within the specific frequency range of 3.50-4.50 MHz.
+:::{figure} ../figures/RTI-001.png
+:alt: Figure 01
 
-The F-region shows typical diurnal variations: during nighttime hours (approx. 00:00-06:00 UT and 19:00-23:58 UT), reflections are observed at virtual heights generally between 250-350 km, exhibiting a gradual descent post-midnight and ascent pre-dawn, with some undulations visible. During daytime, the selected low frequencies (3.50-4.50 MHz) are significantly affected by D and E region absorption; consequently, the F-region trace is either completely absorbed or the reflections are from the bottomside of the F-layer, appearing as a broad, strong signal band (intense reds and yellows) extending from lower E-region heights up to around 200-250 km. The upper edge of this daytime band likely represents the height at which these specific frequencies are reflected or completely absorbed, rather than the F2 peak itself.
+Figure 01: This RTI plot from station WI937 on August 21, 2022, displays O-mode power dynamics across a full day within the specific frequency range of 3.50-4.50 MHz. The F-region shows typical diurnal variations: during nighttime hours (approx. 00:00-06:00 UT and 19:00-23:58 UT), reflections are observed at virtual heights generally between 250-350 km, exhibiting a gradual descent post-midnight and ascent pre-dawn, with some undulations visible. During daytime, the selected low frequencies (3.50-4.50 MHz) are significantly affected by D and E region absorption; consequently, the F-region trace is either completely absorbed or the reflections are from the bottomside of the F-layer, appearing as a broad, strong signal band (intense reds and yellows) extending from lower E-region heights up to around 200-250 km. The upper edge of this daytime band likely represents the height at which these specific frequencies are reflected or completely absorbed, rather than the F2 peak itself. The E-region (~90-150 km) is evident during daytime, particularly between 10:00-20:00 UT, with strong echoes (reddish hues) around 100-125 km. Notably, distinct Sporadic E (Es) layers are clearly visible. A prominent Es event occurs around 12:00-13:00 UT, appearing as a thin, intense layer (indicated by dark blue/purple colors representing very high power, ~60-70 dB) at approximately 100-110 km. Another significant Es layer with similar characteristics emerges later, around 21:00-22:00 UT, at a similar virtual height. These Es layers are much stronger and more sharply defined than the regular E-region echoes. Fainter, more diffuse Es activity might also be present at other times, for example, patchy reflections around 100-120 km near 04:00 UT. Overall, the image effectively showcases the dynamic interplay of the ionospheric E and F regions and the transient nature of powerful Sporadic E layers, all viewed through the lens of a narrow frequency band which highlights absorption effects during the day and the structure of reflecting layers when conditions permit.
+:::
 
-The E-region (~90-150 km) is evident during daytime, particularly between 10:00-20:00 UT, with strong echoes (reddish hues) around 100-125 km.
-
-Notably, distinct Sporadic E (Es) layers are clearly visible. A prominent Es event occurs around 12:00-13:00 UT, appearing as a thin, intense layer (indicated by dark blue/purple colors representing very high power, ~60-70 dB) at approximately 100-110 km. Another significant Es layer with similar characteristics emerges later, around 21:00-22:00 UT, at a similar virtual height. These Es layers are much stronger and more sharply defined than the regular E-region echoes. Fainter, more diffuse Es activity might also be present at other times, for example, patchy reflections around 100-120 km near 04:00 UT.
-
-Overall, the image effectively showcases the dynamic interplay of the ionospheric E and F regions and the transient nature of powerful Sporadic E layers, all viewed through the lens of a narrow frequency band which highlights absorption effects during the day and the structure of reflecting layers when conditions permit.
-</figcaption>
-</figure>
-
-# Method: `DataSource.extract_FTI_RTI`
+## Method: `DataSource.extract_FTI_RTI`
 
 This method extracts Frequency-Time-Intensity (FTI) and Range-Time-Intensity (RTI) data from a collection of datasets (presumably ionosonde measurements). It filters the data based on specified frequency and range limits, processes it into a Pandas DataFrame, and generates a plot visualizing the selected data.
 
-## Parameters
+### Parameters
 
 | Parameter | Type         | Default Value | Description                                                                                                |
 | :-------- | :----------- | :------------ | :--------------------------------------------------------------------------------------------------------- |
@@ -35,13 +21,13 @@ This method extracts Frequency-Time-Intensity (FTI) and Range-Time-Intensity (RT
 | `mode`    | `str`        | `"O"`         | Specifies the propagation mode to extract data for (e.g., "O" for Ordinary, "X" for Extraordinary). This string is used to access attributes like `"{mode}_mode_power"` and `"{mode}_mode_noise"` from the dataset objects. |
 | `index`   | `int`        | `0`           | An integer index used as a prefix for the output plot filename.                                              |
 
-## Returns
+### Returns
 
 | Type         | Description                                                                                                                                                              |
 | :----------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pd.DataFrame` | A Pandas DataFrame (`rti`) containing the filtered and aggregated FTI/RTI data. The DataFrame includes columns for `time`, `frequency` (MHz), `range` (km), and mode-specific `power` (dB) and `noise` (dB). |
 
-## Processing Steps
+### Processing Steps
 
 1.  **Initialization**:
     *   Logs the extraction parameters (`flim`, `rlim`).
@@ -86,7 +72,7 @@ This method extracts Frequency-Time-Intensity (FTI) and Range-Time-Intensity (RT
 4.  **Return Value**:
     *   The aggregated and filtered `rti` DataFrame is returned.
 
-## Dependencies
+### Dependencies
 
 *   `pandas` (as `pd`): For DataFrame manipulation.
 *   `numpy` (as `np`): For numerical operations, especially `meshgrid`.
@@ -95,12 +81,12 @@ This method extracts Frequency-Time-Intensity (FTI) and Range-Time-Intensity (RT
 *   `logging` (presumably a `logger` object is configured elsewhere): For logging informational messages.
 *   `Ionogram` class: An external or custom class used for plotting ionogram-style data.
 
-## Assumed Class Structure
+### Assumed Class Structure
 
 This method is part of a class that has:
 *   `DataSource.datasets`: An iterable collection of dataset objects. Each dataset object (`ds`) is expected to have attributes like `year`, `month`, `day`, `hour`, `minute`, `second`, `Frequency`, `Range`, `URSI`, and mode-specific power and noise attributes (e.g., `O_mode_power`, `O_mode_noise`).
 
-## Example Usage (Conceptual)
+### Example Usage (Conceptual)
 
 ```python
 # 'DataSource' is an instance of the class containing extract_FTI_RTI

@@ -1,18 +1,16 @@
 # RSF: Parse and Inspect a Raw Sounding File
 
-<div class="hero">
-  <h3>A First Look Into an RSF File</h3>
-  <p>
-    Load one <code>.RSF</code> file, and look at its headers and frequency groups.
-  </p>
-</div>
+Load one `.RSF` file, and look at its headers and frequency groups.
 
 This page explains `examples/digisonde/rsf.py`.
 
-!!! note "Data"
-    The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
-    noise, no measurement. The archive that the Boulder examples use has no RSF files
-    of that station. Set `RSF_FILE` to use your own.
+:::{admonition} Data
+:class: note
+
+The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
+noise, no measurement. The archive that the Boulder examples use has no RSF files
+of that station. Set `RSF_FILE` to use your own.
+:::
 
 ## Steps
 
@@ -36,8 +34,8 @@ python examples/digisonde/rsf.py
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/rsf.py"
+```{literalinclude} ../../../examples/digisonde/rsf.py
+:language: python
 ```
 
 ## Related Files
@@ -50,5 +48,5 @@ python examples/digisonde/rsf.py
 ## See Also
 
 - [RSF Direction Ionogram and Directogram](rsf_direction_ionogram.md)
-- [DIGISONDE Format Guide](../../user/digisonde.md#rsf----raw-sounding-file)
+- [DIGISONDE Format Guide](../../user/digisonde.md#rsf--raw-sounding-file)
 - [RSF API Reference](../../dev/digisonde/parsers/rsf.md)

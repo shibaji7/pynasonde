@@ -814,7 +814,7 @@ class SaoSummaryPlots(DigiPlots):
         """Plot daily isodensity contours from stacked SAO height profiles.
 
         Replicates the Digisonde *Isodensity* visualization (see
-        `digisonde.com/images/Digisonde-Isodensity.gif`_): a time–height
+        `digisonde.com <https://digisonde.com/images/Digisonde-Isodensity.gif>`_): a time–height
         colour map of plasma frequency with frequency-labelled contour lines
         overlaid.
 

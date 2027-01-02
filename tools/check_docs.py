@@ -5,8 +5,9 @@ Usage: python tools/check_docs.py [SRC_DIR]      (default: the current directory
 Needs every extra installed (``pip install -e ".[dev]"``) so all modules import.
 Checks, and exits non-zero if any fails:
 
-* every ``::: dotted.path`` API directive in ``docs/**/*.md`` resolves, and so does
-  every name in its ``members:`` list;
+* every ``::: dotted.path`` directive in ``docs/**/*.md`` (MkDocs, releases up to 1.3)
+  resolves, and so does every name in its ``members:`` list. Since 2.0 the Sphinx build
+  checks the reference pages itself;
 * every ```python code block in ``docs/**/*.md`` parses;
 * every ``pynasonde`` import in those blocks, and in ``examples/**/*.py``, exists.
 

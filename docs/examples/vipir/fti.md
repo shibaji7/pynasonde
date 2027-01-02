@@ -45,10 +45,11 @@ before or after plotting.
 
 ## Output Figure
 
-<figure markdown>
-![VIPIR FTI Interval Plot](../figures/fti.WI937.2022j.png)
-<figcaption>Figure: O-mode frequency–time interval (FTI) plot for WI937 during the Speed Demon 2022 campaign (DOY 234). Each row shows a frequency band; color represents O-mode power.</figcaption>
-</figure>
+:::{figure} ../figures/fti.WI937.2022j.png
+:alt: VIPIR FTI Interval Plot
+
+Figure: O-mode frequency–time interval (FTI) plot for WI937 during the Speed Demon 2022 campaign (DOY 234). Each row shows a frequency band; color represents O-mode power.
+:::
 
 ## Related Files
 

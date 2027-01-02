@@ -1,32 +1,20 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
-
 # DIGISONDE: _Digital Ionospheric Goniometric IonoSONDE_
 
-<div class="hero">
-  <h2>DPS4D Data Formats, Parsers, and Plotters</h2>
-  <p>
-    The Digisonde DPS4D is a digital ionospheric radar that captures amplitude,
-    phase, direction of arrival, virtual height, Doppler frequency, and polarization
-    of HF echoes.  Pynasonde parses every DPS4D output format into tidy
-    pandas DataFrames and provides publication-ready summary plotters.
-  </p>
-</div>
+The Digisonde DPS4D is a digital ionospheric radar that captures amplitude, phase, direction of arrival, virtual height, Doppler frequency, and polarization of HF echoes. Pynasonde parses every DPS4D output format into tidy pandas DataFrames and provides publication-ready summary plotters.
 
-!!! note "Data Access and Station Networks"
-    Real-time and archived Digisonde data are publicly available through two
-    community portals:
+:::{admonition} Data Access and Station Networks
+:class: note
 
-    - **GIRO (Global Ionosphere Radio Observatory)** — [giro.uml.edu](https://giro.uml.edu/)
-      The primary international network of Digisonde stations providing
-      ionospheric data products (SAO, RSF, DVL, DFT) in near real-time.
-    - **UMass Lowell CEDAR Madrigal (ULCAR)** — [ulcar.uml.edu](https://ulcar.uml.edu/)
-      Hosts SAO format specifications, SAOXML 5 schema, DTD files, and
-      historical Digisonde archives.  Home of the ARTIST autoscaling software.
+Real-time and archived Digisonde data are publicly available through two
+community portals:
+
+- **GIRO (Global Ionosphere Radio Observatory)** — [giro.uml.edu](https://giro.uml.edu/)
+  The primary international network of Digisonde stations providing
+  ionospheric data products (SAO, RSF, DVL, DFT) in near real-time.
+- **UMass Lowell CEDAR Madrigal (ULCAR)** — [ulcar.uml.edu](https://ulcar.uml.edu/)
+  Hosts SAO format specifications, SAOXML 5 schema, DTD files, and
+  historical Digisonde archives.  Home of the ARTIST autoscaling software.
+:::
 
 The Digisonde stands for **Digital Ionospheric Goniometric IonoSONDE**.  Rooted
 in ionosonde technology pioneered by Sir Edward Appleton in the 1920s,
@@ -74,10 +62,13 @@ SAO files store scaled ionosonde parameters for each sounding.  The legacy
 fixed-width ASCII format coexists with the modern **SAOXML 5** variant which
 uses XML encoding for unified exchange between data producers and users.
 
-!!! note "Specifications"
-    - [SAO-4 Format](https://ulcar.uml.edu/~iag/SAO-4.htm) — legacy text format reference at ULCAR.
-    - [SAOXML 5 Specification](https://ulcar.uml.edu/SAOXML/SAO.XML%205.0%20specification%20v1.0.pdf) — XML schema and field definitions.
-    - Data available at [GIRO](https://giro.uml.edu/) for 100+ stations worldwide.
+:::{admonition} Specifications
+:class: note
+
+- [SAO-4 Format](https://ulcar.uml.edu/~iag/SAO-4.htm) — legacy text format reference at ULCAR.
+- [SAOXML 5 Specification](https://ulcar.uml.edu/SAOXML/SAO.XML%205.0%20specification%20v1.0.pdf) — XML schema and field definitions.
+- Data available at [GIRO](https://giro.uml.edu/) for 100+ stations worldwide.
+:::
 
 ### SAORecord — top-level XML fields
 
@@ -181,11 +172,14 @@ p.save("sao_isodensity.png")
 p.close()
 ```
 
-!!! note "Plot style"
-    All Pynasonde plots share one style: F2 is blue, F1 green and E yellow, and amplitudes go
-    from light to dark blue. Pass `cmap`, `color` or `font_size` to change one plot. For your
-    own figures in the same style, draw them inside
-    `with pynasonde.plot_style.plot_style():`.
+:::{admonition} Plot style
+:class: note
+
+All Pynasonde plots share one style: F2 is blue, F1 green and E yellow, and amplitudes go
+from light to dark blue. Pass `cmap`, `color` or `font_size` to change one plot. For your
+own figures in the same style, draw them inside
+`with pynasonde.plot_style.plot_style():`.
+:::
 
 ---
 
@@ -250,9 +244,12 @@ Doppler analysis of echoes across multiple sky directions.
 The `.DFT` file stores full Fourier spectra of Doppler-shifted signals per height
 gate, enabling detailed analysis of plasma drift velocity distributions.
 
-!!! note "Manual Reference"
-    See [Digisonde-4D Technical Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
-    §5.166 for the complete format specification.
+:::{admonition} Manual Reference
+:class: note
+
+See [Digisonde-4D Technical Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
+§5.166 for the complete format specification.
+:::
 
 ### File layout
 
@@ -369,9 +366,12 @@ sk2.save("dft_spectra.png")
 sk2.close()
 ```
 
-!!! note "subplot_kw override"
-    `SkySummaryPlots` defaults to a polar projection (for skymap use).
-    Pass `subplot_kw={}` when creating waterfall or spectra plots.
+:::{admonition} subplot_kw override
+:class: note
+
+`SkySummaryPlots` defaults to a polar projection (for skymap use).
+Pass `subplot_kw={}` when creating waterfall or spectra plots.
+:::
 
 ---
 
@@ -381,9 +381,12 @@ The RSF ionogram file (`data_format=4`) is the richest DPS4D output, storing
 full echo data per frequency group including amplitude, phase, Doppler index,
 and interferometrically-resolved arrival direction.
 
-!!! note "Manual Reference"
-    See [Digisonde-4D Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
-    Tables 5C-37 (PREFACE), 5C-38 (RSF Header), 5C-39 (Frequency Group layout).
+:::{admonition} Manual Reference
+:class: note
+
+See [Digisonde-4D Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
+Tables 5C-37 (PREFACE), 5C-38 (RSF Header), 5C-39 (Frequency Group layout).
+:::
 
 ### File layout
 
@@ -559,11 +562,14 @@ above) with `data_format=5`.  After `__post_init__`:
 | `azimuth` | `np.array` | 0–7, ×60° | → degrees (×60) |
 | `height` | `np.array` | km | `range_start + index × range_increment` |
 
-!!! note "SBF vs RSF"
-    SBF (`data_format=5`) and RSF (`data_format=4`) share the same PREFACE
-    header layout.  The key difference is that SBF records do **not** include
-    interferometric phase data across multiple antennas, so echo direction
-    cannot be resolved — only amplitude and single-antenna phase are stored.
+:::{admonition} SBF vs RSF
+:class: note
+
+SBF (`data_format=5`) and RSF (`data_format=4`) share the same PREFACE
+header layout.  The key difference is that SBF records do **not** include
+interferometric phase data across multiple antennas, so echo direction
+cannot be resolved — only amplitude and single-antenna phase are stored.
+:::
 
 ---
 

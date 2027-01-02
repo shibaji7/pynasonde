@@ -1,9 +1,3 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
 # HF Ray Tracing
 
 ## Why HF traces matter
@@ -50,11 +44,14 @@ we recommend **PyTrace**.
 
 ## PyTrace — HF ray-tracing companion
 
-!!! info "External tool"
-    PyTrace is developed and maintained independently of Pynasonde.
-    Full documentation, installation instructions, and examples are at:
+:::{admonition} External tool
+:class: note
 
-    **[https://pytrace.readthedocs.io/en/latest/](https://pytrace.readthedocs.io/en/latest/)**
+PyTrace is developed and maintained independently of Pynasonde.
+Full documentation, installation instructions, and examples are at:
+
+**[https://pytrace.readthedocs.io/en/latest/](https://pytrace.readthedocs.io/en/latest/)**
+:::
 
 PyTrace is a Python library for numerical HF ray tracing through analytic and
 empirical ionospheric models. It solves the Haselgrove ray-tracing equations in

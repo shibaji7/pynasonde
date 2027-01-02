@@ -1,9 +1,4 @@
-<!-- 
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
+# Authors
 
 |   |   |
 |---|---|

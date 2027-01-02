@@ -1,19 +1,16 @@
 # SKY: Sky Maps
 
-<div class="hero">
-  <h3>Where the Sky Reflects</h3>
-  <p>
-    Draw the echoes of a <code>.SKY</code> file on a map of the sky, colored by their
-    Doppler shift, and compare four soundings side by side.
-  </p>
-</div>
+Draw the echoes of a `.SKY` file on a map of the sky, colored by their Doppler shift, and compare four soundings side by side.
 
 This page explains `examples/digisonde/sky.py`.
 
-!!! note "Data"
-    The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
-    noise, no measurement. The archive that the Boulder examples use has no SKY files
-    of that station. Set `SKY_GLOB` to use your own.
+:::{admonition} Data
+:class: note
+
+The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
+noise, no measurement. The archive that the Boulder examples use has no SKY files
+of that station. Set `SKY_GLOB` to use your own.
+:::
 
 ## Steps
 
@@ -34,20 +31,22 @@ SKY_GLOB="/path/to/day/*.SKY" python examples/digisonde/sky.py
 
 ## Output Figures
 
-<figure markdown>
-![Sky map of made-up echoes](../figures/single_skymap.png)
-<figcaption>Sky map of made-up echoes</figcaption>
-</figure>
+:::{figure} ../figures/single_skymap.png
+:alt: Sky map of made-up echoes
 
-<figure markdown>
-![Four made-up soundings, 12 minutes apart](../figures/panel_skymaps.png)
-<figcaption>Four made-up soundings, 12 minutes apart</figcaption>
-</figure>
+Sky map of made-up echoes
+:::
+
+:::{figure} ../figures/panel_skymaps.png
+:alt: Four made-up soundings, 12 minutes apart
+
+Four made-up soundings, 12 minutes apart
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/sky.py"
+```{literalinclude} ../../../examples/digisonde/sky.py
+:language: python
 ```
 
 ## Related Files
