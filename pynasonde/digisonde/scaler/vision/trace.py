@@ -139,32 +139,81 @@ def _without_second_echoes(pieces: list[dict], offset_km: float) -> list[dict]:
     return keep
 
 
+def _foot(piece: dict) -> float:
+    """Lowest height in the first 1 MHz of a piece."""
+    begin = min(piece)
+    return min(h for i, h in piece.items() if (i - begin) * STEP_MHZ <= 1.0)
+
+
+def _first_piece(pieces: list[dict]) -> dict:
+    """The longest of the lowest pieces that begin at the lowest frequencies."""
+    long = [t for t in pieces if len(t) * STEP_MHZ >= 0.8]
+    begin = min(min(t) for t in long or pieces)
+    near = [t for t in pieces if min(t) <= begin + 1.0 / STEP_MHZ]
+    usual = [np.median(list(t.values())) for t in near]
+    first = max((t for t, h in zip(near, usual) if h <= min(usual) + 40), key=len)
+    # a long trace rises, so its median is above that of a stub beside it: also
+    # compare where the pieces begin
+    foot = [_foot(t) for t in near]
+    lowest = max((t for t, h in zip(near, foot) if h <= min(foot) + 40), key=len)
+    return lowest if len(lowest) >= 2.5 * len(first) else first
+
+
+def _beyond_cusp(base: dict, piece: dict) -> dict | None:
+    """The part of a piece that goes on above the E or F1 layer, where heights jump.
+
+    Args:
+        base: The trace so far.
+        piece: The piece; it may overlap the trace.
+
+    Returns:
+        The part above the end of the trace; None if it is not the next layer.
+    """
+    end = max(base)
+    part = {i: h for i, h in piece.items() if i > end}
+    # the lower layer ends well below the top of the F2 trace, in height and frequency
+    if len(part) * STEP_MHZ < 0.6 or base[end] >= 350 or end >= 0.8 * max(piece):
+        return None
+    begin, lowest = min(part), min(part.values())
+    if (
+        (begin - end) * STEP_MHZ > 0.8
+        or not -80 <= part[begin] - base[end] <= 200
+        or lowest > min(base.values()) + 180
+    ):
+        return None
+    top = np.median([part[i] for i in sorted(part)[-3:]])
+    goes_up = len(part) * STEP_MHZ >= 1.5 and top - lowest >= 50
+    comes_down = _slope(part, False) < -30
+    return part if goes_up or comes_down else None
+
+
+def _fits(base: dict, piece: dict, join_mhz: float) -> bool:
+    """Whether a piece goes on at the same height across a blocked band."""
+    lo, hi, a, b = min(base), max(base), min(piece), max(piece)
+    up = (
+        a > hi
+        and (a - hi) * STEP_MHZ <= join_mhz
+        and -30 <= piece[a] - base[hi] <= 80
+        # a trace that went up at its end is over
+        and not (_slope(base, True) > 150 and _slope(piece, False) < 60)
+    )
+    down = b < lo and (lo - b) * STEP_MHZ <= join_mhz and abs(piece[b] - base[lo]) <= 80
+    return up or down
+
+
 def _join(base: dict, rest: list[dict], join_mhz: float) -> dict:
-    """Add the pieces on the other side of a blocked band, if the height fits."""
-    grown = True
-    while grown:
-        grown = False
-        lo, hi = min(base), max(base)
-        for t in rest:
-            a, b = min(t), max(t)
-            up = (
-                a > hi
-                and (a - hi) * STEP_MHZ <= join_mhz
-                and -30 <= t[a] - base[hi] <= 80
-                # a trace that went up at its end is over
-                and not (_slope(base, True) > 150 and _slope(t, False) < 60)
-            )
-            down = (
-                b < lo
-                and (lo - b) * STEP_MHZ <= join_mhz
-                and abs(t[b] - base[lo]) <= 80
-            )
-            if up or down:
-                base = {**base, **t}
-                rest = [s for s in rest if s is not t]
-                grown = True
+    """Add the pieces above a cusp, and those on the other side of a blocked band."""
+    while True:
+        for t in sorted(rest, key=len, reverse=True):
+            new = _beyond_cusp(base, t)
+            if new:
                 break
-    return base
+        else:
+            t = new = next((t for t in rest if _fits(base, t, join_mhz)), None)
+        if new is None:
+            return base
+        base = {**base, **new}
+        rest = [s for s in rest if s is not t]
 
 
 def _cut_flat_end(out: np.ndarray) -> None:
@@ -173,7 +222,15 @@ def _cut_flat_end(out: np.ndarray) -> None:
     usual = np.median(out[at])
     for c in at[3:-6]:
         b, a = at[(at > c - 5) & (at <= c)], at[(at > c) & (at <= c + 12)]
-        if len(b) < 3 or len(a) < 6 or out[c] < usual + 60:
+        if len(b) < 3 or len(a) < 6:
+            continue
+        # A long flat end lifts the median of the whole trace: also compare with the part
+        # up to here. Not at an F1 cusp, which is lower, and the F2 trace after it goes
+        # up. At night the whole trace is high, and a small step in it is not its end.
+        end = at[at > c][-7:]
+        over = len(end) < 7 or np.polyfit(end, out[end], 1)[0] / STEP_MHZ < 100
+        high = out[c] >= max(400, np.median(out[at[at <= c]]) + 120)
+        if out[c] < usual + 60 and not (high and over):
             continue
         rise = (out[c] - out[b[0]]) / ((c - b[0]) * STEP_MHZ)
         after = abs(np.median(out[a][-3:]) - np.median(out[a][:3]))
@@ -212,7 +269,8 @@ def select_first_echo(
     """Keep the trace that went up once, from the own transmitter, in the O mode.
 
     It begins at the lowest frequencies. Second echoes go, pieces on both sides of a
-    blocked band are joined, and the trace stops where it turns from steep to flat.
+    blocked band or of the cusp of a lower layer are joined, and the trace stops where it
+    turns from steep to flat.
 
     Args:
         pieces: Pieces from :func:`find_traces`.
@@ -231,11 +289,7 @@ def select_first_echo(
     every = [dict(zip(i.tolist(), height_km[j].tolist())) for i, j in pieces]
     keep = _without_second_echoes(every, height_offset_km)
     keep = [t for t in keep if len(t) * STEP_MHZ >= 0.5] or [max(every, key=len)]
-    long = [t for t in keep if len(t) * STEP_MHZ >= 0.8]
-    begin = min(min(t) for t in long or keep)
-    near = [t for t in keep if min(t) <= begin + 1.0 / STEP_MHZ]
-    low = min(np.median(list(t.values())) for t in near)
-    base = max((t for t in near if np.median(list(t.values())) <= low + 40), key=len)
+    base = _first_piece(keep)
     base = _join(base, [t for t in keep if t is not base], join_mhz)
     for i, v in base.items():
         out[i] = v

@@ -21,6 +21,7 @@ from pynasonde.digisonde.scaler.vision.trace import strongest_echo, trace_ionogr
 CERTAIN_MHZ = {"foE": 0.2, "foF1": 0.2, "foF2": 0.3}
 LEAST_E_POINTS = 3
 NIGHT_FOE_MHZ = 0.6
+PEAK_RANGE_KM = (150.0, 600.0)  # a peak of F2 outside is an error of the trace
 
 
 @dataclass
@@ -183,7 +184,8 @@ def scale_day(
         ``off_F2``; ``top_E`` (highest frequency with an E echo), ``proof_F1`` (evidence
         for the F1 bend); ``hmE``, ``hmF1``, ``hmF2`` with ``misfit`` (km), ``trace`` and
         ``E_points`` (points of the F and E trace), ``reach`` (end of the trace over
-        foF2); ``MUF3000`` (highest usable frequency over 3000 km) and ``M3000F2`` (its
+        foF2); ``hmF1`` and ``hmF2`` are nan where hmF2 is not between 150 and 600 km;
+        ``MUF3000`` (highest usable frequency over 3000 km) and ``M3000F2`` (its
         ratio to foF2), nan without a trace; ``good_E``, ``good_F1``, ``good_F2``, ``good_hmE``,
         ``good_MUF``: whether the value is certain. Every critical frequency has a value at every time, also where no echo
         supports it, so use the ``good_*`` columns. ``good_F2`` does not notice spread F.
@@ -276,10 +278,11 @@ def scale_day(
             except (ValueError, np.linalg.LinAlgError) as err:
                 logger.warning(f"no true heights at {row['time']}: {err}")
             else:
+                real = PEAK_RANGE_KM[0] <= q.hmF2_km <= PEAK_RANGE_KM[1]
                 row.update(
                     hmE=q.hmE_km,
-                    hmF1=q.hmF1_km,
-                    hmF2=q.hmF2_km,
+                    hmF1=q.hmF1_km if real else np.nan,
+                    hmF2=q.hmF2_km if real else np.nan,
                     misfit=q.misfit_km,
                     trace=q.n_trace,
                     E_points=int((f < 0.97 * fe).sum()),
