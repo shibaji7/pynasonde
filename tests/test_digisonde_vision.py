@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 import datetime as dt
 
 import numpy as np
@@ -205,6 +206,98 @@ def test_second_echo_is_not_the_trace():
     assert np.nanmax(h) == 260
 
 
+def test_made_up_ionograms_with_an_f1_layer():
+    """The trace goes on over the F1 cusp and stops at foF2."""
+    kinds = ["", "x", "far", "block"]
+    reach, off = np.full((2, len(kinds), 30), np.nan)
+    for k, kind in enumerate(kinds):
+        for s in range(30):
+            rng = np.random.default_rng(5000 + s)
+            foe, fo2 = rng.uniform(2.3, 3.6), rng.uniform(6, 12)
+            hm2, fo1 = max(rng.uniform(230, 320), 250), rng.uniform(1.35, 1.6) * foe
+            fo2 = max(fo2, 1.35 * fo1)
+            e, _, _ = synthetic.make_ionogram(
+                rng, foe, fo2, hm2, fo1, disturbances=kind.split(), fine=bool(s % 2)
+            )
+            t = vision.trace_ionogram(e)
+            like = vision.fof2_evidence(t.frequency_mhz, t.height_km, e.sent)
+            off[k, s] = critical.FOF2_MHZ[like.argmax()] - fo2
+            reach[k, s] = t.frequency_mhz[np.isfinite(t.height_km)].max() / fo2
+    # 2 of 120 end in the wrong place, and 89 % have foF2 within 0.2 MHz
+    assert ((reach < 0.75) | (reach > 1.1)).sum() <= 5, reach.round(2)
+    assert (abs(off) < 0.2).mean() > 0.85
+
+
+# Hand-made pieces of traces: frequencies (MHz) and heights (km) of their corners.
+PIECE_KM = np.arange(160.0, 700.0, 5.0)
+
+
+def _piece(mhz, km):
+    i = np.arange(round(mhz[0] / 0.05), round(mhz[-1] / 0.05) + 1)
+    h = np.interp(i * 0.05, mhz, km)
+    return i, abs(PIECE_KM[:, None] - h).argmin(0)
+
+
+def _first_echo(*pieces):
+    """First, last frequency (MHz) and heights of the trace from these pieces."""
+    h = vision.select_first_echo([_piece(*p) for p in pieces], 320, PIECE_KM)
+    at = np.flatnonzero(np.isfinite(h))
+    return at[0] * 0.05, at[-1] * 0.05, h
+
+
+F2_TRACE = ([5.0, 6.0, 7.5, 8.5, 9.0], [330, 330, 380, 450, 520])
+F1_TRACE = ([3.0, 3.6, 4.0], [200, 210, 250])
+F2_AFTER_CUSP = ([4.0, 4.1, 5.0, 7.0, 8.0, 8.5], [400, 400, 320, 330, 390, 500])
+
+
+def test_a_short_stub_is_not_the_trace():
+    """A long trace rises, so its median height is above that of a stub beside it."""
+    begin, end, _ = _first_echo(([5.0, 5.6], [315, 315]), F2_TRACE)
+    assert (begin, end) == pytest.approx((5.0, 9.0))
+
+
+def test_a_long_trace_high_above_is_not_the_first_echo():
+    far = ([3.2, 9.0], [565, 570])
+    begin, end, h = _first_echo(([3.0, 4.2], [230, 260]), far)
+    assert (begin, end) == pytest.approx((3.0, 4.2)) and np.nanmax(h) == 260
+
+
+@pytest.mark.parametrize("first", [4.2, 4.0, 3.95])
+def test_trace_goes_on_over_the_cusp(first):
+    """The height jumps at the F1 cusp; the pieces may overlap by a step or two."""
+    mhz, km = F2_AFTER_CUSP
+    begin, end, h = _first_echo(F1_TRACE, ([first, *mhz[2:]], [400, *km[2:]]))
+    assert (begin, end) == pytest.approx((3.0, 8.5))
+    assert h[round(4.0 / 0.05)] == 250  # the lower piece stays as it is
+
+
+def test_a_distant_transmitter_is_not_joined_at_a_cusp():
+    _, end, _ = _first_echo(F1_TRACE, ([4.1, 9.0], [440, 445]))
+    assert end == pytest.approx(4.0)
+
+
+def test_long_flat_end_is_cut():
+    """It is longer than the trace, and lifts the median height of both."""
+    mhz, km = [3.0, 5.0, 6.0, 6.5, 6.7, 14.0], [240, 260, 320, 420, 560, 565]
+    begin, end, _ = _first_echo((mhz, km))
+    assert begin == pytest.approx(3.0) and end == pytest.approx(6.7, abs=0.2)
+
+
+@pytest.mark.parametrize("cusp_km", [320, 380, 440])
+def test_the_f1_cusp_is_not_cut(cusp_km):
+    """It also turns from steep to flat, but the F2 trace goes up again."""
+    mhz = [2.5, 3.4, 3.6, 3.7, 7.0, 7.8, 8.2]
+    km = [200, 220, cusp_km, cusp_km, cusp_km, cusp_km + 60, cusp_km + 180]
+    begin, end, _ = _first_echo((mhz, km))
+    assert (begin, end) == pytest.approx((2.5, 8.2))
+
+
+def test_a_step_in_a_high_trace_is_not_its_end():
+    """At night the whole trace is high, and goes on behind a step of 100 km."""
+    _, end, _ = _first_echo(([1.9, 2.6, 2.8, 4.4], [330, 350, 440, 485]))
+    assert end == pytest.approx(4.4)
+
+
 def test_opencv_threads_are_restored():
     import cv2
 
@@ -380,6 +473,23 @@ def test_scale_day_with_gaps_and_nothing(whole_day):
     assert d.hmF2[d.n == 0].isna().all() and (d.n == 0).any()
     assert vision.scale_day([], **FIELD).empty
     assert vision.scale_day(soundings, date="2031-01-01", **FIELD).empty
+
+
+@pytest.mark.parametrize("peak_km, kept", [(140, False), (270, True), (1209, False)])
+def test_scale_day_drops_impossible_heights(monkeypatch, whole_day, peak_km, kept):
+    """A trace that ends too early can give a peak far above the ionosphere."""
+    real = day.invert_trace
+
+    def moved(*args, **kwargs):
+        q = real(*args, **kwargs)
+        return dataclasses.replace(q, hmF2_km=float(peak_km), hmF1_km=200.0)
+
+    monkeypatch.setattr(day, "invert_trace", moved)
+    soundings, _, plain = whole_day
+    d = vision.scale_day(soundings[:3], **FIELD)
+    assert (d.hmF2.notna() == kept).all() and (d.hmF1.notna() == kept).all()
+    same = ["foE", "foF1", "foF2", "hmE"]
+    assert d[same].notna().all().all() and plain[same].notna().all().all()
 
 
 def test_scale_day_needs_a_time():
