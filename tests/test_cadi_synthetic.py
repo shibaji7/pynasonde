@@ -16,7 +16,11 @@ import pandas as pd
 import pytest
 
 from pynasonde.digisonde.cadi import CadiArray, CadiExtractor, CadiReader
-from pynasonde.digisonde.cadi.echo import compute_aoa, map_file_iq_to_physical_rx
+from pynasonde.digisonde.cadi.echo import (
+    classify_ox_mode,
+    compute_aoa,
+    map_file_iq_to_physical_rx,
+)
 
 FREQS = (2.0e6, 3.0e6, 4.0e6)
 HEADER_DT = "May 13 12:00:00 2026"
@@ -346,3 +350,28 @@ def test_ox_mode_from_perpendicular_dipoles():
     assert classify_ox_mode({**base, ew: 1 + 0j, ns: 1 + 0j}, array)[0] == "ambiguous"
     mode, pp = classify_ox_mode({}, array)
     assert mode == "unknown" and np.isnan(pp)
+
+
+@pytest.mark.parametrize("sense, mode", [(1j, "O"), (-1j, "X")])
+def test_rx_polarity_recovers_ox_mode(sense, mode):
+    # circular wave at vertical incidence, with the Rx2 and Rx3 feeds reversed
+    ns, ew = 40 + 0j, 40 * np.conjugate(sense)
+    row = pd.Series(
+        {
+            f"rx{n}_{part}": value
+            for n, z in enumerate([ns, -ew, -ns, ew], start=1)
+            for part, value in (("i", z.real), ("q", z.imag))
+        }
+    )
+    array = CadiArray(lat=45.0, lon=0.0, diagonal_m=30.0, rx_polarity={2: -1, 3: -1})
+    iq = map_file_iq_to_physical_rx(row, array)
+    found, phase_deg = classify_ox_mode(iq, array)
+    assert found == mode
+    assert abs(phase_deg) == pytest.approx(90.0)
+    assert compute_aoa(iq, array, 3.0e6)["zenith"] == pytest.approx(0.0, abs=1e-5)
+
+
+@pytest.mark.parametrize("bad", [{5: 1}, {1: 0}])
+def test_rx_polarity_rejects_bad_values(bad):
+    with pytest.raises(ValueError, match="rx_polarity"):
+        CadiArray(lat=45.0, lon=0.0, diagonal_m=30.0, rx_polarity=bad)
