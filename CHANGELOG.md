@@ -17,6 +17,13 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - `pynasonde.digisonde.scaler`: DataFrame-native Digisonde autoscaler (schema
   normalisation, RFI filters, Viterbi tracing, hmF2 scaling, presets, solar
   regime helpers) with an RSF example and API reference pages.
+- `pynasonde.digisonde.scaler.vision`: scales foE, foF1, foF2, hmE, hmF1 and hmF2
+  through a day from raw RSF and MMM ionograms (`scale_day`) with OpenCV, a Viterbi
+  search and physics, without training data. Includes a fast reader
+  (`read_echo_grid`), true heights with the magnetic field (`invert_trace`) and made-up
+  ionograms with known values. The present scaler is unchanged.
+- `plot_ionogram_steps` and `plot_day_comparison` in `pynasonde.digisonde.digi_plots`;
+  their style is in `pynasonde.plot_style`.
 - `GrmSplitter.load_dataframes(frame_slice=...)` to load a subset of ionograms.
 - `pynasonde.timeutils.TimeZoneConversion` (shared by Digisonde and VIPIR).
 - Docs: examples for `PolarizationClassifier` and `IonogramScaler`; the VIPIR ionogram
@@ -43,11 +50,14 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - `pyproject.toml` is the single metadata source (`setup.py` is a stub).
 - `examples/digisonde/rsf_direction_ionogram.py` is portable: station and data directory
   come from `RSF_EXAMPLE_STN` / `RSF_EXAMPLE_DIR` (default: bundled WS833 files).
+- The `digisonde-scaler` extra now includes `opencv-python-headless`.
 - The `digisonde` extra now includes `joblib` (used by the Digisonde examples).
 - Docs build uses `pip install .[docs]`; the stale `docs/requirements.txt` is gone.
 - One-time isort/black formatting of the code base.
 
 ### Fixed
+- `scale_dataframe` and the Viterbi and RANSAC scalers dropped every echo of a table
+  without a noise level (`mpa_db` missing or NaN) and returned no values.
 - **Packaging:** the published 1.x packages declared no runtime dependencies (the
   `[project]` table in `pyproject.toml` hid `install_requires` from `setup.py`), so
   `pip install pynasonde` installed only pynasonde itself. 2.0 declares the core

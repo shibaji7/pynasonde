@@ -32,6 +32,8 @@ MODULES = {
         "pynasonde.digisonde.scaler.viterbi",
         "pynasonde.digisonde.scaler.rfi_filter",
         "pynasonde.digisonde.scaler.hmF2",
+        "pynasonde.digisonde.scaler.vision.day",
+        "pynasonde.digisonde.scaler.vision.synthetic",
     ],
     "digisonde-db": ["pynasonde.digisonde.didbase"],
     "vipir": [

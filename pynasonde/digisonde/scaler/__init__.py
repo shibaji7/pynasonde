@@ -6,7 +6,8 @@ running filtering or autoscaling algorithms.
 """
 
 # Names resolve lazily (PEP 562): ``core``, ``viterbi`` and ``rfi_filter`` need
-# scikit-learn/scipy/joblib (``pip install "pynasonde[digisonde-scaler]"``), while
+# scikit-learn/scipy/joblib and ``vision`` needs OpenCV/scipy
+# (``pip install "pynasonde[digisonde-scaler]"``), while
 # ``schema`` and ``solar`` work with the core install.
 _LAZY = {
     "CANONICAL_COLUMNS": "pynasonde.digisonde.scaler.schema",
@@ -37,6 +38,10 @@ _LAZY = {
     "SOLAR_PARAMETER_SETS": "pynasonde.digisonde.scaler.presets",
     "BASE_LAYER_SCALER_KWARGS": "pynasonde.digisonde.scaler.presets",
     "TUNING_PRESETS": "pynasonde.digisonde.scaler.presets",
+    "EchoGrid": "pynasonde.digisonde.scaler.vision.grid",
+    "read_echo_grid": "pynasonde.digisonde.scaler.vision.grid",
+    "trace_ionogram": "pynasonde.digisonde.scaler.vision.trace",
+    "scale_day": "pynasonde.digisonde.scaler.vision.day",
     "despike_scaled_parameters": "pynasonde.digisonde.scaler.postprocess",
 }
 
@@ -70,6 +75,10 @@ __all__ = [
     "BASE_LAYER_SCALER_KWARGS",
     "TUNING_PRESETS",
     "despike_scaled_parameters",
+    "EchoGrid",
+    "read_echo_grid",
+    "trace_ionogram",
+    "scale_day",
 ]
 
 

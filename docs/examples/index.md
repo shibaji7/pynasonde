@@ -38,6 +38,11 @@
     Low-level walkthrough: load a single <code>.RSF</code> file, parse all blocks and frequency groups into structured Python dataclasses, and inspect headers programmatically.
     <br><a href="digisonde/rsf/">Open Example</a>
   </div>
+  <div class="doc-card">
+    <strong>Day Scaling — OpenCV, Viterbi and Physics</strong>
+    Scale foE, foF1, foF2 and the true heights hmE, hmF1, hmF2 through a day, and show how the trace is found. Runs on made-up ionograms, or on your own RSF and MMM files.
+    <br><a href="digisonde/vision_scaler/">Open Example</a>
+  </div>
 </div>
 
 ## VIPIR Examples
