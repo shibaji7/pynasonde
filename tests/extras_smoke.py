@@ -37,6 +37,7 @@ MODULES = {
     ],
     "digisonde-db": ["pynasonde.digisonde.didbase"],
     "vipir": [
+        "pynasonde.vipir.analysis.echo_grid",
         "pynasonde.vipir",
         "pynasonde.vipir.ngi",
         "pynasonde.vipir.riq",

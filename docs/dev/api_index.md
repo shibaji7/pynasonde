@@ -90,3 +90,4 @@ A class-level attribute, dataclass field, or `@property`.
 | [Analysis Overview](vipir/analysis/index.md) | Physics analysis sub-package overview, pipeline diagram, all public imports |
 | [Polarization](vipir/analysis/polarization.md) | `PolarizationClassifier` → `PolarizationResult` — O/X mode labelling from PP chirality |
 | [Scaler](vipir/analysis/scaler.md) | `IonogramScaler` → `ScaledParameters` — foE, foF2, h′F, MUF, bootstrap uncertainty |
+| [Day scaler](vipir/analysis/echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` — VIPIR soundings for the OpenCV and Viterbi scaler (`scale_day`) |
