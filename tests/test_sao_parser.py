@@ -9,7 +9,7 @@ from pynasonde.digisonde.parsers.sao import SaoExtractor
 
 
 def test_pad_and_parse_line(tmp_path):
-    extractor = SaoExtractor("KR835_2024099160913.SAO", extract_time_from_name=True)
+    extractor = SaoExtractor("BC840_2024099160913.SAO", extract_time_from_name=True)
 
     padded = extractor.pad("TEST", 6, pad_char="0")
     assert padded == "TEST00"

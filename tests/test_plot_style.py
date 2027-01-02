@@ -120,7 +120,7 @@ def test_isodensity_contours_lie_in_the_time_range():
     lines = ax.collections[1]
     x = np.concatenate([p.vertices[:, 0] for p in lines.get_paths()])
     first, last = mdates.date2num([TIMES[0], TIMES[-1]])
-    assert x.size and first <= x.min() and x.max() <= last
+    assert x.size and first - 1e-9 <= x.min() and x.max() <= last + 1e-9
     assert ax.texts  # the lines have labels
     assert all(first <= t.get_position()[0] <= last for t in ax.texts)
 

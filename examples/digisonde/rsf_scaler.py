@@ -7,10 +7,11 @@ This example demonstrates the DataFrame-native scaler workflow:
 3. Run the generic Viterbi scaler on O-mode echoes.
 4. Save a scaled-parameter CSV and a Viterbi diagnostic figure.
 
-The bundled example uses small WS833 RSF files under ``examples/data``.  To run
-on a campaign directory, set ``RSF_SCALER_GLOB`` before execution, for example:
+The files are made up by ``made_up_files.py``.  To run on your own files, set
+``RSF_SCALER_GLOB`` and the position of the station before execution, for example:
 
-    RSF_SCALER_GLOB="/path/to/day/*.RSF" python examples/digisonde/rsf_scaler.py
+    RSF_SCALER_GLOB="/path/to/day/*.RSF" RSF_SCALER_LAT_DEG=40 \\
+        RSF_SCALER_LON_DEG=-105.3 python examples/digisonde/rsf_scaler.py
 
 Outputs:
     tmp/rsf_scaled_example.csv
@@ -28,18 +29,19 @@ import pandas as pd
 from joblib import Parallel, delayed
 from loguru import logger
 
+from pynasonde import plot_style as ps
 from pynasonde.digisonde.parsers.rsf import RsfExtractor
 from pynasonde.digisonde.scaler import (
     normalize_echo_dataframe,
     scale_dataframe_with_preset,
 )
 
-DATA_GLOB = os.environ.get("RSF_SCALER_GLOB", "examples/data/*.RSF")
+DATA_GLOB = os.environ.get("RSF_SCALER_GLOB", "")
 N_JOBS = int(os.environ.get("RSF_SCALER_N_JOBS", "1"))
 OUT_CSV = Path("tmp/rsf_scaled_example.csv")
 OUT_FIG = Path("docs/examples/figures/rsf_scaler_viterbi.png")
-STATION_LAT_DEG = float(os.environ.get("RSF_SCALER_LAT_DEG", "33.72"))
-STATION_LON_DEG = float(os.environ.get("RSF_SCALER_LON_DEG", "-106.74"))
+STATION_LAT_DEG = float(os.environ.get("RSF_SCALER_LAT_DEG", "40"))
+STATION_LON_DEG = float(os.environ.get("RSF_SCALER_LON_DEG", "0"))
 TUNING_PRESET = os.environ.get("RSF_SCALER_TUNING_PRESET", "balanced")
 E_LAYER_MAX_SZA = float(os.environ.get("RSF_SCALER_E_LAYER_MAX_SZA", "100.0"))
 
@@ -100,30 +102,6 @@ def _process_one_file(fpath: str) -> dict | None:
         return None
 
 
-def _suppress_plot_rfi_columns(
-    df: pd.DataFrame,
-    *,
-    freq_bin: float = 0.05,
-    min_count: int = 80,
-    min_span_km: float = 260.0,
-) -> pd.DataFrame:
-    """Remove visually dominant vertical columns from the example plot only."""
-    if df.empty:
-        return df.copy()
-
-    work = df.copy()
-    fbin = (work["frequency_mhz"] / freq_bin).round() * freq_bin
-    stats = (
-        work.assign(_fbin=fbin)
-        .groupby("_fbin")["height_km"]
-        .agg(n="size", span=lambda x: float(x.max() - x.min()))
-    )
-    rfi_bins = stats[(stats["n"] >= min_count) & (stats["span"] >= min_span_km)].index
-    if len(rfi_bins) == 0:
-        return work
-    return work[~fbin.isin(rfi_bins)].reset_index(drop=True)
-
-
 def _plot_viterbi_ionogram(
     results: list[dict],
     scaled: pd.DataFrame,
@@ -141,87 +119,55 @@ def _plot_viterbi_ionogram(
     traces = first["traces"]
     time_label = pd.to_datetime(first["row"]["time"]).strftime("%Y-%m-%d %H:%M UT")
 
-    fig, (ax0, ax1) = plt.subplots(
-        1,
-        2,
-        figsize=(11.5, 5.2),
-        sharey=True,
-        constrained_layout=True,
-    )
-
-    # Left: raw O/X positive-power echoes; traces come from layer-specific filtering.
-    mode_colors = {"O": "#005AB5", "X": "#DC3220"}
-    raw_modes = norm[norm["mode"].isin(mode_colors) & (norm["amplitude_db"] > 0)].copy()
-    if raw_modes.empty:
-        raw_modes = norm[norm["mode"].isin(mode_colors)].copy()
-
-    for mode, color in mode_colors.items():
-        mode_df = raw_modes[raw_modes["mode"] == mode]
-        if mode_df.empty:
-            continue
-        ax0.scatter(
-            mode_df["frequency_mhz"],
-            mode_df["height_km"],
-            s=0.45,
-            color=color,
-            linewidths=0,
-            rasterized=True,
-            label=f"{mode}-mode raw",
+    raw_modes = norm[norm["mode"].isin(["O", "X"]) & (norm["amplitude_db"] > 0)]
+    with ps.plot_style():
+        fig, axes = plt.subplots(
+            1, 2, figsize=(ps.WIDTH_IN, 3), sharey=True, constrained_layout=True
         )
-
-    trace_colors = {"E": "#F0E442", "F2": "#D55E00", "F1": "#56B4E9", "Es": "#009E73"}
-    for layer, trace in traces.items():
-        if trace.empty:
-            continue
-        ax0.plot(
-            trace["frequency_mhz"],
-            trace["height_km"],
-            color=trace_colors.get(layer, "white"),
-            lw=2.4,
-            label=f"Viterbi {layer}",
-        )
-
-    ax0.set_title("Raw O/X modes + Viterbi")
-    ax0.set_xlabel("Frequency (MHz)")
-    ax0.set_ylabel("Virtual height (km)")
-    ax0.set_xlim(1.0, min(13.0, max(2.0, raw_modes["frequency_mhz"].max() + 0.5)))
-    ax0.set_ylim(80.0, min(560.0, max(250.0, raw_modes["height_km"].quantile(0.995))))
-    ax0.grid(True, alpha=0.25)
-    ax0.legend(loc="upper right", fontsize=8)
-
-    # Right: raw O/X mode context without Viterbi overlays.
-    for mode, color in mode_colors.items():
-        mode_df = raw_modes[raw_modes["mode"] == mode]
-        if mode_df.empty:
-            continue
-        ax1.scatter(
-            mode_df["frequency_mhz"],
-            mode_df["height_km"],
-            s=0.45,
-            color=color,
-            linewidths=0,
-            rasterized=True,
-            label=f"{mode}-mode",
-        )
-    ax1.set_title("Raw O/X mode context")
-    ax1.set_xlabel("Frequency (MHz)")
-    ax1.set_xlim(ax0.get_xlim())
-    ax1.grid(True, alpha=0.25)
-    ax1.legend(loc="upper right", fontsize=8)
-
-    fig.suptitle(
-        f"RSF raw ionogram and layer-specific Viterbi traces\n{time_label}",
-        fontweight="bold",
-    )
+        for ax in axes:
+            for mode, echoes in raw_modes.groupby("mode"):
+                ax.scatter(
+                    echoes["frequency_mhz"],
+                    echoes["height_km"],
+                    s=1.5,
+                    color=ps.MODE_COLORS[mode],
+                    alpha=0.35 if ax is axes[0] else 1,
+                    linewidths=0,
+                    rasterized=True,
+                    label=f"{mode} mode",
+                )
+            ax.set(xlim=(1, 13), ylim=(80, 560), xlabel="Frequency (MHz)")
+            ps.open_frame(ax)
+        for layer, trace in traces.items():
+            if not trace.empty:
+                color = ps.layer_color(layer) or ps.OTHER_COLOR
+                axes[0].plot(
+                    trace["frequency_mhz"],
+                    trace["height_km"],
+                    color=color,
+                    lw=2.4,
+                    label=f"{layer} trace",
+                )
+        axes[0].set_ylabel("Virtual height (km)")
+        axes[0].set_title(f"Viterbi traces, {time_label}", loc="left")
+        axes[1].set_title("All echoes", loc="left")
+        for ax in axes:
+            ax.legend(loc="upper right", markerscale=4)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out_path, dpi=300, bbox_inches="tight")
+    fig.savefig(out_path, dpi=ps.DPI)
     plt.close(fig)
     logger.info(f"Saved figure: {out_path}")
 
 
 if __name__ == "__main__":
-    files = sorted(glob.glob(DATA_GLOB))
+    if DATA_GLOB:
+        files = sorted(glob.glob(DATA_GLOB))
+    else:
+        from made_up_files import DAY, write_rsf
+
+        hours = (10, 12, 14)
+        files = [str(write_rsf(time=DAY + pd.Timedelta(hours=h))) for h in hours]
     if not files:
         raise FileNotFoundError(
             f"No RSF files matched {DATA_GLOB!r}. Set RSF_SCALER_GLOB to a "

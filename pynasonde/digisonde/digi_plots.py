@@ -875,20 +875,20 @@ class SaoSummaryPlots(DigiPlots):
         vmin, vmax = prange if prange is not None else [fbins[0], fbins[-1]]
 
         # ── Build a regular time × height grid for pcolormesh ─────────────────
-        heights = np.arange(ylim[0], ylim[1] + 1, 5.0)  # 5 km bins
-
-        df["_h_bin"] = pd.cut(df[yparam], bins=heights, labels=heights[:-1])
-        df["_t_bin"] = df[xparam]  # keep exact ionogram timestamp
-
-        pivot = (
-            df.groupby(["_t_bin", "_h_bin"], observed=True)[zparam]
-            .mean()
-            .unstack("_h_bin")
-        )
-        # Convert index to matplotlib date numbers for pcolormesh
-        t_num = mdates.date2num(np.array(pivot.index.to_pydatetime()))
-        h_edges = pivot.columns.astype(float).values
-        Z = pivot.values  # shape (n_times, n_heights)
+        # Files give heights in steps of 5 or 10 km, or uneven ones
+        h_edges = np.arange(ylim[0], ylim[1] + 1, 5.0)
+        times, rows = [], []
+        for time, profile in df.groupby(xparam):
+            known = profile.groupby(yparam)[zparam].mean()
+            km = known.index.to_numpy(float)
+            row = np.interp(h_edges, km, known.to_numpy(), left=np.nan, right=np.nan)
+            above = np.searchsorted(km, h_edges).clip(1, max(len(km) - 1, 1))
+            if len(km) > 1:  # leave large gaps open
+                row[(km[above] - km[above - 1] > 25) & ~np.isin(h_edges, km)] = np.nan
+            times.append(time)
+            rows.append(row)
+        t_num = mdates.date2num(pd.DatetimeIndex(times).to_pydatetime())
+        Z = np.array(rows).reshape(len(times), len(h_edges))
 
         if len(t_num) > 1 and len(h_edges) > 1:
             im = ax.pcolormesh(

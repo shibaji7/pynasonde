@@ -168,7 +168,7 @@ class TestSaoSummaryPlotsIonogram:
     def test_plot_ionogram_with_text(self, tmp_path):
         df = _sao_height_df(n_times=1, n_heights=5)
         plotter = SaoSummaryPlots(figsize=(3, 3))
-        plotter.plot_ionogram(df, xparam="pf", yparam="th", text="KR835 / 2024-04-09")
+        plotter.plot_ionogram(df, xparam="pf", yparam="th", text="BC840 / 2024-04-09")
         out = tmp_path / "ionogram_text.png"
         plotter.save(out)
         plotter.close()
@@ -198,6 +198,20 @@ class TestSaoSummaryPlotsIsodensity:
         plotter.save(out)
         plotter.close()
         assert out.exists() and out.stat().st_size > 0
+
+    def test_isodensity_has_no_gaps_with_uneven_heights(self):
+        """Heights every 10 km and some odd ones left every second row empty."""
+        km = np.sort(np.r_[np.arange(100, 400, 10.0), 107.6, 231.3])
+        frames = [
+            pd.DataFrame(dict(datetime=time, th=km, pf=2 + 6 * (km - 100) / 300))
+            for time in pd.date_range("2030-06-01", periods=5, freq="h")
+        ]
+        plotter = SaoSummaryPlots()
+        plotter.add_isodensity_contours(pd.concat(frames), ylim=[100, 390])
+        drawn = plotter.axes.collections[0].get_array().reshape(-1, 5)
+        assert not np.ma.getmaskarray(drawn).any()
+        assert np.allclose(np.diff(drawn[:, 0]), 0.1)
+        plotter.close()
 
     def test_isodensity_with_text(self, tmp_path):
         df = _sao_height_df(n_times=4, n_heights=10)
@@ -469,7 +483,7 @@ class TestRsfIonogramDirection:
     def test_direction_ionogram_with_text(self, tmp_path):
         df = _rsf_df(n=20)
         plotter = RsfIonogram(figsize=(3, 3))
-        plotter.add_direction_ionogram(df, text="KR835 RSF")
+        plotter.add_direction_ionogram(df, text="BC840 RSF")
         out = tmp_path / "direction_ionogram_text.png"
         plotter.save(out)
         plotter.close()

@@ -24,6 +24,8 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   ionograms with known values. The present scaler is unchanged.
 - `plot_ionogram_steps` and `plot_day_comparison` in `pynasonde.digisonde.digi_plots`;
   their style is in `pynasonde.plot_style`.
+- Example of the 8 April 2024 eclipse at Boulder, from raw ionograms to layer values
+  (`examples/digisonde/boulder_eclipse_2024.py`), with open files from NOAA.
 - `GrmSplitter.load_dataframes(frame_slice=...)` to load a subset of ionograms.
 - `pynasonde.timeutils.TimeZoneConversion` (shared by Digisonde and VIPIR).
 - Docs: examples for `PolarizationClassifier` and `IonogramScaler`; the VIPIR ionogram
@@ -58,14 +60,18 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - `plot_dvl_drift_velocities` draws a figure of 7.6 x 5.7 inches by default.
 - Version is single-sourced from the git tag via setuptools-scm.
 - `pyproject.toml` is the single metadata source (`setup.py` is a stub).
-- `examples/digisonde/rsf_direction_ionogram.py` is portable: station and data directory
-  come from `RSF_EXAMPLE_STN` / `RSF_EXAMPLE_DIR` (default: bundled WS833 files).
+- The Digisonde examples use open files of Boulder on 8 April 2024 (MMM and SAO) or
+  made-up files (RSF, SKY, DFT and DVL), and your own through environment variables. The
+  measured files in `examples/data` and the figures made from them are gone.
 - The `digisonde-scaler` extra now includes `opencv-python-headless`.
 - The `digisonde` extra now includes `joblib` (used by the Digisonde examples).
 - Docs build uses `pip install .[docs]`; the stale `docs/requirements.txt` is gone.
 - One-time isort/black formatting of the code base.
 
 ### Fixed
+- SAO day files of sounders that write `FE` in place of `FF` were read as one sounding.
+- `add_isodensity_contours` drew stripes if the heights had steps of more than 5 km.
+- `DvlExtractor` failed for stations that are not in the station list.
 - `scale_dataframe` and the Viterbi and RANSAC scalers dropped every echo of a table
   without a noise level (`mpa_db` missing or NaN) and returned no values.
 - **Packaging:** the published 1.x packages declared no runtime dependencies (the

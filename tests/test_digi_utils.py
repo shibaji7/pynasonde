@@ -8,12 +8,12 @@ from pynasonde.digisonde import digi_utils
 
 def test_to_namespace_nested_conversion():
     payload = {
-        "station": {"code": "KR835", "meta": {"country": "US"}},
+        "station": {"code": "BC840", "meta": {"country": "US"}},
         "frequencies": [{"foF2": 5.2}, {"foF2": 5.4}],
     }
 
     result = digi_utils.to_namespace(payload)
-    assert result.station.code == "KR835"
+    assert result.station.code == "BC840"
     assert result.station.meta.country == "US"
     assert result.frequencies[1].foF2 == pytest.approx(5.4)
 
@@ -45,7 +45,7 @@ def test_merge_dicts_selected_keys_missing_key_raises():
 
 def test_flatten_dict_flattens_nested_mappings_only():
     payload = {
-        "header": {"year": 2024, "station": {"code": "KR835"}},
+        "header": {"year": 2024, "station": {"code": "BC840"}},
         "values": [1, 2, 3],
     }
 
@@ -53,7 +53,7 @@ def test_flatten_dict_flattens_nested_mappings_only():
 
     assert result == {
         "header_year": 2024,
-        "header_station_code": "KR835",
+        "header_station_code": "BC840",
         "values": [1, 2, 3],
     }
 
@@ -63,9 +63,9 @@ def test_flatten_dict_custom_separator():
 
 
 def test_get_digisonde_info_longitude_wrapping():
-    info = digi_utils.get_digisonde_info("KR835")
-    assert info["STATIONNAME"].upper() == "KIRTLAND"
-    assert info["LONG"] == pytest.approx(-106.53, rel=1e-2)
+    info = digi_utils.get_digisonde_info("BC840")
+    assert info["STATIONNAME"].upper() == "BOULDER"
+    assert info["LONG"] == pytest.approx(-105.3, rel=1e-3)
 
 
 def test_get_gridded_parameters_rounding_modes():
@@ -127,9 +127,9 @@ def test_read_exact_raises_on_short_stream():
 
 
 def test_extract_station_and_datetime_token_from_filename():
-    filename = "/tmp/KR835_20241025(299).SAO"
+    filename = "/tmp/BC840_20241025(299).SAO"
 
-    assert digi_utils.extract_station_code_from_filename(filename) == "KR835"
+    assert digi_utils.extract_station_code_from_filename(filename) == "BC840"
     assert digi_utils.extract_datetime_token_from_filename(filename) == "20241025(299)"
 
 
@@ -158,15 +158,15 @@ def test_apply_filename_metadata_station_only():
     target = Target()
     meta = digi_utils.apply_filename_metadata(
         target,
-        "KR835_2024299123456.DFT",
+        "BC840_2024299123456.DFT",
         extract_time_from_name=True,
         extract_stn_from_name=True,
         load_station_info=False,
     )
 
-    assert target.stn_code == "KR835"
+    assert target.stn_code == "BC840"
     assert target.date == pd.Timestamp("2024-10-25T12:34:56").to_pydatetime()
-    assert meta["station"] == "KR835"
+    assert meta["station"] == "BC840"
     assert meta["datetime"] == target.date
 
 

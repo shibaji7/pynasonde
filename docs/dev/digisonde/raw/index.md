@@ -16,7 +16,7 @@ import datetime as dt
 
 program = {
     "Epoch": dt.datetime(2023, 10, 14, 16, 0, tzinfo=dt.timezone.utc),
-    "ID": "DPS4D_Kirtland0",
+    "ID": "DPS4D_Station0",
     "FFTMode": False,
     "rxTag": "ch0",
     "Save Phase": False,

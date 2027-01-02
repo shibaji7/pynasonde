@@ -80,7 +80,6 @@ STATIONS: List[Dict] = [
     dict(ursi="CS839", name="Colorado Springs, CO"),
     dict(ursi="KI939", name="Kent Island, MD"),
     dict(ursi="WP937", name="Wallops Island, VA"),
-    dict(ursi="KR835", name="Kirtland AFB, NM"),
     dict(ursi="PA836", name="Pt. Arguello, CA"),
     dict(ursi="DS932", name="Dyess AFB, TX"),
     dict(ursi="EG931", name="Eglin AFB, FL"),

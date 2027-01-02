@@ -45,13 +45,13 @@ class TestGetIndent:
 # Exact spacing required: 1-space indent for data header, 4-space indent for freq header.
 # Do NOT use textwrap.dedent — it would strip the leading spaces and break the parser.
 MINIMAL_SKY = (
-    " 1 4.0 57Z1KR835 1 1 0 0\n" "    1 0.0 5.000 200.0 25.0 1.0 2.0 0 0.5 0.3 0\n"
+    " 1 4.0 57Z1BC840 1 1 0 0\n" "    1 0.0 5.000 200.0 25.0 1.0 2.0 0 0.5 0.3 0\n"
 )
 
 
 @pytest.fixture
 def sky_file(tmp_path):
-    p = tmp_path / "KR835_2024099160913.SKY"
+    p = tmp_path / "BC840_2024099160913.SKY"
     p.write_text(MINIMAL_SKY)
     return str(p)
 
@@ -93,7 +93,7 @@ class TestSkyExtractorHelpers:
 
     def test_parse_data_header_fields(self, sky_file):
         ex = SkyExtractor(sky_file)
-        tokens = ["1", "4.0", "57Z1KR835", "2", "1", "0", "5"]
+        tokens = ["1", "4.0", "57Z1BC840", "2", "1", "0", "5"]
         h = ex.parse_data_header(tokens)
         assert h["type"] == 1
         assert h["version"] == pytest.approx(4.0)
@@ -125,7 +125,7 @@ class TestSkyExtractorHelpers:
         assert fh["sky_data"] is None
 
     def test_extract_time_from_name(self, tmp_path):
-        p = tmp_path / "KR835_2024099160913.SKY"
+        p = tmp_path / "BC840_2024099160913.SKY"
         p.write_text(MINIMAL_SKY)
         ex = SkyExtractor(str(p), extract_time_from_name=True)
         import datetime as dt
@@ -170,7 +170,7 @@ class TestSkyExtractorExtract:
 # ---------------------------------------------------------------------------
 
 SKY_WITH_SOURCE = (
-    " 1 4.0 57Z1KR835 1 1 0 0\n"
+    " 1 4.0 57Z1BC840 1 1 0 0\n"
     "    1 0.0 5.000 200.0 25.0 1.0 2.0 1 0.5 0.3 0\n"
     "         0.5\n"
     "         0.3\n"
@@ -182,7 +182,7 @@ SKY_WITH_SOURCE = (
 
 @pytest.fixture
 def sky_file_with_source(tmp_path):
-    p = tmp_path / "KR835_2024099160913_src.SKY"
+    p = tmp_path / "BC840_2024099160913_src.SKY"
     p.write_text(SKY_WITH_SOURCE)
     return str(p)
 
