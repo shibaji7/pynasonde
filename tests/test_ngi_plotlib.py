@@ -8,6 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -51,28 +52,28 @@ def test_add_ionogram_sets_axes_and_draws_the_mesh(iono):
     ax = iono.add_ionogram(f, h, p, text="O-mode", ylim=[60, 700], xlim=[1.5, 20])
     assert ax.get_xlim() == pytest.approx(tuple(np.log10([1.5, 20])))
     assert ax.get_ylim() == (60, 700)
-    assert ax.get_xlabel() == "Frequency, MHz"
+    assert ax.get_xlabel() == "Frequency (MHz)"
     mesh = ax.collections[0]
     assert mesh.get_clim() == (5, 70)
     assert any(t.get_text() == "O-mode" for t in ax.texts)
     # the first panel also carries the figure title
-    assert any(t.get_text() == "TITLE" for t in ax.texts)
+    assert ax.get_title(loc="left") == "TITLE"
     assert ax.get_xticks().size == 0  # ticks are stripped by default
 
 
 def test_add_ionogram_with_ticks_and_colorbar(iono):
     f, h, p = synthetic_power()
     ax = iono.add_ionogram(f, h, p, del_ticks=False, add_cbar=True, mode="X")
-    assert [t.get_text() for t in ax.get_xticklabels()][:3] == ["1.5", "2.0", "3.0"]
+    assert [t.get_text() for t in ax.get_xticklabels()][:3] == ["1.5", "2", "3"]
     labels = [a.get_ylabel() for a in iono.fig.axes]
-    assert "X-mode Power, dB" in labels
+    assert "X-mode power (dB)" in labels
 
 
 def test_second_panel_has_no_title(iono):
     f, h, p = synthetic_power()
     iono.add_ionogram(f, h, p)
     ax2 = iono.add_ionogram(f, h, p)
-    assert not any(t.get_text() == "TITLE" for t in ax2.texts)
+    assert ax2.get_title(loc="left") == ""
 
 
 def test_add_ionogram_traces_default_and_custom_text(iono):
@@ -108,9 +109,9 @@ def test_add_interval_plots(iono, kind):
         df, kind=kind, ylim=[100, 240], prange=[20, 60], add_cbar=True
     )
     assert ax.get_ylim() == (100, 240)
-    assert ax.get_xlabel() == "Time, UT"
+    assert ax.get_xlabel() == "Time (UT)"
     assert len(ax.collections) >= 1
-    assert "O-mode Power, dB" in [a.get_ylabel() for a in iono.fig.axes]
+    assert "O-mode power (dB)" in [a.get_ylabel() for a in iono.fig.axes]
 
 
 def test_interval_plot_masks_power_below_the_noise_floor(iono):
@@ -126,7 +127,9 @@ def test_add_time_series(iono):
     t = pd.date_range("2024-04-09", periods=5, freq="h")
     ax = iono.add_TS(t, np.array([3.0, 4.0, 5.0, 4.5, 3.5]))
     assert ax.get_ylim() == (3.0, 5.0)
-    assert ax.get_ylabel() == r"$foF_2$, MHz"
+    assert ax.get_ylabel() == "foF2 (MHz)"
+    # without limits the axis covers the data, not the year 1970
+    assert ax.get_xlim() == pytest.approx(tuple(mdates.date2num([t[0], t[-1]])))
     ax2 = iono.add_TS(t, np.arange(5.0), ylim=[0, 10], xlim=[t[0], t[-1]])
     assert ax2.get_ylim() == (0, 10)
     assert ax2.lines[0].get_marker() == "."

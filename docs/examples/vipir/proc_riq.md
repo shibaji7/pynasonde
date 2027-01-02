@@ -30,7 +30,7 @@ The following snippet mirrors `examples/vipir/proc_riq.py`. Update `fname` to re
 your own RIQ file and tweak plotting limits as needed.
 
 ```python
-"""Example script for converting VIPIR RIQ files into ionogram plots for MkDocs.
+"""Example script for converting VIPIR RIQ files into ionogram plots for the docs.
 
 Steps covered:
 
@@ -82,12 +82,12 @@ p.add_ionogram(
     height=ion.height,
     value=ion.powerdB,
     mode="O/X",
-    xlabel="Frequency, MHz",
-    ylabel="Virtual Height, km",
+    xlabel="Frequency (MHz)",
+    ylabel="Virtual height (km)",
     ylim=[70, 1000],
     xlim=[1.8, 22],
     add_cbar=True,
-    cbar_label="Power, dB",
+    cbar_label="Power (dB)",
     prange=[0, 70],
     del_ticks=False,
 )

@@ -14,13 +14,11 @@ from pathlib import Path
 import pandas as pd
 import pytest
 from fakefdb import DatabaseError, FakeBlob, FakeDatabase
+from made_up_files import write_rsf
 
 from pynasonde.digisonde.didbase import DidBaseConnector, _parse_jdbc_url, _to_datetime
 
 URL = "jdbc:firebirdsql://db.example.org/didb"
-SAMPLE_RSF = (
-    Path(__file__).resolve().parents[1] / "examples/data/WS833_2023287000000.RSF"
-)
 
 T0 = dt.datetime(2023, 10, 14, 0, 0, 0)
 T1 = dt.datetime(2023, 10, 14, 0, 15, 0)
@@ -28,7 +26,7 @@ T1 = dt.datetime(2023, 10, 14, 0, 15, 0)
 STATIONS = (
     ["IDENT", "URSI", "NAME", "MINTIME", "MAXTIME"],
     [
-        (7, "WS833  ", "Wallops Island ", T0, T1),
+        (7, "BC840  ", "Boulder ", T0, T1),
         (9, "AU930", "Austin  ", T0, T1),
     ],
 )
@@ -229,15 +227,15 @@ def test_ping_no_data_access(monkeypatch):
 def test_stations_strips_text_and_is_cached(connector):
     conn, db = connector
     df = conn.stations()
-    assert list(df["URSI"]) == ["WS833", "AU930"]
-    assert list(df["NAME"]) == ["Wallops Island", "Austin"]
+    assert list(df["URSI"]) == ["BC840", "AU930"]
+    assert list(df["NAME"]) == ["Boulder", "Austin"]
     assert conn.stations() is df
     assert len(db.sql_containing("STATIONSLIST")) == 1
 
 
 def test_loc_id_lookup(connector):
     conn, _ = connector
-    assert conn._loc_id(" ws833 ") == 7
+    assert conn._loc_id(" bc840 ") == 7
     with pytest.raises(ValueError, match="not found in DIDBase"):
         conn._loc_id("XX000")
 
@@ -287,7 +285,7 @@ def with_measurements(monkeypatch, rows, **extra):
 def test_get_measurements_sends_station_id_and_day_range(monkeypatch):
     db = with_measurements(monkeypatch, [(100, T0), (101, T1)])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        assert conn._get_measurements("WS833", "2023-10-14", "2023-10-14") == [
+        assert conn._get_measurements("BC840", "2023-10-14", "2023-10-14") == [
             (100, T0),
             (101, T1),
         ]
@@ -298,7 +296,7 @@ def test_get_measurements_sends_station_id_and_day_range(monkeypatch):
 def test_get_measurements_empty(monkeypatch):
     with_measurements(monkeypatch, [])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        assert conn._get_measurements("WS833", "2023-10-14", "2023-10-15") == []
+        assert conn._get_measurements("BC840", "2023-10-14", "2023-10-15") == []
 
 
 def test_measurement_ids_with_format_chunks(monkeypatch):
@@ -381,11 +379,11 @@ def test_fetch_files_all_formats_skips_missing_blobs(monkeypatch, tmp_path):
     files_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         paths = conn.fetch_files(
-            "WS833", "2023-10-14", "2023-10-14", out_dir=tmp_path / "o"
+            "BC840", "2023-10-14", "2023-10-14", out_dir=tmp_path / "o"
         )
     assert [p.name for p in paths] == [
-        "WS833_2023287000000.RSF",
-        "WS833_2023287001500.RSF",
+        "BC840_2023287000000.RSF",
+        "BC840_2023287001500.RSF",
     ]
     assert paths[0].read_bytes() == b"payload-100"
 
@@ -396,7 +394,7 @@ def test_fetch_files_filters_by_format_without_downloading_others(
     db = files_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         paths = conn.fetch_files(
-            "WS833", "2023-10-14", "2023-10-14", fmt="rsf", out_dir=tmp_path
+            "BC840", "2023-10-14", "2023-10-14", fmt="rsf", out_dir=tmp_path
         )
     assert [p.read_bytes() for p in paths] == [b"payload-100"]
     # 101 is not an RSF header row, so its blob is never requested
@@ -409,14 +407,14 @@ def test_fetch_files_unknown_format_and_no_measurements(monkeypatch, tmp_path):
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         assert (
             conn.fetch_files(
-                "WS833", "2023-10-14", "2023-10-14", fmt="XYZ", out_dir=tmp_path
+                "BC840", "2023-10-14", "2023-10-14", fmt="XYZ", out_dir=tmp_path
             )
             == []
         )
     with_measurements(monkeypatch, [])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         assert (
-            conn.fetch_files("WS833", "2023-10-14", "2023-10-14", out_dir=tmp_path)
+            conn.fetch_files("BC840", "2023-10-14", "2023-10-14", out_dir=tmp_path)
             == []
         )
 
@@ -440,10 +438,10 @@ def dataframe_db(monkeypatch, payloads, header_ids=None):
     )
 
 
-def test_fetch_dataframe_parses_real_rsf_blob(monkeypatch):
-    dataframe_db(monkeypatch, {100: SAMPLE_RSF.read_bytes()})
+def test_fetch_dataframe_parses_rsf_blob(monkeypatch, tmp_path):
+    dataframe_db(monkeypatch, {100: write_rsf(tmp_path).read_bytes()})
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        df = conn.fetch_dataframe("WS833", "2023-10-14", "2023-10-14", fmt="RSF")
+        df = conn.fetch_dataframe("BC840", "2023-10-14", "2023-10-14", fmt="RSF")
     assert isinstance(df, pd.DataFrame)
     assert len(df) > 0
 
@@ -451,21 +449,21 @@ def test_fetch_dataframe_parses_real_rsf_blob(monkeypatch):
 def test_fetch_dataframe_unparseable_blob_gives_empty_frame(monkeypatch):
     dataframe_db(monkeypatch, {100: b"not an ionogram", 101: None})
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        df = conn.fetch_dataframe("WS833", "2023-10-14", "2023-10-14", fmt="RSF")
+        df = conn.fetch_dataframe("BC840", "2023-10-14", "2023-10-14", fmt="RSF")
     assert df.empty
 
 
 def test_fetch_dataframe_rejects_unknown_format(connector):
     conn, _ = connector
     with pytest.raises(ValueError, match="Unknown format"):
-        conn.fetch_dataframe("WS833", "2023-10-14", "2023-10-14", fmt="SAO")
+        conn.fetch_dataframe("BC840", "2023-10-14", "2023-10-14", fmt="SAO")
 
 
 def test_fetch_dataframe_no_measurements(monkeypatch):
     with_measurements(monkeypatch, [])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         assert conn.fetch_dataframe(
-            "WS833", "2023-10-14", "2023-10-14", fmt="RSF"
+            "BC840", "2023-10-14", "2023-10-14", fmt="RSF"
         ).empty
 
 
@@ -474,7 +472,7 @@ def test_fetch_dataframe_format_missing_from_database(monkeypatch):
     with_measurements(monkeypatch, [(100, T0)])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         assert conn.fetch_dataframe(
-            "WS833", "2023-10-14", "2023-10-14", fmt="SBF"
+            "BC840", "2023-10-14", "2023-10-14", fmt="SBF"
         ).empty
 
 
@@ -509,13 +507,13 @@ def scaled_db(monkeypatch, param_rows=PARAM_ROWS):
 def test_scaled_params_rejects_long_names(connector):
     conn, _ = connector
     with pytest.raises(ValueError, match="longer than"):
-        conn.fetch_scaled_params("WS833", "2023-10-14", "2023-10-14", params=["x" * 16])
+        conn.fetch_scaled_params("BC840", "2023-10-14", "2023-10-14", params=["x" * 16])
 
 
 def test_scaled_params_prefers_human_scaler(monkeypatch):
     scaled_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        df = conn.fetch_scaled_params("WS833", "2023-10-14", "2023-10-14")
+        df = conn.fetch_scaled_params("BC840", "2023-10-14", "2023-10-14")
     assert list(df["datetime"]) == [T0, T1]
     first = df.iloc[0]
     assert first["scaler_id"] == 2  # human beats the higher-ranked autoscaler
@@ -531,7 +529,7 @@ def test_scaled_params_highest_rank_when_not_preferring_human(monkeypatch):
     scaled_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         df = conn.fetch_scaled_params(
-            "WS833", "2023-10-14", "2023-10-14", prefer_human=False
+            "BC840", "2023-10-14", "2023-10-14", prefer_human=False
         )
     assert df.iloc[0]["scaler_id"] == 1 and df.iloc[0]["foF2"] == 5.5
 
@@ -540,7 +538,7 @@ def test_scaled_params_optional_columns(monkeypatch):
     scaled_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         df = conn.fetch_scaled_params(
-            "WS833",
+            "BC840",
             "2023-10-14",
             "2023-10-14",
             include_quality=False,
@@ -556,7 +554,7 @@ def test_scaled_params_chunks_and_binds_parameter_names(monkeypatch):
     db = scaled_db(monkeypatch)
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
         conn.fetch_scaled_params(
-            "WS833", "2023-10-14", "2023-10-14", params=["foF2"], chunk_size=1
+            "BC840", "2023-10-14", "2023-10-14", params=["foF2"], chunk_size=1
         )
     calls = db.sql_containing("JOIN PARAMCAT")
     assert len(calls) == 2  # one per measurement chunk
@@ -566,10 +564,10 @@ def test_scaled_params_chunks_and_binds_parameter_names(monkeypatch):
 def test_scaled_params_empty_results(monkeypatch):
     with_measurements(monkeypatch, [])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        assert conn.fetch_scaled_params("WS833", "2023-10-14", "2023-10-14").empty
+        assert conn.fetch_scaled_params("BC840", "2023-10-14", "2023-10-14").empty
     scaled_db(monkeypatch, param_rows=[])
     with DidBaseConnector(URL, "u", "p", "COMMON") as conn:
-        assert conn.fetch_scaled_params("WS833", "2023-10-14", "2023-10-14").empty
+        assert conn.fetch_scaled_params("BC840", "2023-10-14", "2023-10-14").empty
 
 
 def test_scaler_info_and_choice():

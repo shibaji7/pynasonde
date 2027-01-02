@@ -1,6 +1,5 @@
 # IonogramFilter (pynasonde.vipir.riq.parsers.filter)
 
-<span class="api-badge api-package">P</span>
 `pynasonde.vipir.riq.parsers.filter` — Coherent post-extraction echo filter
 for VIPIR RIQ soundings.
 
@@ -37,16 +36,10 @@ EchoExtractor(s)  ─┐
 
 ## Classes
 
-::: pynasonde.vipir.riq.parsers.filter.IonogramFilter
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
-        members:
-            - __init__
-            - filter
-            - summary
-            - stats
+```{eval-rst}
+.. autoclass:: pynasonde.vipir.riq.parsers.filter.IonogramFilter
+   :members: filter, summary, stats
+```
 
 ---
 

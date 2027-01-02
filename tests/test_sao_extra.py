@@ -17,7 +17,7 @@ _ZERO_HDR = "  0" * 40 + "\n" + "  0" * 40 + "\n"
 
 @pytest.fixture
 def sao_file(tmp_path):
-    p = tmp_path / "KR835_2024099160913.SAO"
+    p = tmp_path / "BC840_2024099160913.SAO"
     p.write_text(_ZERO_HDR)
     return str(p)
 
@@ -35,10 +35,10 @@ def extractor(sao_file):
 class TestSaoExtractorXmlInit:
     def test_xml_file_flag_set(self, tmp_path):
         """Filename ending in .xml triggers xml_file=True branch."""
-        xml_path = str(tmp_path / "KR835_2024099_160913.xml")
+        xml_path = str(tmp_path / "BC840_2024099_160913.xml")
         ex = SaoExtractor(xml_path)
         assert ex.xml_file is True
-        assert ex.stn_code == "KR835"
+        assert ex.stn_code == "BC840"
 
     def test_sao_file_flag_not_set(self, sao_file):
         ex = SaoExtractor(sao_file)
@@ -143,7 +143,7 @@ class TestExtractSaoStatic:
         # Dindex1 field 3 = 1 → one scaled value
         hdr = "  0  0  0  1" + "  0" * 36 + "\n" + "  0" * 40 + "\n"
         data = "   5.500\n"
-        sao_path = tmp_path / "KR835_2024099160913.SAO"
+        sao_path = tmp_path / "BC840_2024099160913.SAO"
         sao_path.write_text(hdr + data)
         df = SaoExtractor.extract_SAO(
             str(sao_path),
@@ -176,7 +176,7 @@ class TestExtractSaoStatic:
     def test_accepts_mode_and_record_index_args(self, tmp_path):
         hdr = "  0  0  0  1" + "  0" * 36 + "\n" + "  0" * 40 + "\n"
         data = "   5.500\n"
-        sao_path = tmp_path / "KR835_2024099160913.SAO"
+        sao_path = tmp_path / "BC840_2024099160913.SAO"
         sao_path.write_text(hdr + data)
         df = SaoExtractor.extract_SAO(
             str(sao_path),

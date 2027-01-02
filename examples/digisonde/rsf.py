@@ -1,26 +1,25 @@
-"""Quick-start example for loading RSF files with `pynasonde`.
+"""Load an RSF file with `pynasonde` and look at its parts.
 
-Follow the steps:
+1. Point `RsfExtractor` at a `.RSF` file.
+2. Call `extract()` to parse the file into `rsf_data_units`.
+3. Look at headers or frequency groups, or get a table with `to_pandas()`.
 
-1. Point `RsfExtractor` at a `.RSF` file and enable optional table loading as needed.
-2. Call `extract()` to parse the structured RSF product into `rsf_data_units`.
-3. Inspect headers or frequency groups to drive quality control or visualization.
-
-Update the sample file path to match your own dataset before running the script.
+The file is made up by `made_up_files.py`. Set `RSF_FILE` to read your own.
 """
+
+import os
 
 from pynasonde.digisonde.parsers.rsf import RsfExtractor
 
-# Configure the extractor with a target RSF file and optional frequency/angle tables.
-extractor = RsfExtractor(
-    "/tmp/chakras4/Crucial X9/APEP/AFRL_Digisondes/Digisonde Files/SKYWAVE_DPS4D_2023_10_14/KR835_2023287000000.RSF",
-    True,
-    True,
-)
+file = os.environ.get("RSF_FILE")
+if not file:
+    from made_up_files import write_rsf
 
-# Parse the file to populate `rsf_data` with structured data units.
+    file = str(write_rsf())
+
+extractor = RsfExtractor(file, extract_time_from_name=True, extract_stn_from_name=True)
 extractor.extract()
 
-# Print the first header and frequency group for quick inspection/debugging.
+# Print the first header and frequency group.
 print(extractor.rsf_data.rsf_data_units[0].header)
 print(extractor.rsf_data.rsf_data_units[0].frequency_groups[0])

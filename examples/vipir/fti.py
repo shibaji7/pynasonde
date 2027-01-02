@@ -4,7 +4,7 @@ This example demonstrates how to:
 
 1. Discover and load a collection of NGI files with :class:`DataSource`.
 2. Collapse the ionogram cubes into a long-form dataframe suitable for plotting.
-3. Render stacked interval plots with :class:`Ionogram` and persist the figure for MkDocs.
+3. Render stacked interval plots with :class:`Ionogram` and persist the figure for the docs.
 
 Before running the script update the paths inside ``__main__`` to point at your
 own NGI dataset. The defaults reference the Speed Demon 2022 campaign layout.
@@ -169,8 +169,8 @@ def generate_fti_profiles(
             ax = ionogram._add_axis(del_ticks=False)
             ax.set_xlim(xdate_lims)
             ax.set_ylim(50, 400)
-            ax.set_xlabel("Time, UT" if idx == len(bands) - 1 else "")
-            ax.set_ylabel("Virtual Height, km")
+            ax.set_xlabel("Time (UT)" if idx == len(bands) - 1 else "")
+            ax.set_ylabel("Virtual height (km)")
             ax.text(
                 0.5,
                 0.5,
@@ -202,7 +202,7 @@ def generate_fti_profiles(
             band_df,
             mode,
             xlabel="Time, LT" if idx == len(bands) - 1 else "",
-            ylabel="Virtual Height, km",
+            ylabel="Virtual height (km)",
             ylim=[50, 400],
             add_cbar=idx == len(bands) - 1,
             cbar_label="O-mode Power, dB",

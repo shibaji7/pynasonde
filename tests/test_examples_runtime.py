@@ -1,7 +1,7 @@
 """Integration-style checks that reuse code from example scripts.
 
-These tests exercise a subset of the example workflows using the bundled sample
-data under ``examples/data``. They intentionally mirror the documentation
+These tests exercise a subset of the example workflows on made-up files, or on a local
+sample under ``examples/data``. They intentionally mirror the documentation
 examples while writing outputs to temporary directories to avoid polluting the
 repository.
 """
@@ -10,14 +10,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from made_up_files import write_sky
 
 EXAMPLES_ROOT = Path(__file__).resolve().parents[1] / "examples"
 
 
-@pytest.mark.skipif(
-    not (EXAMPLES_ROOT / "data" / "KR835_2024099160913.SKY").exists(),
-    reason="Sample SKY file not available",
-)
 def test_sky_example_pipeline(tmp_path):
     """Replicate the sky map example end-to-end."""
     pytest.importorskip("matplotlib")
@@ -25,7 +22,7 @@ def test_sky_example_pipeline(tmp_path):
     from pynasonde.digisonde.digi_plots import SkySummaryPlots
     from pynasonde.digisonde.parsers.sky import SkyExtractor
 
-    data_file = EXAMPLES_ROOT / "data" / "KR835_2024099160913.SKY"
+    data_file = write_sky(tmp_path)
     extractor = SkyExtractor(str(data_file), True, True)
     extractor.extract()
     df = extractor.to_pandas()

@@ -8,13 +8,20 @@ parsers and analyses. The main classes are:
 - ``SkySummaryPlots``: polar/skymap plotting helpers and drift plots.
 - ``RsfIonogram``: RSF-format ionogram renderer.
 
+Two functions show results of ``pynasonde.digisonde.scaler.vision``:
+``plot_ionogram_steps`` (from the raw echoes to the trace) and ``plot_day_comparison``
+(values through a day beside those of another source).
+
 Each class accepts pandas DataFrames produced by the library parsers and
 offers simple, documented methods for common visualizations.
 """
 
+from __future__ import annotations
+
 import datetime as dt
+from collections.abc import Mapping, Sequence
 from types import SimpleNamespace
-from typing import List, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 import matplotlib.dates as mdates
 import matplotlib.patches as mpatches
@@ -23,13 +30,21 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.dates import DateFormatter
+from matplotlib.lines import Line2D
 
 import pynasonde.digisonde.digi_utils as utils
+from pynasonde import plot_style as ps
 
-DATE_FORMAT: str = r"$%H^{%M}$"
+if TYPE_CHECKING:
+    from pynasonde.digisonde.scaler.vision.grid import EchoGrid
+    from pynasonde.digisonde.scaler.vision.trace import IonogramTrace
+
+DATE_FORMAT: str = ps.TIME_FORMAT
 
 COLOR_MAPS = SimpleNamespace(
     **dict(
+        Sequential=ps.SEQUENTIAL,
+        Diverging=ps.DIVERGING,
         RedBlackBlue=LinearSegmentedColormap.from_list(
             "RedBlackBlue",
             [
@@ -106,7 +121,7 @@ class DigiPlots(object):
         fig_title str: Title shown on the first subplot.
         nrows int: Subplot grid(row) layout.
         ncols int: Subplot grid(col) layout.
-        font_size float: Base font size applied via `utils.setsize`.
+        font_size float: Base font size in points.
         figsize tuple(int): Per-subplot size (width, height).
         date datetime: Optional reference date used by some plotters.
         date_lims list(datetime): Optional x-axis limits as datetimes.
@@ -120,7 +135,7 @@ class DigiPlots(object):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -151,17 +166,19 @@ class DigiPlots(object):
         self.subplot_kw = subplot_kw
         self.n_sub_plots = 0
         self.draw_local_time = draw_local_time
-        self.fig, self.axes = plt.subplots(
-            figsize=(figsize[0] * ncols, figsize[1] * nrows),
-            dpi=300,
-            nrows=nrows,
-            ncols=ncols,
-            subplot_kw=self.subplot_kw,
-        )  # Size for website
+        with ps.plot_style(font_size):
+            self.fig, self.axes = plt.subplots(
+                figsize=(figsize[0] * ncols, figsize[1] * nrows),
+                dpi=300,
+                nrows=nrows,
+                ncols=ncols,
+                subplot_kw=self.subplot_kw,
+            )  # Size for website
         if type(self.axes) == list or type(self.axes) == np.ndarray:
             self.axes = self.axes.ravel()
         return
 
+    @ps.styled
     def get_axes(self, del_ticks=True):
         """Return the next axes for plotting and optionally remove ticks.
 
@@ -171,7 +188,6 @@ class DigiPlots(object):
         Args:
             del_ticks: If True, remove x/y ticks from the returned axis.
         """
-        utils.setsize(self.font_size)
         ax = (
             self.axes[self.n_sub_plots]
             if type(self.axes) == np.ndarray or type(self.axes) == list
@@ -180,16 +196,11 @@ class DigiPlots(object):
         if del_ticks:
             ax.set_xticks([])
             ax.set_yticks([])
+        ax.tick_params(labelsize=self.font_size)
         if self.n_sub_plots == 0:
-            ax.text(
-                0.01,
-                1.05,
-                self.fig_title,
-                ha="left",
-                va="center",
-                transform=ax.transAxes,
-                fontdict={"size": self.font_size},
-            )
+            # a polar axis has "North" above it
+            pad = 16 if ax.name == "polar" else None
+            ax.set_title(self.fig_title, loc="left", pad=pad)
         self.n_sub_plots += 1
         return ax
 
@@ -245,20 +256,22 @@ class DigiPlots(object):
         cax = fig.add_axes(cpos)
         cb = fig.colorbar(im, ax=ax, cax=cax)
         cb.set_label(label)
+        cb.outline.set_visible(False)
         return
 
+    @ps.styled
     def add_frequency_height_scatter(
         self,
         df: pd.DataFrame,
         xparam: str = "frequency_mhz",
         yparam: str = "height_km",
         zparam: str = "power",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[float] = [1.0, 22.0],
         ylim: List[float] = [80.0, 1100.0],
         xticks: List[float] = [1.5, 2, 3, 5, 7, 10, 15, 20],
-        cmap: str | LinearSegmentedColormap = "viridis",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = None,
         cbar_label: str = "",
         marker: str = "s",
@@ -275,7 +288,6 @@ class DigiPlots(object):
         Doppler-bin plots, but it is intentionally format-agnostic so examples
         can use ``DigiPlots`` directly when no specialized plot class is needed.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks=del_ticks)
         work = df.dropna(subset=[xparam, yparam, zparam]).copy()
 
@@ -285,7 +297,7 @@ class DigiPlots(object):
             ax.set_xlim(np.log10(xlim))
             if not del_ticks:
                 ax.set_xticks(np.log10(xticks))
-                ax.set_xticklabels(xticks)
+                ax.set_xticklabels([f"{x:g}" for x in xticks])
         else:
             ax.set_xlim(xlim)
 
@@ -322,14 +334,15 @@ class DigiPlots(object):
             )
         return ax, im
 
+    @ps.styled
     def add_categorical_frequency_height_scatter(
         self,
         df: pd.DataFrame,
         xparam: str = "frequency_mhz",
         yparam: str = "height_km",
         category_param: str = "mode",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[float] = [1.0, 22.0],
         ylim: List[float] = [80.0, 1100.0],
         xticks: List[float] = [1.5, 2, 3, 5, 7, 10, 15, 20],
@@ -344,7 +357,6 @@ class DigiPlots(object):
         legend_loc: str = "upper right",
     ):
         """Add a categorical frequency-height scatter plot."""
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks=del_ticks)
         work = df.dropna(subset=[xparam, yparam, category_param]).copy()
 
@@ -352,7 +364,7 @@ class DigiPlots(object):
             ax.set_xlim(np.log10(xlim))
             if not del_ticks:
                 ax.set_xticks(np.log10(xticks))
-                ax.set_xticklabels(xticks)
+                ax.set_xticklabels([f"{x:g}" for x in xticks])
         else:
             ax.set_xlim(xlim)
 
@@ -375,7 +387,7 @@ class DigiPlots(object):
             handle = ax.scatter(
                 xvals,
                 category_df[yparam].to_numpy(dtype=float),
-                c=colors.get(category, "#474747"),
+                c=colors.get(category, ps.OTHER_COLOR),
                 s=ms,
                 marker=marker,
                 alpha=alpha,
@@ -418,7 +430,7 @@ class SaoSummaryPlots(DigiPlots):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -451,17 +463,18 @@ class SaoSummaryPlots(DigiPlots):
         )
         return
 
+    @ps.styled
     def add_TS(
         self,
         df: pd.DataFrame,
         xparam: str = "datetime",
         yparam: str = "th",
         zparam: str = "pf",
-        cbar_label: str = r"$f_0$, MHz",
-        cmap: str | LinearSegmentedColormap = COLOR_MAPS.Inferno,
+        cbar_label: str = "Plasma frequency (MHz)",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = [1, 15],
-        ylabel: str = "Height, km",
-        xlabel: str = "Time, UT",
+        ylabel: str = "Height (km)",
+        xlabel: str = "Time (UT)",
         major_locator: mdates.RRuleLocator = mdates.HourLocator(
             byhour=range(0, 24, 12)
         ),
@@ -507,7 +520,6 @@ class SaoSummaryPlots(DigiPlots):
         """
         xparam = "local_" + xparam if self.draw_local_time else xparam
         xlabel = xlabel.replace("UT", "LT") if self.draw_local_time else xlabel
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks=False)
         xlim = xlim if xlim is not None else [df[xparam].min(), df[xparam].max()]
         ax.set_xlim(xlim)
@@ -551,20 +563,33 @@ class SaoSummaryPlots(DigiPlots):
                 marker="s",
             )
         if title:
-            ax.text(0.95, 1.05, title, ha="right", va="center", transform=ax.transAxes)
+            ax.set_title(title, loc="right")
         if add_cbar:
             self._add_colorbar(im, self.fig, ax, label=cbar_label)
         return (ax, im)
 
+    @staticmethod
+    def _series_looks(names: List[str], color_map: LinearSegmentedColormap) -> List:
+        """Return color and marker face for each series of a time-series plot."""
+        if color_map is not None:
+            return [dict(color=color_map(np.random.rand())) for _ in names]
+        looks, seen = [], set()
+        for name in names:
+            color = ps.layer_color(name) or ps.OTHER_COLOR
+            looks.append(dict(color=color, mfc="white" if color in seen else color))
+            seen.add(color)
+        return looks
+
+    @ps.styled
     def plot_TS(
         self,
         df: pd.DataFrame,
         xparam: str = "datetime",
         right_yparams: List[str] = ["hmF1"],
         left_yparams: List[str] = ["foF1", "foF1p", "foEs"],
-        ylabels: List[str] = ["Frequencies, MHz", "Height, km"],
-        xlabel: str = "Time, UT",
-        marker: str = "s",
+        ylabels: List[str] = ["Frequency (MHz)", "Height (km)"],
+        xlabel: str = "Time (UT)",
+        marker: str = "o",
         major_locator: mdates.RRuleLocator = mdates.HourLocator(
             byhour=range(0, 24, 12)
         ),
@@ -572,12 +597,12 @@ class SaoSummaryPlots(DigiPlots):
         right_ylim: List = [100, 400],
         left_ylim: List = [1, 15],
         xlim: List[dt.datetime] = None,
-        ms: float = 1,
+        ms: float = 2.5,
         alpha: float = 1.0,
         title: str = None,
         right_axis_color: str = None,
         left_axis_color: str = None,
-        color_map: LinearSegmentedColormap = COLOR_MAPS.RedBlackBlue,
+        color_map: LinearSegmentedColormap = None,
         seed: int = 5,
     ):
         """Plot multiple scalar timeseries from `df` on left and optional
@@ -585,8 +610,8 @@ class SaoSummaryPlots(DigiPlots):
 
         The left axis shows the `left_yparams` series and the right axis
         (if `right_yparams` provided) shows additional series using a twin
-        y-axis. Colors are picked from a color_map seeded for reproducible
-        plots.
+        y-axis. Each layer has its color: F2 blue, F1 green, E yellow. A second
+        series of the same layer has open markers, and the right axis has diamonds.
 
         Args:
             df: Input DataFrame containing `xparam`, `left_yparams` and
@@ -604,15 +629,17 @@ class SaoSummaryPlots(DigiPlots):
             xlim: List of two datetimes defining the x-axis limits. If None,
                 the full range of `df[xparam]` is used.
             ms: Marker size for all series.
+            color_map: If given, colors are picked from it at random instead.
+            seed: Seed of those random colors.
 
         Returns:
             Tuple (ax, tax) where `ax` is the left axis and `tax` is the
                 right axis (or None if no right_yparams provided).
         """
-        np.random.seed(seed)
+        if color_map is not None:
+            np.random.seed(seed)
         xparam = "local_" + xparam if self.draw_local_time else xparam
         xlabel = xlabel.replace("UT", "LT") if self.draw_local_time else xlabel
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks=False)
         xlim = xlim if xlim is not None else [df[xparam].min(), df[xparam].max()]
         ax.set_xlim(xlim)
@@ -621,64 +648,74 @@ class SaoSummaryPlots(DigiPlots):
         ax.xaxis.set_major_locator(major_locator)
         ax.xaxis.set_major_locator(minor_locator)
         ax.xaxis.set_major_formatter(DateFormatter(DATE_FORMAT))
-        colors = [color_map(np.random.rand()) for _ in range(len(left_yparams))]
-        left_axis_color = colors[0] if left_axis_color is None else left_axis_color
-        ax.set_ylabel(ylabels[0], color=left_axis_color)
-        ax.tick_params(axis="y", colors=left_axis_color)
-        for y, col in zip(left_yparams, colors):
+        left = self._series_looks(left_yparams, color_map)
+        if left_axis_color is None and color_map is not None:
+            left_axis_color = left[0]["color"]
+        ax.set_ylabel(ylabels[0])
+        if left_axis_color is not None:
+            ax.yaxis.label.set_color(left_axis_color)
+            ax.tick_params(axis="y", colors=left_axis_color)
+        ps.horizontal_grid(ax)
+        for y, look in zip(left_yparams, left):
             ax.plot(
                 df[xparam],
                 df[y],
                 marker=marker,
-                color=col,
                 ms=ms,
                 alpha=alpha,
                 ls="None",
                 label=y,
+                **look,
             )
-        ax.legend(loc=2)
+        small = dict(handletextpad=0.1, columnspacing=0.8)
+        ax.legend(loc=2, ncol=1 + (len(left) > 2), **small)
         if title:
-            ax.text(0.95, 1.05, title, ha="right", va="center", transform=ax.transAxes)
+            ax.set_title(title, loc="right")
         tax = None
         if len(right_yparams) > 0:
             tax = ax.twinx()
             tax.set_ylim(right_ylim)
-            colors = [color_map(np.random.rand()) for _ in range(len(left_yparams))]
-            right_axis_color = (
-                colors[0] if right_axis_color is None else right_axis_color
-            )
-            tax.set_ylabel(ylabels[1], color=right_axis_color)
-            tax.tick_params(axis="y", colors=right_axis_color)
-            for y, col in zip(right_yparams, colors):
+            tax.spines["right"].set_visible(True)
+            right = self._series_looks(right_yparams, color_map)
+            if right_axis_color is None and color_map is not None:
+                right_axis_color = right[0]["color"]
+            tax.set_ylabel(ylabels[1])
+            tax.tick_params(axis="y", labelsize=self.font_size)
+            if right_axis_color is not None:
+                tax.yaxis.label.set_color(right_axis_color)
+                tax.tick_params(axis="y", colors=right_axis_color)
+            for y, look in zip(right_yparams, right):
                 tax.plot(
                     df[xparam],
                     df[y],
                     marker="D",
-                    color=col,
                     ms=ms,
                     alpha=alpha,
                     ls="None",
                     label=y,
+                    **look,
                 )
+            tax.legend(loc=1, **small)
             tax.xaxis.set_major_locator(major_locator)
             tax.xaxis.set_major_locator(minor_locator)
             tax.xaxis.set_major_formatter(DateFormatter(DATE_FORMAT))
         return (ax, tax)
 
+    @ps.styled
     def plot_ionogram(
         self,
         df: pd.DataFrame,
         xparam: str = "pf",
         yparam: str = "th",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [0, 600],
         xlim: List[float] = [1, 22],
         xticks: List[float] = [1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0],
         text: str = None,
         del_ticks: bool = False,
         ls: str = "-",
-        lcolor: str = "k",
+        lcolor: str = ps.LAYER_COLORS["F2"],
         lw: float = 0.7,
         zorder: int = 2,
         ax: plt.axes = None,
@@ -710,7 +747,6 @@ class SaoSummaryPlots(DigiPlots):
             kind: Either 'ionogram' (default) or 'scatter' to choose the
                 rendering method.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
         ax.set_xlim(np.log10(xlim))
         ax.set_xlabel(xlabel, fontdict={"size": self.font_size})
@@ -739,7 +775,7 @@ class SaoSummaryPlots(DigiPlots):
             )
         if np.logical_not(del_ticks):
             ax.set_xticks(np.log10(xticks))
-            ax.set_xticklabels(xticks)
+            ax.set_xticklabels([f"{x:g}" for x in xticks])
         if text:
             ax.text(
                 0.05,
@@ -752,18 +788,19 @@ class SaoSummaryPlots(DigiPlots):
             )
         return
 
+    @ps.styled
     def add_isodensity_contours(
         self,
         df: pd.DataFrame,
         xparam: str = "datetime",
         yparam: str = "th",
         zparam: str = "pf",
-        xlabel: str = "Time, UT",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Time (UT)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [50, 500],
         xlim: List[dt.datetime] = None,
         fbins: List[float] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-        cmap: str = "plasma",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = None,
         contour_colors: str = "k",
         contour_lw: float = 0.5,
@@ -771,13 +808,13 @@ class SaoSummaryPlots(DigiPlots):
         minor_locator: mdates.RRuleLocator = mdates.HourLocator(byhour=range(0, 24, 1)),
         text: str = None,
         del_ticks: bool = False,
-        cbar_label: str = "Plasma Frequency, MHz",
+        cbar_label: str = "Plasma frequency (MHz)",
         zorder: int = 4,
     ):
         """Plot daily isodensity contours from stacked SAO height profiles.
 
         Replicates the Digisonde *Isodensity* visualization (see
-        `digisonde.com/images/Digisonde-Isodensity.gif`_): a time–height
+        `digisonde.com <https://digisonde.com/images/Digisonde-Isodensity.gif>`_): a time–height
         colour map of plasma frequency with frequency-labelled contour lines
         overlaid.
 
@@ -814,7 +851,6 @@ class SaoSummaryPlots(DigiPlots):
             cbar_label: Label on the colour bar.
             zorder: Matplotlib z-order for scatter points.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
 
         df = df.dropna(subset=[xparam, yparam, zparam]).copy()
@@ -826,7 +862,9 @@ class SaoSummaryPlots(DigiPlots):
         df[xparam] = pd.to_datetime(df[xparam])
 
         xlim = xlim if xlim is not None else [df[xparam].min(), df[xparam].max()]
-        ax.set_xlim(xlim)
+        # Limits as day numbers: with pandas times the axis would read the day numbers
+        # of the contour lines as microseconds and draw them in 1970.
+        ax.set_xlim(mdates.date2num(pd.to_datetime(xlim).to_pydatetime()))
         ax.set_ylim(ylim)
         ax.set_xlabel(xlabel, fontdict={"size": self.font_size})
         ax.set_ylabel(ylabel, fontdict={"size": self.font_size})
@@ -837,20 +875,20 @@ class SaoSummaryPlots(DigiPlots):
         vmin, vmax = prange if prange is not None else [fbins[0], fbins[-1]]
 
         # ── Build a regular time × height grid for pcolormesh ─────────────────
-        heights = np.arange(ylim[0], ylim[1] + 1, 5.0)  # 5 km bins
-
-        df["_h_bin"] = pd.cut(df[yparam], bins=heights, labels=heights[:-1])
-        df["_t_bin"] = df[xparam]  # keep exact ionogram timestamp
-
-        pivot = (
-            df.groupby(["_t_bin", "_h_bin"], observed=True)[zparam]
-            .mean()
-            .unstack("_h_bin")
-        )
-        # Convert index to matplotlib date numbers for pcolormesh
-        t_num = mdates.date2num(np.array(pivot.index.to_pydatetime()))
-        h_edges = pivot.columns.astype(float).values
-        Z = pivot.values  # shape (n_times, n_heights)
+        # Files give heights in steps of 5 or 10 km, or uneven ones
+        h_edges = np.arange(ylim[0], ylim[1] + 1, 5.0)
+        times, rows = [], []
+        for time, profile in df.groupby(xparam):
+            known = profile.groupby(yparam)[zparam].mean()
+            km = known.index.to_numpy(float)
+            row = np.interp(h_edges, km, known.to_numpy(), left=np.nan, right=np.nan)
+            above = np.searchsorted(km, h_edges).clip(1, max(len(km) - 1, 1))
+            if len(km) > 1:  # leave large gaps open
+                row[(km[above] - km[above - 1] > 25) & ~np.isin(h_edges, km)] = np.nan
+            times.append(time)
+            rows.append(row)
+        t_num = mdates.date2num(pd.DatetimeIndex(times).to_pydatetime())
+        Z = np.array(rows).reshape(len(times), len(h_edges))
 
         if len(t_num) > 1 and len(h_edges) > 1:
             im = ax.pcolormesh(
@@ -878,19 +916,7 @@ class SaoSummaryPlots(DigiPlots):
                     linewidths=contour_lw,
                     zorder=zorder + 1,
                 )
-                labels = ax.clabel(
-                    cs, fmt="%g", fontsize=self.font_size - 2, inline=True
-                )
-                # Matplotlib 3.11 can place inline labels far outside the data
-                # range on date axes (x ~ 0 vs ~2e4), which overflows the
-                # rasteriser on save.  Drop any label outside the data extent.
-                for lbl in labels:
-                    lx, ly = lbl.get_position()
-                    if not (
-                        t_num.min() <= lx <= t_num.max()
-                        and np.min(h_edges) <= ly <= np.max(h_edges)
-                    ):
-                        lbl.remove()
+                ax.clabel(cs, fmt="%g", fontsize=self.font_size - 2, inline=True)
             except Exception:
                 pass
 
@@ -918,8 +944,8 @@ class SaoSummaryPlots(DigiPlots):
         xparam: str = "date",
         yparam: str = "th",
         zparam: str = "pf",
-        xlabel: str = "Time, UT",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Time (UT)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [50, 300],
         major_locator: mdates.RRuleLocator = mdates.HourLocator(
             byhour=range(0, 24, 12)
@@ -934,7 +960,7 @@ class SaoSummaryPlots(DigiPlots):
         lw: float = 0.7,
         alpha: float = 0.8,
         zorder: int = 4,
-        cmap="Spectral",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
     ):
         """Plot frequency bands as isodensity contours over time and height.
 
@@ -1017,7 +1043,7 @@ class SkySummaryPlots(DigiPlots):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -1067,6 +1093,7 @@ class SkySummaryPlots(DigiPlots):
         row["marker"] = "+" if row[zparam] > 0 else "o"
         return row
 
+    @ps.styled
     def plot_skymap(
         self,
         df: pd.DataFrame,
@@ -1077,15 +1104,15 @@ class SkySummaryPlots(DigiPlots):
         rlim: float = 21,
         text: str = None,
         del_ticks: bool = True,
-        cmap: str | LinearSegmentedColormap = COLOR_MAPS.RedBlackBlue,
+        cmap: str | LinearSegmentedColormap = ps.DIVERGING,
         cbar: bool = True,
         clim: List[float] = [-5, 5],
-        cbar_label: str = "Doppler, Hz",
+        cbar_label: str = "Doppler (Hz)",
         ms: float = 1.5,
         zorder: int = 2,
         nrticks: int = 5,
         txt_loc: tuple = (0.05, 0.9),
-        txt_fontsize: float = 10,
+        txt_fontsize: float = ps.FONT_SIZE,
     ):
         """Render a polar skymap of measured points.
 
@@ -1093,7 +1120,6 @@ class SkySummaryPlots(DigiPlots):
         color parameter `zparam`. The method converts coords to (r,theta) and
         plots them on a polar projection with optional colorbar.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
         ax.set_thetamin(theta_lim[0])
         ax.set_thetamax(theta_lim[1])
@@ -1146,9 +1172,10 @@ class SkySummaryPlots(DigiPlots):
             )
         ax.set_rmax(rlim)
         if cbar:
-            self._add_colorbar(im, self.fig, ax, cbar_label, [0.05, 0.0125, 0.015, 0.5])
+            self._add_colorbar(im, self.fig, ax, cbar_label, [0.08, 0.0125, 0.015, 0.5])
         return
 
+    @ps.styled
     def plot_doppler_waterfall(
         self,
         df: pd.DataFrame,
@@ -1156,13 +1183,13 @@ class SkySummaryPlots(DigiPlots):
         yparam: str = "height_km",
         zparam: str = "amplitude",
         block_idx: int = None,
-        xlabel: str = "Doppler Bin (− approach / + recede)",
-        ylabel: str = "Virtual Height, km",
-        cbar_label: str = "Amplitude, dB",
+        xlabel: str = "Doppler bin (− approach / + recede)",
+        ylabel: str = "Virtual height (km)",
+        cbar_label: str = "Amplitude (dB)",
         xlim: List[float] = None,
         ylim: List[float] = None,
         prange: List[float] = None,
-        cmap: str = "inferno",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         text: str = None,
         del_ticks: bool = False,
     ):
@@ -1197,7 +1224,6 @@ class SkySummaryPlots(DigiPlots):
             text: Optional annotation in the upper-left corner.
             del_ticks: Suppress axis ticks when ``True``.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
 
         # Auto-select block with strongest signal if not specified
@@ -1241,7 +1267,8 @@ class SkySummaryPlots(DigiPlots):
             ax.set_xlim(xlim)
         if ylim is not None:
             ax.set_ylim(ylim)
-        ax.axvline(0, color="w", lw=0.7, ls="--")
+        ink = ps.text_color_on(cmap)
+        ax.axvline(0, color=ink, lw=0.7, ls="--")
 
         cbar = self.fig.colorbar(im, ax=ax, pad=0.02)
         cbar.set_label(cbar_label, fontsize=self.font_size - 1)
@@ -1255,12 +1282,13 @@ class SkySummaryPlots(DigiPlots):
                 va="top",
                 transform=ax.transAxes,
                 fontdict={"size": self.font_size - 1},
-                color="w",
+                color=ink,
             )
         if not del_ticks:
             ax.tick_params(axis="both", labelsize=self.font_size - 1)
         return
 
+    @ps.styled
     def plot_doppler_spectra(
         self,
         df: pd.DataFrame,
@@ -1270,9 +1298,9 @@ class SkySummaryPlots(DigiPlots):
         block_idx: int = None,
         selected_heights: List[float] = None,
         n_heights: int = 6,
-        cmap: str = "viridis",
-        xlabel: str = "Doppler Bin (− approach / + recede)",
-        ylabel: str = "Amplitude, dB",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
+        xlabel: str = "Doppler bin (− approach / + recede)",
+        ylabel: str = "Amplitude (dB)",
         ylim: List[float] = None,
         xlim: List[float] = None,
         text: str = None,
@@ -1305,7 +1333,6 @@ class SkySummaryPlots(DigiPlots):
             lw: Line width.
             del_ticks: Suppress axis ticks when ``True``.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
 
         # Auto-select block with strongest signal if not specified
@@ -1348,7 +1375,7 @@ class SkySummaryPlots(DigiPlots):
         ax.axvline(0, color="k", lw=0.6, ls="--")
         ax.set_xlabel(xlabel, fontdict={"size": self.font_size})
         ax.set_ylabel(ylabel, fontdict={"size": self.font_size})
-        ax.set_title(f"Block {block_idx}{freq_label}", fontsize=self.font_size - 1)
+        ax.set_title(f"Block {block_idx}{freq_label}", loc="right")
         if xlim is not None:
             ax.set_xlim(xlim)
         if ylim is not None:
@@ -1375,15 +1402,16 @@ class SkySummaryPlots(DigiPlots):
             ax.tick_params(axis="both", labelsize=self.font_size - 1)
         return
 
+    @ps.styled
     def plot_drift_velocities(
         self,
         df: pd.DataFrame,
         xparam: str = "datetime",
         yparam: str = "Vx",
-        color: str = "r",
+        color: str = ps.LAYER_COLORS["F2"],
         error: str = "Vx_err",
-        ylabel: str = r"Velocity ($V_x$), m/s",
-        xlabel: str = "Time, UT",
+        ylabel: str = "$V_x$ (m/s)",
+        xlabel: str = "Time (UT)",
         text: str = None,
         del_ticks: bool = False,
         fmt: str = "o",
@@ -1422,7 +1450,6 @@ class SkySummaryPlots(DigiPlots):
             xlim: List of two datetimes defining the x-axis limits. If None,
                 the full range of `df[xparam]` is used.
         """
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
         xlim = xlim if xlim is not None else [df[xparam].min(), df[xparam].max()]
         ax.set_xlim(xlim)
@@ -1442,9 +1469,10 @@ class SkySummaryPlots(DigiPlots):
             alpha=alpha,
             zorder=zorder,
             capsize=1,
-            capthick=1,
-            ms=1,
+            capthick=0.7,
+            ms=2.5,
         )
+        ps.horizontal_grid(ax)
         if text:
             ax.text(
                 0.05,
@@ -1462,7 +1490,7 @@ class SkySummaryPlots(DigiPlots):
         df: pd.DataFrame,
         xparam: str = "datetime",
         yparams: List[str] = ["Vx", "Vy", "Vz"],
-        colors: List[str] = ["r", "b", "k"],
+        colors: List[str] = list(ps.LAYER_COLORS.values()),
         errors: List[str] = ["Vx_err", "Vy_err", "Vz_err"],
         labels: List[str] = ["$V_x$", "$V_y$", "$V_z$"],
         text: str = None,
@@ -1478,9 +1506,9 @@ class SkySummaryPlots(DigiPlots):
         ylim: List = [-100, 100],
         xlim: List[dt.datetime] = None,
         fname: str = None,
-        figsize: tuple = (2.5, 7),
+        figsize: tuple = (ps.WIDTH_IN, 1.9),
         draw_local_time: bool = False,
-        font_size: float = 18,
+        font_size: float = ps.FONT_SIZE,
     ):
         """Create a 3-row DVL velocity plot (Vx, Vy, Vz) with optional save.
 
@@ -1535,9 +1563,11 @@ class SkySummaryPlots(DigiPlots):
                 else f"{df[xparam].iloc[-1].strftime('%d %b, %Y')}"
             )
             text = text + date_txt if i == 0 else None
-            ylabel = rf"Velocity({lab}), m/s"
-            xlabel = "Time, UT" if i == 2 else ""
-            xlabel = "Time, LT" if xlabel == "Time, UT" and draw_local_time else xlabel
+            ylabel = f"{lab} (m/s)"
+            xlabel = "Time (UT)" if i == 2 else ""
+            xlabel = (
+                "Time (LT)" if xlabel == "Time (UT)" and draw_local_time else xlabel
+            )
             dvlplot.plot_drift_velocities(
                 df,
                 xparam,
@@ -1596,7 +1626,7 @@ class RsfIonogram(DigiPlots):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -1629,13 +1659,14 @@ class RsfIonogram(DigiPlots):
         )
         return
 
+    @ps.styled
     def add_direction_ionogram(
         self,
         df: pd.DataFrame,
         xparam: str = "frequency_reading",
         yparam: str = "height",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         ylim: List[float] = [80, 600],
         xlim: List[float] = [1, 22],
         xticks: List[float] = [1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0],
@@ -1709,7 +1740,6 @@ class RsfIonogram(DigiPlots):
                     return "X-" if row["dop_num"] < dop_split else "X+"
             return _AZM_TO_CATEGORY.get(azm, "NoVal")
 
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
         ax.set_xlim(np.log10(xlim))
         ax.set_xlabel(xlabel, fontdict={"size": self.font_size})
@@ -1743,7 +1773,7 @@ class RsfIonogram(DigiPlots):
 
         if not del_ticks:
             ax.set_xticks(np.log10(xticks))
-            ax.set_xticklabels(xticks)
+            ax.set_xticklabels([f"{x:g}" for x in xticks])
 
         if legend_handles:
             ax.legend(
@@ -1767,13 +1797,14 @@ class RsfIonogram(DigiPlots):
             )
         return
 
+    @ps.styled
     def add_directogram(
         self,
         df: pd.DataFrame,
         hparam: str = "height",
         dlim: List[float] = [-800, 800],
         ylim: Optional[List] = None,
-        ylabel: str = "Time, UT",
+        ylabel: str = "Time (UT)",
         time_format: str = "%H:%M",
         lower_plimit: float = 5,
         dop_split: int = 4,
@@ -1848,7 +1879,6 @@ class RsfIonogram(DigiPlots):
                     return "X-" if row["dop_num"] < dop_split else "X+"
             return _AZM_TO_CATEGORY.get(azm)
 
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks)
         ax.set_xlim(dlim)
         ax.set_xlabel(
@@ -1977,6 +2007,7 @@ class RsfIonogram(DigiPlots):
             )
         return
 
+    @ps.styled
     def add_sky_directogram(
         self,
         df: pd.DataFrame,
@@ -1984,9 +2015,9 @@ class RsfIonogram(DigiPlots):
         yparam: str = "height",
         zparam: str = "amplitude",
         rlim: List[float] = [80, 600],
-        cmap: str = "plasma",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = [5, 60],
-        cbar_label: str = "Amplitude, dB",
+        cbar_label: str = "Amplitude (dB)",
         ms: float = 1.5,
         lower_plimit: float = 5,
         text: str = None,
@@ -2026,13 +2057,12 @@ class RsfIonogram(DigiPlots):
             300: "NNW",
         }
 
-        utils.setsize(self.font_size)
         ax = self.get_axes(del_ticks=False)
         ax.set_theta_zero_location("N")
         ax.set_theta_direction(-1)
         ax.set_rlim(rlim)
         ax.set_ylabel(
-            "Virtual Height, km",
+            "Virtual height (km)",
             labelpad=30,
             fontdict={"size": self.font_size},
         )
@@ -2087,7 +2117,7 @@ class CadiIonogram(DigiPlots):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (4, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -2126,14 +2156,14 @@ class CadiIonogram(DigiPlots):
         xparam: str = "frequency_mhz",
         yparam: str = "height_km",
         zparam: str = "mean_power_db",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[float] = [1.0, 22.0],
         ylim: List[float] = [80.0, 1100.0],
         xticks: List[float] = [1.5, 2, 3, 5, 7, 10, 15, 20],
-        cmap: str = "viridis",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = [0.0, 35.0],
-        cbar_label: str = "Mean Power, dB",
+        cbar_label: str = "Mean power (dB)",
         marker: str = "s",
         ms: float = 4.0,
         alpha: float = 0.8,
@@ -2169,14 +2199,14 @@ class CadiIonogram(DigiPlots):
         xparam: str = "frequency_mhz",
         yparam: str = "height_km",
         zparam: str = "doppler_bin",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[float] = [1.0, 22.0],
         ylim: List[float] = [80.0, 1100.0],
         xticks: List[float] = [1.5, 2, 3, 5, 7, 10, 15, 20],
-        cmap: str = "turbo",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = [0.0, 7.0],
-        cbar_label: str = "Doppler Bin",
+        cbar_label: str = "Doppler bin",
         marker: str = "s",
         ms: float = 4.0,
         alpha: float = 0.8,
@@ -2212,8 +2242,8 @@ class CadiIonogram(DigiPlots):
         xparam: str = "frequency_mhz",
         yparam: str = "height_km",
         mode_param: str = "mode",
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[float] = [1.0, 22.0],
         ylim: List[float] = [80.0, 1100.0],
         xticks: List[float] = [1.5, 2, 3, 5, 7, 10, 15, 20],
@@ -2225,12 +2255,6 @@ class CadiIonogram(DigiPlots):
         del_ticks: bool = False,
     ):
         """Add a CADI O/X mode ionogram from echo-level products."""
-        colors = {
-            "O": "#0C5DA5",
-            "X": "#FF9500",
-            "ambiguous": "#9E9E9E",
-            "unknown": "#474747",
-        }
         return self.add_categorical_frequency_height_scatter(
             df=df,
             xparam=xparam,
@@ -2241,7 +2265,7 @@ class CadiIonogram(DigiPlots):
             xlim=xlim,
             ylim=ylim,
             xticks=xticks,
-            colors=colors,
+            colors=ps.MODE_COLORS,
             category_order=["O", "X", "ambiguous", "unknown"],
             marker=marker,
             ms=ms,
@@ -2250,3 +2274,194 @@ class CadiIonogram(DigiPlots):
             text=text,
             del_ticks=del_ticks,
         )
+
+
+_CRITICAL = {"foE": "E", "foF1": "F1", "foF2": "F2"}
+
+
+def plot_ionogram_steps(
+    echoes: Sequence[EchoGrid],
+    traces: Sequence[IonogramTrace],
+    titles: Sequence[str],
+    values: Sequence[Mapping[str, float]] | None = None,
+    other: Sequence[Mapping[str, float]] | None = None,
+    *,
+    other_label: str = "Autoscaled",
+    frequency_lim: tuple[float, float] = (1.5, 13.0),
+    height_lim: tuple[float, float] = (80.0, 700.0),
+) -> plt.Figure:
+    """Show how traces are found, one row for each ionogram.
+
+    Left the raw echoes, in the middle the image after OpenCV and the physical rules,
+    right the trace with its critical frequencies.
+
+    Args:
+        echoes: The ionograms.
+        traces: Their traces, from ``trace_ionogram``.
+        titles: Title of each row, for example station, date and time.
+        values: For each ionogram ``foE``, ``foF1`` and ``foF2`` in MHz; missing or nan
+            values are not drawn.
+        other: The same from another source, drawn as dashed lines.
+        other_label: Name of the other source in the legend.
+        frequency_lim: Frequency axis (MHz).
+        height_lim: Height axis (km).
+
+    Returns:
+        The figure. Save it with ``fig.savefig(path, dpi=170)`` or more.
+
+    Raises:
+        ValueError: If the inputs are empty or differ in length.
+    """
+    rows = len(echoes)
+    values = [{}] * rows if values is None else values
+    other = [{}] * rows if other is None else other
+    if not rows or any(len(x) != rows for x in (traces, titles, values, other)):
+        raise ValueError("give one trace, title and set of values for each ionogram")
+    shown, has_other = set(), False
+    with ps.plot_style():
+        size = (ps.WIDTH_IN, 0.24 + 2.22 * rows)
+        fig, axes = plt.subplots(
+            rows, 3, figsize=size, sharex=True, sharey=True, squeeze=False
+        )
+        for r, (e, t) in enumerate(zip(echoes, traces)):
+            i, j = np.nonzero(e.amplitude_db > 0)
+            for c, color in ((0, ps.OTHER_COLOR), (2, ps.ECHO_COLOR)):
+                axes[r, c].scatter(
+                    e.frequency_mhz[i],
+                    e.height_km[j],
+                    s=1.2,
+                    c=color,
+                    lw=0,
+                    rasterized=True,
+                )
+            axes[r, 1].pcolormesh(
+                t.image_mhz,
+                t.image_km,
+                np.ma.masked_equal(t.image, 0).T,
+                cmap=ps.IMAGE_CMAP,
+                vmin=-0.3,
+                vmax=1,
+                rasterized=True,
+            )
+            f2 = ps.LAYER_COLORS["F2"]
+            axes[r, 2].plot(t.frequency_mhz, t.height_km, "o", ms=1.8, color=f2, mew=0)
+            for name, layer in _CRITICAL.items():
+                own, theirs = values[r].get(name), other[r].get(name)
+                if own is not None and np.isfinite(own):
+                    shown.add(name)
+                    axes[r, 2].axvline(
+                        own, color=ps.LAYER_COLORS[layer], lw=ps.LINE_WIDTH
+                    )
+                if theirs is not None and np.isfinite(theirs):
+                    has_other = True
+                    axes[r, 2].axvline(
+                        theirs, color=ps.OTHER_COLOR, lw=ps.OTHER_LINE_WIDTH, ls="--"
+                    )
+            axes[r, 0].set_title(titles[r], loc="left")
+            axes[r, 0].set_ylabel("Virtual height (km)")
+        axes[0, 1].set_title("After OpenCV and the physical rules", loc="left")
+        axes[0, 2].set_title("Viterbi trace", loc="left")
+        for ax in axes.flat:
+            ax.set(xlim=frequency_lim, ylim=height_lim)
+            ps.even_ticks(ax.xaxis, ax.yaxis)
+            ps.open_frame(ax)
+        for ax in axes[-1]:
+            ax.set_xlabel("Frequency (MHz)")
+        handles = [Line2D([], [], marker="o", ls="", ms=3, color=f2)]
+        labels = ["Trace"]
+        for name, layer in _CRITICAL.items():
+            if name in shown:
+                handles.append(Line2D([], [], color=ps.LAYER_COLORS[layer]))
+                labels.append(name)
+        if has_other:
+            handles.append(Line2D([], [], color=ps.OTHER_COLOR, ls="--"))
+            labels.append(other_label)
+        ps.legend_above(fig, handles, labels)
+    return fig
+
+
+def _certain(table: pd.DataFrame, name: str) -> pd.Series:
+    """Values of one column; nan where the table says that they are uncertain."""
+    v = table[name].astype(float).copy()
+    limit = {"foF2": ("off_F2", 0.3), "foE": ("off_E", 0.2)}.get(name)
+    if limit and limit[0] in table:
+        v[table[limit[0]] > limit[1]] = np.nan
+    if name in ("foF1", "hmF1") and "good_F1" in table:
+        v[~table["good_F1"].astype(bool)] = np.nan
+    if name == "hmE" and "E_points" in table:
+        v[~(table["E_points"] >= 3)] = np.nan
+    return v
+
+
+def plot_day_comparison(
+    tables: Mapping[str, pd.DataFrame],
+    other: Mapping[str, pd.DataFrame] | None = None,
+    *,
+    own_label: str = "raw",
+    other_label: str = "Autoscaled",
+    hour_lim: tuple[float, float] = (0.0, 24.0),
+    frequency_lim: tuple[float, float] = (1.5, 13.0),
+    height_lim: tuple[float, float] = (80.0, 360.0),
+) -> plt.Figure:
+    """Compare the values of a day with those of another source, one row per station.
+
+    Critical frequencies are on the left, peak heights on the right. Own values are
+    dots, other values crosses. Uncertain own values are left out: ``off_F2`` above 0.3
+    MHz, ``off_E`` above 0.2 MHz, F1 without ``good_F1``, hmE with fewer than three
+    ``E_points``.
+
+    Args:
+        tables: Title of each row and its table from ``scale_day``, with ``hour`` and
+            any of ``foE``, ``foF1``, ``foF2``, ``hmE``, ``hmF1`` and ``hmF2``.
+        other: Tables of the other source with the same titles and column names; a
+            station may be missing.
+        own_label: What the legend says about the own values.
+        other_label: Name of the other source in the legend.
+        hour_lim: Time axis (UT hours).
+        frequency_lim: Axis of the critical frequencies (MHz).
+        height_lim: Axis of the heights (km).
+
+    Returns:
+        The figure. Save it with ``fig.savefig(path, dpi=170)`` or more.
+
+    Raises:
+        ValueError: If there is no table.
+    """
+    if not tables:
+        raise ValueError("give at least one table")
+    other = other or {}
+    rows = len(tables)
+    span = hour_lim[1] - hour_lim[0]
+    every = next((s for s in (1, 2, 3, 4, 6) if span / s <= 8), 6)
+    with ps.plot_style():
+        size = (ps.WIDTH_IN, 0.24 + 1.87 * rows + 0.1 * (rows == 1))
+        fig, axes = plt.subplots(rows, 2, figsize=size, sharex=True, squeeze=False)
+        for r, (title, table) in enumerate(tables.items()):
+            theirs = other.get(title)
+            for ax, kind in zip(axes[r], ("fo", "hm")):
+                for layer, color in ps.LAYER_COLORS.items():
+                    name = kind + layer
+                    if theirs is not None and name in theirs:
+                        ax.plot(theirs["hour"], theirs[name], **ps.OTHER_MARKER)
+                    if name in table:
+                        v = _certain(table, name)
+                        ax.plot(table["hour"], v, color=color, **ps.OWN_MARKER)
+                ps.even_ticks(ax.yaxis)
+                ps.open_frame(ax)
+                ps.horizontal_grid(ax)
+                ax.set_title(title, loc="left")
+                ax.set_xlim(hour_lim)
+                ax.set_xticks(np.arange(np.ceil(hour_lim[0]), hour_lim[1] + 0.1, every))
+            axes[r, 0].set(ylabel="Frequency (MHz)", ylim=frequency_lim)
+            axes[r, 1].set(ylabel="Height (km)", ylim=height_lim)
+        for ax in axes[-1]:
+            ax.set_xlabel("UT (hours)")
+        handles = [
+            Line2D([], [], marker="o", ls="", color=c) for c in ps.LAYER_COLORS.values()
+        ]
+        labels = [f"{layer} layer, {own_label}" for layer in ps.LAYER_COLORS]
+        if other:
+            handles.append(Line2D([], [], marker="x", ls="", color=ps.OTHER_COLOR))
+            labels.append(other_label)
+        ps.legend_above(fig, handles, labels)
+    return fig

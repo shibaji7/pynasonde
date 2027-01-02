@@ -17,8 +17,10 @@ build:
       - git fetch --unshallow || true
       - git fetch --tags || true
 
-mkdocs:
-  configuration: mkdocs.yml
+sphinx:
+  configuration: docs/conf.py
+  builder: dirhtml  # addresses without .html, as in the docs of 1.x
+  fail_on_warning: true
 
 python:
   install:

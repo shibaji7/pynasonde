@@ -1,18 +1,6 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
--->
-
 # Installing Pynasonde
 
-<div class="hero">
-  <h2>Get Up and Running in Minutes</h2>
-  <p>
-    Pynasonde requires Python 3.11+ and installs cleanly via pip into any
-    virtual environment. Most users only need the one-line install below.
-  </p>
-</div>
+Pynasonde requires Python 3.11+ and installs cleanly via pip into any virtual environment. Most users only need the one-line install below.
 
 [![License: MIT](https://img.shields.io/badge/License%3A-MIT-green)](https://choosealicense.com/licenses/mit/)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
@@ -32,15 +20,21 @@ import pynasonde
 print(pynasonde.__version__)
 ```
 
-!!! note "Upgrade"
-    Already installed? Run `pip install --upgrade pynasonde`. Coming from 1.x?
-    The 2.0 core install is lean, so read [What's new in 2.0](whats_new_2_0.md).
+:::{admonition} Upgrade
+:class: note
 
-!!! tip "Pick another version of the docs"
-    This page documents the version selected in the version menu. Installing an
-    older release: `pip install "pynasonde==1.3.0"`. Note that the published 1.x packages
-    declare no dependencies, so install numpy, pandas, matplotlib and the rest yourself
-    (or use a conda environment that already has them).
+Already installed? Run `pip install --upgrade pynasonde`. Coming from 1.x?
+The 2.0 core install is lean, so read [What's new in 2.0](whats_new_2_0.md).
+:::
+
+:::{admonition} Pick another version of the docs
+:class: tip
+
+This page documents the version selected in the version menu. Installing an
+older release: `pip install "pynasonde==1.3.0"`. Note that the published 1.x packages
+declare no dependencies, so install numpy, pandas, matplotlib and the rest yourself
+(or use a conda environment that already has them).
+:::
 
 ## Choose What to Install
 
@@ -50,14 +44,14 @@ The core install has only `numpy`, `pandas`, `matplotlib`, `loguru`, `toml` and
 | Extra | Adds | Use it for |
 |-------|------|------------|
 | `digisonde` | `lxml`, `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `joblib` | SAO, RSF, SBF, MMM, DFT, DVL, SKY, EDP, CADI and raw IQ parsers and plots |
-| `digisonde-scaler` | `digisonde` + `scikit-learn` | Digisonde autoscaler (`pynasonde.digisonde.scaler`) |
+| `digisonde-scaler` | `digisonde` + `opencv-python-headless` | Scaling of ionograms (`pynasonde.digisonde.scaler`) |
 | `digisonde-db` | `digisonde` + `fdb` | DIDBase (Firebird) connector |
 | `ocr` | `opencv-python-headless`, `pytesseract` | Ionogram image parser (also needs the `tesseract` system package) |
 | `vipir` | `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `pysolar`, `joblib`, `scikit-learn`, `scikit-image`, `opencv-python-headless` | VIPIR NGI and RIQ readers and tools |
-| `vipir-analysis` | nothing extra | `PolarizationClassifier` and `IonogramScaler` (core only; reading RIQ files needs `vipir`) |
+| `vipir-analysis` | nothing extra | `PolarizationClassifier` (core only; reading RIQ files needs `vipir`) |
 | `time` | `pytz`, `timezonefinder` | Local-time conversion (`TimeZoneConversion`) |
 | `web` | `requests`, `beautifulsoup4`, `lxml` | `Webhook` NGI/RIQ downloads |
-| `plots` | `SciencePlots` | Optional publication plot styles |
+| `plots` | `SciencePlots` | Optional publication styles for your own figures; Pynasonde has its own style |
 | `all` | every module extra above (not `matlab`) | Everything at once |
 | `dev` / `docs` | test, format and docs tooling | Contributors |
 
@@ -94,9 +88,10 @@ Measured by importing each name on an install that has only that extra:
 
 | You want to use | Install |
 |-----------------|---------|
-| `PolarizationClassifier`, `IonogramScaler` (`pynasonde.vipir.analysis`) | core only |
-| Scaler utilities: `normalize_echo_dataframe`, `detect_echo_schema`, `classify_solar_regime`, `solar_zenith_angle`, `get_viterbi_preset`, `ScaleHmF2`, `despike_scaled_parameters` (`pynasonde.digisonde.scaler`) | core only |
-| `IonogramAutoScaler`, `ViterbiTracer`, the RFI filters, `scale_dataframe`, `scale_dataframes`, `scale_dataframe_with_preset` | `digisonde-scaler` |
+| `PolarizationClassifier` (`pynasonde.vipir.analysis`) | core only |
+| `normalize_echo_dataframe`, `detect_echo_schema` (`pynasonde.digisonde.scaler`) | core only |
+| `scale_day`, `trace_ionogram` and the rest of `pynasonde.digisonde.scaler.vision` | `digisonde-scaler` |
+| `echo_grid_from_riq`, `echo_grid_from_ngi` and `scale_day` for VIPIR | `vipir` |
 | `SaoExtractor`, `RsfExtractor`, `SbfExtractor`, `DftExtractor`, `DvlExtractor`, `ModMaxExtractor`, `SkyExtractor`, `EdpExtractor`, `CadiReader`, `CadiExtractor`, and the plot classes (`SaoSummaryPlots`, `SkySummaryPlots`, `RsfIonogram`, `CadiIonogram`, `DigiPlots`) | `digisonde` |
 | `IonogramImageExtractor` | `ocr` |
 | `DidBaseConnector` (`pynasonde.digisonde.didbase`; importing is light, connecting needs `fdb`) | `digisonde-db` |
@@ -110,16 +105,20 @@ Measured by importing each name on an install that has only that extra:
 |----------------------------------|---------|
 | `lxml`, `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `joblib` | `digisonde` (or `vipir` for the VIPIR tools) |
 | `sklearn` (scikit-learn) | `digisonde-scaler` or `vipir` |
-| `cv2` (OpenCV), `pytesseract` | `ocr` (`cv2` is also part of `vipir`) |
+| `cv2` (OpenCV) | `digisonde-scaler`, `ocr` or `vipir` |
+| `pytesseract` | `ocr` |
 | `skimage`, `pysolar` | `vipir` |
 | `requests`, `bs4` (BeautifulSoup) | `web` |
 | `fdb` | `digisonde-db` |
 | `scienceplots` | `plots` |
 | `matlab` | the MATLAB Engine API for Python (not on PyPI) |
 
-!!! note "pytesseract needs a system program"
-    `pytesseract` calls the `tesseract` program, which pip cannot install. On Ubuntu:
-    `sudo apt-get install tesseract-ocr`; with conda: `conda install -c conda-forge tesseract`.
+:::{admonition} pytesseract needs a system program
+:class: note
+
+`pytesseract` calls the `tesseract` program, which pip cannot install. On Ubuntu:
+`sudo apt-get install tesseract-ocr`; with conda: `conda install -c conda-forge tesseract`.
+:::
 
 ## Recommended Workflows
 
@@ -163,10 +162,13 @@ make format       # autoflake + isort + black
 make docs         # build the documentation site
 ```
 
-!!! warning "Cartopy (optional)"
-    Coastline and geographic projection plots require `cartopy >= 0.19`.
-    Install it separately following the [Cartopy installation guide](https://scitools.org.uk/cartopy/docs/latest/installing.html).
-    On Ubuntu: `sudo apt-get install python3-cartopy` often works cleanly.
+:::{admonition} Cartopy (optional)
+:class: warning
+
+Coastline and geographic projection plots require `cartopy >= 0.19`.
+Install it separately following the [Cartopy installation guide](https://scitools.org.uk/cartopy/docs/latest/installing.html).
+On Ubuntu: `sudo apt-get install python3-cartopy` often works cleanly.
+:::
 
 ## Core Dependencies
 

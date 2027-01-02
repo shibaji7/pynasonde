@@ -365,9 +365,9 @@ class TestSystemInfo:
         assert si.IUWDSCode is None
 
     def test_with_values(self):
-        si = SystemInfo(UMLStationID="KR835", IUWDSCode="KR835")
-        assert si.UMLStationID == "KR835"
-        assert si.IUWDSCode == "KR835"
+        si = SystemInfo(UMLStationID="BC840", IUWDSCode="BC840")
+        assert si.UMLStationID == "BC840"
+        assert si.IUWDSCode == "BC840"
 
 
 # ---------------------------------------------------------------------------
@@ -389,7 +389,7 @@ class TestSAORecord:
         assert rec.URSICode == ""
 
     def test_all_top_level_fields(self):
-        si = SystemInfo(UMLStationID="KR835")
+        si = SystemInfo(UMLStationID="BC840")
         cl = CharacteristicList(URSI=[URSI(ID="foF2", Val="6.0")])
         tl = TraceList()
         pl = ProfileList()
@@ -400,7 +400,7 @@ class TestSAORecord:
             ProfileList=pl,
             FormatVersion="5.0",
             StartTimeUTC="2024-04-09T00:09:13Z",
-            URSICode="KR835",
+            URSICode="BC840",
             StationName="Kazan",
             GeoLatitude="55.8",
             GeoLongitude="48.8",
@@ -408,7 +408,7 @@ class TestSAORecord:
             SourceType="DPS4D",
             ScalerType="autoscaler",
         )
-        assert rec.URSICode == "KR835"
+        assert rec.URSICode == "BC840"
         assert rec.StationName == "Kazan"
         assert rec.GeoLatitude == "55.8"
         assert rec.CharacteristicList.URSI[0].Val == pytest.approx(6.0)
@@ -432,7 +432,7 @@ class TestSAORecordList:
 
     def test_with_records(self):
         r1 = SAORecord(CharacteristicList=CharacteristicList())
-        r2 = SAORecord(CharacteristicList=CharacteristicList(), URSICode="KR835")
+        r2 = SAORecord(CharacteristicList=CharacteristicList(), URSICode="BC840")
         srl = SAORecordList(SAORecord=[r1, r2])
         assert len(srl.SAORecord) == 2
-        assert srl.SAORecord[1].URSICode == "KR835"
+        assert srl.SAORecord[1].URSICode == "BC840"

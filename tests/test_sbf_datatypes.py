@@ -34,8 +34,8 @@ def make_sbf_header(**overrides):
         hour=0,
         minute=9,
         second=15,
-        stn_code_rx="KR835",
-        stn_code_tx="KR835",
+        stn_code_rx="BC840",
+        stn_code_tx="BC840",
         schedule=1,
         program=1,
         start_frequency=10000,  # ×100 Hz → 1 000 000 Hz

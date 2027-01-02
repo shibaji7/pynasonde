@@ -15,13 +15,13 @@ from pynasonde.digisonde.parsers.sky import SkyExtractor
 
 
 def _binary_file(tmp_path, suffix: str):
-    path = tmp_path / f"KR835_2024299123456.{suffix}"
+    path = tmp_path / f"BC840_2024299123456.{suffix}"
     path.write_bytes(bytes(4096))
     return path
 
 
 def _text_file(tmp_path, suffix: str):
-    path = tmp_path / f"KR835_2024299123456.{suffix}"
+    path = tmp_path / f"BC840_2024299123456.{suffix}"
     path.write_text("")
     return path
 
@@ -50,14 +50,14 @@ def test_extractors_parse_filename_station_and_datetime(
         extract_stn_from_name=True,
     )
 
-    assert extractor.stn_code == "KR835"
+    assert extractor.stn_code == "BC840"
     assert extractor.date == dt.datetime(2024, 10, 25, 12, 34, 56)
 
 
 @pytest.mark.parametrize("extractor_cls", [SaoExtractor, SkyExtractor])
 def test_extractors_parse_day_file_filename_format(tmp_path, extractor_cls):
     suffix = "SAO" if extractor_cls is SaoExtractor else "SKY"
-    path = tmp_path / f"KR835_20241025(299).{suffix}"
+    path = tmp_path / f"BC840_20241025(299).{suffix}"
     path.write_text("")
 
     extractor = extractor_cls(str(path), extract_time_from_name=True)
@@ -66,7 +66,7 @@ def test_extractors_parse_day_file_filename_format(tmp_path, extractor_cls):
 
 
 def test_dvl_constructor_without_filename_time_does_not_raise(tmp_path):
-    path = tmp_path / "KR835_no_time.DVL"
+    path = tmp_path / "BC840_no_time.DVL"
     path.write_text("")
 
     extractor = DvlExtractor(str(path))

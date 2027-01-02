@@ -1,18 +1,15 @@
 # What's New in 2.0
 
-<div class="hero">
-  <h3>A leaner install, with every 1.x import still working</h3>
-  <p>
-    pynasonde 2.0 is a selective update. Install only the modules you need,
-    and keep your existing scripts unchanged.
-  </p>
-</div>
+pynasonde 2.0 is a selective update. Install only the modules you need, and keep your existing scripts unchanged.
 
-!!! info "Looking for the 1.x docs?"
-    Use the version menu to switch, or open the
-    [1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/). The
-    [changelog](https://github.com/shibaji7/pynasonde/blob/main/CHANGELOG.md)
-    lists every release.
+:::{admonition} Looking for the 1.x docs?
+:class: note
+
+Use the version menu to switch, or open the
+[1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/). The
+[changelog](https://github.com/shibaji7/pynasonde/blob/main/CHANGELOG.md)
+lists every release.
+:::
 
 ## Upgrading from 1.x
 
@@ -48,8 +45,8 @@ Your code does not need to change:
 | Install | Dependencies are now declared (1.x declared none); lean core plus per-module extras; pins are now minimum versions |
 | Imports | Lazy: `import pynasonde` no longer imports every subpackage |
 | Versioning | Single-sourced from the git tag (`pynasonde.__version__`) |
-| Digisonde | New autoscaler (`pynasonde.digisonde.scaler`); `GrmSplitter.load_dataframes(frame_slice=...)` |
-| VIPIR analysis | 2.0 documents `PolarizationClassifier` and `IonogramScaler` |
+| Digisonde | New scaler for a whole day of ionograms (`scale_day` in `pynasonde.digisonde.scaler`); `GrmSplitter.load_dataframes(frame_slice=...)` |
+| VIPIR analysis | 2.0 documents `PolarizationClassifier` and the day scaler for VIPIR. `IonogramScaler` and the NGI `AutoScaler` are retired: they still work, with a warning |
 | Docs | Versioned builds (1.0 to 2.0) on Read the Docs, with this page and a changelog |
 | Tooling | `make env / install-dev / test / format / docs`, run in the `pynasonde` conda env |
 
@@ -62,7 +59,7 @@ remain in the [1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/).
 
 ## New examples and API pages
 
-- [O/X mode separation](../examples/vipir/polarization.md) and
-  [automatic scaling](../examples/vipir/scaler.md) for VIPIR.
-- [RSF Viterbi autoscaling](../examples/digisonde/rsf_scaler.md) and the
-  [Digisonde autoscaler API](../dev/digisonde/scaler/index.md).
+- [The 2024 eclipse at Boulder](../examples/digisonde/boulder_eclipse.md), from raw
+  ionograms to layer values, and the [scaler API](../dev/digisonde/scaler/index.md).
+- [O/X mode separation](../examples/vipir/polarization.md) and the
+  [day scaler](../dev/vipir/analysis/echo_grid.md) for VIPIR.

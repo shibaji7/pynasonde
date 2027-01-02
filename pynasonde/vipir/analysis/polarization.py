@@ -42,6 +42,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -69,13 +71,13 @@ class PolarizationResult:
             Values are one of ``"O"``, ``"X"``, ``"ambiguous"``, ``"unknown"``.
         o_mode_count: Number of echoes labelled O-mode.
         x_mode_count: Number of echoes labelled X-mode.
-        ambiguous_count: Number of echoes whose |PP| fell below ``pp_ambiguous_threshold_deg``
+        ambiguous_count: Number of echoes whose ``|PP|`` fell below ``pp_ambiguous_threshold_deg``
             (near-linear polarization; mode cannot be determined reliably).
         unknown_count: Number of echoes with NaN PP (fewer than ``min_rx_for_direction``
             receivers used in the spatial fit).
         o_mode_sign: Sign convention used: ``+1`` means positive PP → O-mode,
             ``-1`` means negative PP → O-mode.
-        pp_ambiguous_threshold_deg: |PP| threshold below which echoes were labelled ``"ambiguous"``.
+        pp_ambiguous_threshold_deg: ``|PP|`` threshold below which echoes were labelled ``"ambiguous"``.
     """
 
     annotated_df: pd.DataFrame
@@ -112,6 +114,7 @@ class PolarizationResult:
             f"o_mode_sign={'positive' if self.o_mode_sign == 1 else 'negative'} PP"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot a PP histogram with O/X classification regions highlighted.
 
@@ -123,7 +126,7 @@ class PolarizationResult:
             matplotlib.axes.Axes:
         """
         if ax is None:
-            _, ax = plt.subplots(figsize=(7, 4))
+            _, ax = plt.subplots(figsize=(0.55 * ps.WIDTH_IN, 2.6))
 
         pp = self.annotated_df[_PP_COL_DEFAULT].dropna()
         if pp.empty:
@@ -134,7 +137,7 @@ class PolarizationResult:
             pp,
             bins=36,
             range=(-180, 180),
-            color="steelblue",
+            color=ps.LAYER_COLORS["F2"],
             edgecolor="white",
             linewidth=0.4,
             alpha=0.8,
@@ -148,14 +151,18 @@ class PolarizationResult:
             o_region = (thr, 180)
             x_region = (-180, -thr)
 
-        ax.axvspan(*o_region, alpha=0.15, color="tab:blue", label="O-mode region")
-        ax.axvspan(*x_region, alpha=0.15, color="tab:orange", label="X-mode region")
-        ax.axvspan(-thr, thr, alpha=0.15, color="grey", label="ambiguous")
+        ax.axvspan(
+            *o_region, alpha=0.15, color=ps.MODE_COLORS["O"], label="O-mode region"
+        )
+        ax.axvspan(
+            *x_region, alpha=0.15, color=ps.MODE_COLORS["X"], label="X-mode region"
+        )
+        ax.axvspan(-thr, thr, alpha=0.15, color=ps.OTHER_COLOR, label="ambiguous")
 
         ax.set_xlabel("PP  (degrees)")
         ax.set_ylabel("Echo count")
         ax.set_title("PP distribution — O/X classification")
-        ax.legend(fontsize=8)
+        ps.light_legend(ax)
         return ax
 
 

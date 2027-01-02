@@ -1,14 +1,6 @@
 # Echo Extraction — Dynasonde-Style Seven-Parameter Analysis
 
-<div class="hero">
-  <h3>Dynasonde 21 Echo Parameters from VIPIR RIQ Data</h3>
-  <p>
-    Load a VIPIR <code>.RIQ</code> binary file, run the seven-parameter echo
-    extractor, and produce a 2×3 grid of diagnostic plots — ionogram,
-    XL/YL echolocation, Doppler velocity, and polarization — in a single
-    pipeline.
-  </p>
-</div>
+Load a VIPIR `.RIQ` binary file, run the seven-parameter echo extractor, and produce a 2×3 grid of diagnostic plots — ionogram, XL/YL echolocation, Doppler velocity, and polarization — in a single pipeline.
 
 This page explains `examples/vipir/echo_extraction.py`.
 

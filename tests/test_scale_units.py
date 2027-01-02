@@ -99,7 +99,8 @@ class TestAutoScalerExtract:
 
     def test_x_mode(self):
         ds = _make_dataset()
-        scaler = AutoScaler(ds, mode="X")
+        with pytest.warns(DeprecationWarning, match="scale_day"):
+            scaler = AutoScaler(ds, mode="X")
         assert scaler.image2d.shape == (10, 20)
 
     def test_frequency_and_height_stored(self):

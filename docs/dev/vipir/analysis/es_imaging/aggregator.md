@@ -1,14 +1,10 @@
+---
+orphan: true
+---
+
 # `aggregator.py` — RiqAggregator
 
-<div class="hero">
-  <h3>Multi-File Es Layer Imager</h3>
-  <p>
-    Loads multiple VIPIR RIQ files at a target frequency and produces a
-    high-resolution Capon pseudospectrum RTI using two output modes:
-    per-file (one column per file) and moving-average (sliding window of
-    N consecutive files averaged together).
-  </p>
-</div>
+Loads multiple VIPIR RIQ files at a target frequency and produces a high-resolution Capon pseudospectrum RTI using two output modes: per-file (one column per file) and moving-average (sliding window of N consecutive files averaged together).
 
 ## Source
 
@@ -16,12 +12,10 @@
 
 ## API reference
 
-::: pynasonde.vipir.analysis.es_imaging.aggregator
-    options:
-      members:
-        - RiqAggregator
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.es_imaging.aggregator
+   :members: RiqAggregator
+```
 
 ---
 

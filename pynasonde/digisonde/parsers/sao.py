@@ -1,7 +1,7 @@
 """SAO file parsers and helpers for Digisonde Standard Archiving Output.
 
-This module provides: class:`SaoExtractor` which can read legacy fixed-
-width SAO files as well as modern XML SAO exports. It offers helpers to
+This module provides :class:`SaoExtractor` which can read legacy fixed-width
+SAO files as well as modern XML SAO exports. It offers helpers to
 convert parsed content into pandas DataFrames and lightweight
 namespaces for examples and downstream analysis. The implementation is
 kept intentionally small and avoids heavy optional dependencies at
@@ -32,6 +32,7 @@ class SaoExtractor(object):
     """Extractor for SAO-format files (text and XML).
 
     The extractor supports two input styles:
+
     - legacy fixed-width ``.SAO`` text files parsed into a structured
       dictionary (``sao_struct``), and
     - XML exports validated and loaded via the datatypes loader
@@ -144,13 +145,13 @@ class SaoExtractor(object):
 
     @staticmethod
     def _parse_ff_datetime(ff_line: str) -> Optional[dt.datetime]:
-        """Parse UTC timestamp from a SAO FF line.
+        """Parse UTC timestamp from the preface line of a SAO record.
 
         Expected prefix layout:
-        ``FFYYYYDDDMMDDHHMM...``
+        ``FFYYYYDDDMMDDHHMM...``; older sounders write ``FE``
         """
         m = re.match(
-            r"^FF(?P<year>\d{4})(?P<doy>\d{3})(?P<mmdd>\d{4})(?P<hhmm>\d{4}).*$",
+            r"^F[EF](?P<year>\d{4})(?P<doy>\d{3})(?P<mmdd>\d{4})(?P<hhmm>\d{4}).*$",
             ff_line.strip(),
         )
         if not m:
@@ -175,10 +176,10 @@ class SaoExtractor(object):
                 continue
             d1 = cls._parse_index_line(lines[i])
             d2 = cls._parse_index_line(lines[i + 1])
-            if not (len(d1) > 0 and len(d2) > 0 and d1[0] == 5 and d2[0] == 49):
+            if not (len(d1) > 0 and len(d2) > 0 and d1[0] == 5):
                 continue
             lookahead = lines[i + 2 : i + 8]
-            if any(re.match(r"^FF\d+", ln) for ln in lookahead):
+            if any(re.match(r"^F[EF]\d{11}", ln) for ln in lookahead):
                 starts.append(i)
         if (
             not starts
@@ -208,7 +209,7 @@ class SaoExtractor(object):
         return idx
 
     def extract_xml(self) -> None:
-        """Load XML SAO data into: attr:`sao` using: class:`SAORecordList`.
+        """Load XML SAO data into :attr:`sao` using :class:`SAORecordList`.
 
         The optional attr:`dtd_file` is used for validation when provided.
         """
@@ -222,7 +223,7 @@ class SaoExtractor(object):
 
         Args:
             plot_ionogram (str or None, optional): Optional filename to save an ionogram plot. If provided, a
-                plot is generated using: class:`SaoSummaryPlots`.
+                plot is generated using :class:`SaoSummaryPlots`.
 
         Returns:
             (profile_df, trace_df) extracted from the XML records. Both
@@ -611,7 +612,9 @@ class SaoExtractor(object):
             end = starts[idx + 1] if idx + 1 < len(starts) else len(lines)
             section = lines[start:end]
             record = self._extract_record_struct(section)
-            ff_line = next((ln for ln in section if re.match(r"^FF\d+", ln)), None)
+            ff_line = next(
+                (ln for ln in section if re.match(r"^F[EF]\d{11}", ln)), None
+            )
             record_dt = (
                 self._parse_ff_datetime(ff_line)
                 if ff_line
@@ -840,7 +843,7 @@ class SaoExtractor(object):
 
     @staticmethod
     def load_SAO_files(
-        folders: List[str] = ["tmp/SKYWAVE_DPS4D_2023_10_13"],
+        folders: List[str] = ["tmp/BC840_2024099/SAO"],
         ext: str = "*.SAO",
         n_procs: int = 4,
         extract_time_from_name: bool = True,
@@ -891,7 +894,7 @@ class SaoExtractor(object):
     ) -> pd.DataFrame:
         """Load XML SAO files from folders into a single DataFrame.
 
-        Same behaviour as: meth:`load_SAO_files` but matches XML file
+        Same behaviour as :meth:`load_SAO_files` but matches XML file
         extensions by default.
         """
         return load_files_to_dataframe(

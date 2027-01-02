@@ -1,12 +1,10 @@
+---
+orphan: true
+---
+
 # True Height Inversion (`pynasonde.vipir.analysis.inversion`)
 
-<div class="hero">
-  <h3>Virtual Height → True Height Abel / Lamination Inversion</h3>
-  <p>
-    Inverts an O-mode ionogram trace h′(f) to the true electron density profile
-    N(h) using the Titheridge (1967) lamination method.
-  </p>
-</div>
+Inverts an O-mode ionogram trace h′(f) to the true electron density profile N(h) using the Titheridge (1967) lamination method.
 
 ## Theory
 
@@ -28,13 +26,10 @@ Electron density follows from N = fp² × 1.2399×10⁴ cm⁻³.
 
 ## Classes
 
-::: pynasonde.vipir.analysis.inversion
-    options:
-      members:
-        - TrueHeightInversion
-        - EDPResult
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.inversion
+   :members: TrueHeightInversion, EDPResult
+```
 
 ---
 
@@ -64,10 +59,13 @@ class TrueHeightInversion:
 | `fit(freq_mhz, h_virtual_km)` | Arrays of matching shape | `EDPResult` |
 | `fit_from_df(df)` | Echo DataFrame (O-mode filtered inside) | `EDPResult` |
 
-!!! note "fit_from_df expects a virtual height trace"
-    `fit_from_df` extracts median virtual height per frequency bin — it requires
-    echoes that form a valid O-mode trace h′(f) (monotone increasing in height).
-    Do **not** pass a raw N(h) profile here; construct `EDPResult` directly instead.
+:::{admonition} fit_from_df expects a virtual height trace
+:class: note
+
+`fit_from_df` extracts median virtual height per frequency bin — it requires
+echoes that form a valid O-mode trace h′(f) (monotone increasing in height).
+Do **not** pass a raw N(h) profile here; construct `EDPResult` directly instead.
+:::
 
 ### Quick start
 

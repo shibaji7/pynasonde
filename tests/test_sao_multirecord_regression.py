@@ -4,6 +4,7 @@ import datetime as dt
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 from pynasonde.digisonde.parsers.sao import SaoExtractor
 
@@ -57,7 +58,7 @@ def _fake_structs():
 
 
 def test_extract_auto_multi_scaled_and_height(monkeypatch):
-    ex = SaoExtractor("KR835_20241025(299).SAO", extract_time_from_name=True)
+    ex = SaoExtractor("BC840_20241025(299).SAO", extract_time_from_name=True)
     lines = _fake_multi_lines()
     structs = iter(_fake_structs())
 
@@ -83,7 +84,7 @@ def test_extract_auto_multi_scaled_and_height(monkeypatch):
 
 
 def test_extract_single_record_index_on_multi(monkeypatch):
-    ex = SaoExtractor("KR835_20241025(299).SAO", extract_time_from_name=True)
+    ex = SaoExtractor("BC840_20241025(299).SAO", extract_time_from_name=True)
     lines = _fake_multi_lines()
     structs = iter(_fake_structs())
 
@@ -101,7 +102,7 @@ def test_extract_single_record_index_on_multi(monkeypatch):
 
 
 def test_extract_single_negative_index_on_multi(monkeypatch):
-    ex = SaoExtractor("KR835_20241025(299).SAO", extract_time_from_name=True)
+    ex = SaoExtractor("BC840_20241025(299).SAO", extract_time_from_name=True)
     lines = _fake_multi_lines()
     structs = iter(_fake_structs())
 
@@ -147,3 +148,17 @@ def test_load_sao_files_propagates_mode_and_record_index(tmp_path, monkeypatch):
     assert out["record_index"].tolist() == [5, 5]
     assert out["mode"].tolist() == ["single", "single"]
     assert [Path(c[0]).name for c in calls] == ["a.SAO", "b.SAO"]
+
+
+@pytest.mark.parametrize("preface", ["FF", "FE"])
+def test_day_file_of_either_preface_is_split(tmp_path, preface):
+    """Older sounders write FE in place of FF, and another second index line."""
+    first = "".join(f"{n:3d}" for n in [5, 1, 77] + 37 * [0])
+    second = "".join(f"{n:3d}" for n in [120, 2] + 38 * [0])
+    lines = []
+    for minute in (0, 5, 10):
+        lines += [first, second, "  1.300 70.000", "made-up sounder"]
+        lines += [f"{preface}2030152060112{minute:02d}05240", "  7.000  3.000"]
+    assert SaoExtractor._find_record_starts(lines) == [0, 6, 12]
+    assert SaoExtractor._detect_sao_layout(lines) == "multi"
+    assert SaoExtractor._parse_ff_datetime(lines[10]) == dt.datetime(2030, 6, 1, 12, 5)

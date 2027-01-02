@@ -1,32 +1,20 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
-
 # DIGISONDE: _Digital Ionospheric Goniometric IonoSONDE_
 
-<div class="hero">
-  <h2>DPS4D Data Formats, Parsers, and Plotters</h2>
-  <p>
-    The Digisonde DPS4D is a digital ionospheric radar that captures amplitude,
-    phase, direction of arrival, virtual height, Doppler frequency, and polarization
-    of HF echoes.  Pynasonde parses every DPS4D output format into tidy
-    pandas DataFrames and provides publication-ready summary plotters.
-  </p>
-</div>
+The Digisonde DPS4D is a digital ionospheric radar that captures amplitude, phase, direction of arrival, virtual height, Doppler frequency, and polarization of HF echoes. Pynasonde parses every DPS4D output format into tidy pandas DataFrames and provides publication-ready summary plotters.
 
-!!! note "Data Access and Station Networks"
-    Real-time and archived Digisonde data are publicly available through two
-    community portals:
+:::{admonition} Data Access and Station Networks
+:class: note
 
-    - **GIRO (Global Ionosphere Radio Observatory)** — [giro.uml.edu](https://giro.uml.edu/)
-      The primary international network of Digisonde stations providing
-      ionospheric data products (SAO, RSF, DVL, DFT) in near real-time.
-    - **UMass Lowell CEDAR Madrigal (ULCAR)** — [ulcar.uml.edu](https://ulcar.uml.edu/)
-      Hosts SAO format specifications, SAOXML 5 schema, DTD files, and
-      historical Digisonde archives.  Home of the ARTIST autoscaling software.
+Real-time and archived Digisonde data are publicly available through two
+community portals:
+
+- **GIRO (Global Ionosphere Radio Observatory)** — [giro.uml.edu](https://giro.uml.edu/)
+  The primary international network of Digisonde stations providing
+  ionospheric data products (SAO, RSF, DVL, DFT) in near real-time.
+- **UMass Lowell CEDAR Madrigal (ULCAR)** — [ulcar.uml.edu](https://ulcar.uml.edu/)
+  Hosts SAO format specifications, SAOXML 5 schema, DTD files, and
+  historical Digisonde archives.  Home of the ARTIST autoscaling software.
+:::
 
 The Digisonde stands for **Digital Ionospheric Goniometric IonoSONDE**.  Rooted
 in ionosonde technology pioneered by Sir Edward Appleton in the 1920s,
@@ -74,10 +62,13 @@ SAO files store scaled ionosonde parameters for each sounding.  The legacy
 fixed-width ASCII format coexists with the modern **SAOXML 5** variant which
 uses XML encoding for unified exchange between data producers and users.
 
-!!! note "Specifications"
-    - [SAO-4 Format](https://ulcar.uml.edu/~iag/SAO-4.htm) — legacy text format reference at ULCAR.
-    - [SAOXML 5 Specification](https://ulcar.uml.edu/SAOXML/SAO.XML%205.0%20specification%20v1.0.pdf) — XML schema and field definitions.
-    - Data available at [GIRO](https://giro.uml.edu/) for 100+ stations worldwide.
+:::{admonition} Specifications
+:class: note
+
+- [SAO-4 Format](https://ulcar.uml.edu/~iag/SAO-4.htm) — legacy text format reference at ULCAR.
+- [SAOXML 5 Specification](https://ulcar.uml.edu/SAOXML/SAO.XML%205.0%20specification%20v1.0.pdf) — XML schema and field definitions.
+- Data available at [GIRO](https://giro.uml.edu/) for 100+ stations worldwide.
+:::
 
 ### SAORecord — top-level XML fields
 
@@ -85,8 +76,8 @@ uses XML encoding for unified exchange between data producers and users.
 |-------|------|-------------|
 | `FormatVersion` | `str` | SAO format version (default `"5.0"`) |
 | `StartTimeUTC` | `str` | Sounding start time in UTC |
-| `URSICode` | `str` | URSI station code (e.g. `"KR835"`) |
-| `StationName` | `str` | Station name (e.g. `"KIRTLAND"`) |
+| `URSICode` | `str` | URSI station code (e.g. `"BC840"`) |
+| `StationName` | `str` | Station name (e.g. `"BOULDER"`) |
 | `GeoLatitude` | `str` | Geographic latitude of the station |
 | `GeoLongitude` | `str` | Geographic longitude of the station |
 | `Source` | `str` | Data source descriptor (default `"Ionosonde"`) |
@@ -145,7 +136,7 @@ from pynasonde.digisonde.parsers.sao import SaoExtractor
 # Load all SAO files in a directory with 8 parallel workers
 df = SaoExtractor.load_SAO_files(
     folders=["path/to/SAO/"],
-    ext="KR835_*.SAO",
+    ext="BC840_*.SAO",
     func_name="height_profile",   # or "scaled"
     n_procs=8,
 )
@@ -175,11 +166,20 @@ p = SaoSummaryPlots(figsize=(10, 4), font_size=10)
 p.add_isodensity_contours(
     df, xparam="datetime", yparam="th", zparam="pf",
     ylim=[50, 500], fbins=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    text="KR835  2023-10-14",
+    text="BC840  2024-04-08",
 )
 p.save("sao_isodensity.png")
 p.close()
 ```
+
+:::{admonition} Plot style
+:class: note
+
+All Pynasonde plots share one style: F2 is blue, F1 green and E yellow, and amplitudes go
+from light to dark blue. Pass `cmap`, `color` or `font_size` to change one plot. For your
+own figures in the same style, draw them inside
+`with pynasonde.plot_style.plot_style():`.
+:::
 
 ---
 
@@ -244,9 +244,12 @@ Doppler analysis of echoes across multiple sky directions.
 The `.DFT` file stores full Fourier spectra of Doppler-shifted signals per height
 gate, enabling detailed analysis of plasma drift velocity distributions.
 
-!!! note "Manual Reference"
-    See [Digisonde-4D Technical Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
-    §5.166 for the complete format specification.
+:::{admonition} Manual Reference
+:class: note
+
+See [Digisonde-4D Technical Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
+§5.166 for the complete format specification.
+:::
 
 ### File layout
 
@@ -340,7 +343,7 @@ One per frequency/height sub-case embedded after the block header:
 ```python
 from pynasonde.digisonde.parsers.dft import DftExtractor
 
-dft = DftExtractor("KR835_2023287000915.DFT", extract_time_from_name=True, extract_stn_from_name=True)
+dft = DftExtractor("BC840_2024099184000.DFT", extract_time_from_name=True, extract_stn_from_name=True)
 dft.extract()
 df = dft.to_pandas()
 ```
@@ -352,20 +355,23 @@ from pynasonde.digisonde.digi_plots import SkySummaryPlots
 
 # Waterfall: Doppler bin × height, amplitude color
 sk = SkySummaryPlots(figsize=(7, 5), font_size=10, subplot_kw={})
-sk.plot_doppler_waterfall(df, cmap="inferno", text="KR835  2023-10-14 00:09 UT")
+sk.plot_doppler_waterfall(df, text="BC840  2024-04-08 18:40 UT")
 sk.save("dft_waterfall.png")
 sk.close()
 
 # Spectra: amplitude vs Doppler bin, one line per height
 sk2 = SkySummaryPlots(figsize=(7, 4), font_size=10, subplot_kw={})
-sk2.plot_doppler_spectra(df, n_heights=8, cmap="viridis", text="KR835  2023-10-14 00:09 UT")
+sk2.plot_doppler_spectra(df, n_heights=8, text="BC840  2024-04-08 18:40 UT")
 sk2.save("dft_spectra.png")
 sk2.close()
 ```
 
-!!! note "subplot_kw override"
-    `SkySummaryPlots` defaults to a polar projection (for skymap use).
-    Pass `subplot_kw={}` when creating waterfall or spectra plots.
+:::{admonition} subplot_kw override
+:class: note
+
+`SkySummaryPlots` defaults to a polar projection (for skymap use).
+Pass `subplot_kw={}` when creating waterfall or spectra plots.
+:::
 
 ---
 
@@ -375,9 +381,12 @@ The RSF ionogram file (`data_format=4`) is the richest DPS4D output, storing
 full echo data per frequency group including amplitude, phase, Doppler index,
 and interferometrically-resolved arrival direction.
 
-!!! note "Manual Reference"
-    See [Digisonde-4D Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
-    Tables 5C-37 (PREFACE), 5C-38 (RSF Header), 5C-39 (Frequency Group layout).
+:::{admonition} Manual Reference
+:class: note
+
+See [Digisonde-4D Manual](https://digisonde.com/pdf/Digisonde4DManual_LDI-web.pdf)
+Tables 5C-37 (PREFACE), 5C-38 (RSF Header), 5C-39 (Frequency Group layout).
+:::
 
 ### File layout
 
@@ -484,13 +493,13 @@ Full 10-category echo classification used by `add_direction_ionogram()`:
 from pynasonde.digisonde.parsers.rsf import RsfExtractor
 from pynasonde.digisonde.digi_plots import RsfIonogram
 
-extractor = RsfExtractor("KR835_2023287000000.RSF", extract_time_from_name=True, extract_stn_from_name=True)
+extractor = RsfExtractor("BC840_2024099184000.RSF", extract_time_from_name=True, extract_stn_from_name=True)
 extractor.extract()
 df = extractor.to_pandas()
 
 r = RsfIonogram(figsize=(6, 5), font_size=10)
 r.add_direction_ionogram(df, ylim=[80, 600], xlim=[1, 15], xticks=[1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0],
-                         text="KR835  2023-10-14 00:00 UT", lower_plimit=5, ms=1.0)
+                         text="BC840  2024-04-08 18:40 UT", lower_plimit=5, ms=1.0)
 r.save("rsf_direction_ionogram.png")
 r.close()
 ```
@@ -507,10 +516,10 @@ D_i = sqrt(H_i² − H_v²)    (negative for westward arrivals)
 import glob, pandas as pd
 from pynasonde.digisonde.digi_plots import RsfIonogram
 
-frames = [ex.to_pandas() for ex in [RsfExtractor(f, True) for f in sorted(glob.glob("KR835_*.RSF"))]]
+frames = [ex.to_pandas() for ex in [RsfExtractor(f, True) for f in sorted(glob.glob("BC840_*.RSF"))]]
 df_day = pd.concat(frames, ignore_index=True)
 r = RsfIonogram(figsize=(6, 8), font_size=10)
-r.add_directogram(df_day, dlim=[-800, 800], lower_plimit=5, ms=0.5, text="KR835  2023-10-14")
+r.add_directogram(df_day, dlim=[-800, 800], lower_plimit=5, ms=0.5, text="BC840  2024-04-08")
 r.save("rsf_directogram_daily.png")
 r.close()
 ```
@@ -553,11 +562,14 @@ above) with `data_format=5`.  After `__post_init__`:
 | `azimuth` | `np.array` | 0–7, ×60° | → degrees (×60) |
 | `height` | `np.array` | km | `range_start + index × range_increment` |
 
-!!! note "SBF vs RSF"
-    SBF (`data_format=5`) and RSF (`data_format=4`) share the same PREFACE
-    header layout.  The key difference is that SBF records do **not** include
-    interferometric phase data across multiple antennas, so echo direction
-    cannot be resolved — only amplitude and single-antenna phase are stored.
+:::{admonition} SBF vs RSF
+:class: note
+
+SBF (`data_format=5`) and RSF (`data_format=4`) share the same PREFACE
+header layout.  The key difference is that SBF records do **not** include
+interferometric phase data across multiple antennas, so echo direction
+cannot be resolved — only amplitude and single-antenna phase are stored.
+:::
 
 ---
 

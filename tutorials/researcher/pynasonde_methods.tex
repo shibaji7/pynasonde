@@ -146,7 +146,7 @@ cross-instrument analysis layer added after publication.
     —  & — & \texttt{AbsorptionAnalyzer}     & LOF, O/X differential, calibrated, $\kappa(z)$ \\
     —  & — & \texttt{SpreadFAnalyzer}        & Range / frequency / mixed spread-F classification \\
     —  & — & \texttt{IrregularityAnalyzer}   & EP structure function $\to$ $\alpha(h)$, outer scale, anisotropy \\
-    —  & — & \texttt{IonogramScaler}         & foF2, foE, $h'$F, MUF from O-mode trace \\
+    —  & — & \texttt{scale\_day()}         & foE, foF1, foF2, true heights, MUF through a day \\
     —  & — & \texttt{EsCaponImager}          & Capon cross-spectrum, $\Delta r = r_0/K$ \\
     —  & — & \texttt{RiqAggregator}          & Multi-file A+B+C, $\sim$24~dB SNR gain \\
     —  & — & \texttt{FullPipeline}           & End-to-end RIQ $\to$ N(h) automation \\
@@ -209,7 +209,7 @@ Doppler spectrum per height.}
 from pynasonde.digisonde.parsers.sao import SaoExtractor
 
 df = SaoExtractor.load_SAO_files(
-    folders=["data/KR835/"],
+    folders=["data/BC840/"],
     func_name="height_profile",   # or "scaled_params"
     n_procs=4,
 )
@@ -218,8 +218,8 @@ df = SaoExtractor.load_SAO_files(
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\linewidth]{sao_isodensity_KR835.png}
-  \caption{Daily isodensity contour from DPS4D SAO files at KR835.
+  \includegraphics[width=0.90\linewidth]{sao_isodensity.png}
+  \caption{Daily isodensity contour from SAO files of Boulder, 8 April 2024.
            Each column is one N(h) profile; colour encodes electron density
            ($\text{cm}^{-3}$, log scale).}
   \label{fig:sao_isodensity}
@@ -227,8 +227,8 @@ df = SaoExtractor.load_SAO_files(
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.90\linewidth]{rsf_direction_ionogram_KR835.png}
-  \caption{Direction-coded ionogram from a DPS4D RSF sounding at KR835.
+  \includegraphics[width=0.90\linewidth]{rsf_direction_ionogram.png}
+  \caption{Direction-coded ionogram from a made-up RSF sounding.
            Colour encodes the echo arrival azimuth.}
   \label{fig:rsf_ionogram}
 \end{figure}
@@ -594,7 +594,7 @@ from pynasonde.vipir.analysis import (
     TotalAbsorptionResult, AbsorptionProfileResult,
     SpreadFAnalyzer, SpreadFResult,
     IrregularityAnalyzer, IrregularityProfile,
-    IonogramScaler, ScaledParameters,
+    echo_grid_from_riq, echo_grid_from_ngi,
     EsCaponImager, RiqAggregator, EsImagingResult,
 )
 \end{lstlisting}

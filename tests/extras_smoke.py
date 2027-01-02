@@ -17,7 +17,6 @@ MODULES = {
         "pynasonde.vipir.analysis.polarization",
         "pynasonde.vipir.analysis.scaler",
         "pynasonde.digisonde.scaler.schema",
-        "pynasonde.digisonde.scaler.solar",
     ],
     "digisonde": [
         "pynasonde.digisonde",
@@ -28,13 +27,12 @@ MODULES = {
         "pynasonde.digisonde.raw",
     ],
     "digisonde-scaler": [
-        "pynasonde.digisonde.scaler.core",
-        "pynasonde.digisonde.scaler.viterbi",
-        "pynasonde.digisonde.scaler.rfi_filter",
-        "pynasonde.digisonde.scaler.hmF2",
+        "pynasonde.digisonde.scaler.vision.day",
+        "pynasonde.digisonde.scaler.vision.synthetic",
     ],
     "digisonde-db": ["pynasonde.digisonde.didbase"],
     "vipir": [
+        "pynasonde.vipir.analysis.echo_grid",
         "pynasonde.vipir",
         "pynasonde.vipir.ngi",
         "pynasonde.vipir.riq",
