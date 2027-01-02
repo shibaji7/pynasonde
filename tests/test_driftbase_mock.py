@@ -1,8 +1,7 @@
 """DriftBase connector against an in-memory fake of the ``fdb`` driver.
 
 No Firebird client, network or credentials are needed. The raw blobs returned by the
-fake are the DFT and SKY sample files in ``examples/data/``, so the downloaded files
-are checked byte for byte. ``test_driftbase_live.py`` is the opt-in check against the
+fake are made-up DFT and SKY files, so the downloaded files are checked byte for byte. ``test_driftbase_live.py`` is the opt-in check against the
 real database.
 """
 
@@ -14,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from fakefdb import DatabaseError, FakeBlob, FakeDatabase
+from made_up_files import write_dft, write_sky
 
 from pynasonde.digisonde.driftbase import (
     DriftBaseConnector,
@@ -22,9 +22,6 @@ from pynasonde.digisonde.driftbase import (
 )
 
 URL = "jdbc:firebirdsql://drift.example.org/drift"
-DATA = Path(__file__).resolve().parents[1] / "examples/data"
-SAMPLE_DFT = DATA / "KR835_2023287000915.DFT"
-SAMPLE_SKY = DATA / "KR835_2024099160913.SKY"
 
 T0 = dt.datetime(2023, 10, 14, 0, 0, 0)
 T1 = dt.datetime(2023, 10, 14, 0, 15, 0)
@@ -327,7 +324,7 @@ def test_fetch_sky_blob_missing_and_zipped(monkeypatch):
 
 
 def test_fetch_drift_files_writes_sample_dft_byte_for_byte(monkeypatch, tmp_path):
-    dft = SAMPLE_DFT.read_bytes()
+    dft = write_dft(tmp_path / "made").read_bytes()
 
     def drift(params):
         return (["DATA", "ZIPPED"], [] if params[0] == 101 else [(dft, 0)])
@@ -367,7 +364,7 @@ def sky_db_routes(sky_bytes):
 
 
 def test_fetch_sky_files_prefers_best_expert(monkeypatch, tmp_path):
-    sky = SAMPLE_SKY.read_bytes()
+    sky = write_sky(tmp_path / "made").read_bytes()
     conn, db = open_conn(monkeypatch, **sky_db_routes(sky))
     with conn:
         paths = conn.fetch_sky_files(
@@ -419,7 +416,7 @@ def test_sample_blobs_round_trip_through_the_real_parsers(monkeypatch, tmp_path)
     from pynasonde.digisonde.parsers.dft import DftExtractor
     from pynasonde.digisonde.parsers.sky import SkyExtractor
 
-    dft = SAMPLE_DFT.read_bytes()
+    dft = write_dft(tmp_path / "made").read_bytes()
     conn, _ = open_conn(
         monkeypatch,
         **measurements([(100, T0, 3, 1)]),
@@ -435,7 +432,7 @@ def test_sample_blobs_round_trip_through_the_real_parsers(monkeypatch, tmp_path)
     ext.extract()
     assert len(ext.to_pandas()) > 0
 
-    sky = SAMPLE_SKY.read_bytes()
+    sky = write_sky(tmp_path / "made").read_bytes()
     conn, _ = open_conn(monkeypatch, **sky_db_routes(sky))
     with conn:
         paths = conn.fetch_sky_files(

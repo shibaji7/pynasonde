@@ -111,37 +111,19 @@ def flatten_dict(
 
 
 def setsize(size: int = 8) -> None:
-    """Set plotting font sizes and family for Matplotlib.
+    """Give all later Matplotlib figures the Pynasonde style.
 
-    This convenience function applies a small set of rcParam changes used
-    across the Digisonde plotting helpers to keep figures consistent. The
-    ``scienceplots`` package is used when available but is not required.
+    The plot classes do not need it: they use the style without changing the settings
+    of Matplotlib. Call it for own figures that should look the same.
 
     Args:
-        size: Base font size for labels and ticks.
+        size: Base font size in points.
     """
-    import matplotlib as mpl
     import matplotlib.pyplot as plt
 
-    try:
-        import scienceplots  # noqa: F401
+    from pynasonde.plot_style import style_settings
 
-        logger.info(
-            f"scienceplots available: {getattr(scienceplots, '__version__', 'unknown')}"
-        )
-    except ImportError:
-        logger.debug("scienceplots not installed; skipping style import.")
-    plt.rcParams["font.family"] = "sans-serif"
-    plt.rcParams["font.sans-serif"] = [
-        "Tahoma",
-        "DejaVu Sans",
-        "Lucida Grande",
-        "Verdana",
-    ]
-    mpl.rcParams.update(
-        {"xtick.labelsize": size, "ytick.labelsize": size, "font.size": size}
-    )
-    return
+    plt.rcParams.update(style_settings(size))
 
 
 def get_gridded_parameters(

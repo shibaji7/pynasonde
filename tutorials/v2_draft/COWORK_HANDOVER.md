@@ -60,12 +60,12 @@ Paste the **Prompt** into Claude Cowork and attach the files listed under *Attac
 
 ### What is new in 2.0 (compared with 1.3.0)
 
-- **Digisonde:** a new autoscaler (`pynasonde.digisonde.scaler`): canonical echo schema for RSF/SBF/MMM,
-  RFI filters, Viterbi tracing, hmF2, presets, solar-regime helpers; `GrmSplitter` frame slicing.
+- **Digisonde:** a new scaler (`scale_day` in `pynasonde.digisonde.scaler`): foE, foF1, foF2, true heights and
+  MUF(3000) through a day with OpenCV, a Viterbi search and physics, also for VIPIR; `GrmSplitter` frame slicing.
 - **Databases:** a **DriftBase** connector (drift/SKY files, velocities), next to the DIDBase connector (1.3).
   Credentials come from a git-ignored `.env`; opt-in live login tests (`make test-live`) pass for both.
-- **VIPIR:** O/X polarization classifier and ionogram scaler are documented, tested and run on the
-  core install (they first appeared in 1.2.x). Other analysis modules (absorption, inversion, spread-F,
+- **VIPIR:** the O/X polarization classifier is documented, tested and runs on the core install (it
+  first appeared in 1.2.x). `IonogramScaler` is retired in favor of `scale_day`. Other analysis modules (absorption, inversion, spread-F,
   irregularities, NeXtYZ, Es imaging) still exist but are **not** in the 2.0 documented scope.
 - **Packaging:** lean core install plus per-module extras (`digisonde`, `digisonde-scaler`, `digisonde-db`,
   `ocr`, `vipir`, `web`, `all`, ...), lazy imports (every 1.x import path still works), version from the git tag.

@@ -1,132 +1,72 @@
-# MMM — ModMax Ionogram Viewer
+# MMM: ModMax Ionogram
 
-<div class="hero">
-  <h3>End-to-End MMM Workflow</h3>
-  <p>
-    Parse a DPS4D <code>.MMM</code> (ModMax) binary file, decode O/X
-    polarisation and Doppler channels, and produce publication-ready
-    pcolormesh ionogram figures.
-  </p>
-</div>
+Read a `.MMM` (ModMax) file with its modes and Doppler channels, and draw the ionogram.
 
 This page explains `examples/digisonde/mmm.py`.
 
-Data used: AU930 (Wallops Island), DOY 147, 2017 — a single sounding block.
+:::{admonition} Data
+:class: note
 
-## Background
+The files of Boulder (BC840) on 8 April 2024 come from the public archive of
+[NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
+The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
+another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
+Sun covered at 18:40 UT.
+:::
 
-MMM files store maximum-amplitude echoes across all Doppler channels. Each
-range-frequency bin encodes:
+An MMM file holds only the strongest echo over all Doppler channels at each frequency and
+height. Of each byte,
 
-- **bits 3**: polarisation — `0 = O-mode`, `1 = X-mode`
-- **bits 2–0**: Doppler channel index (0–7)
+- the upper bits are the amplitude,
+- bit 3 is the mode (`0` = O, `1` = X),
+- bits 2 to 0 are the Doppler channel (0 to 7).
 
-The brightest-echo convention (max amplitude across Doppler bins) matches the
-SAOExplorer display.
+## Steps
 
-## Call Flow
-
-1. `ModMaxExtractor(file, extract_time_from_name=True)` opens the binary and
-   decodes the header.
-2. `.extract()` iterates blocks and populates a list of records.
-3. `.to_pandas()` returns a flat DataFrame with columns
-   `frequency_mhz`, `range_km`, `amplitude_dB`, `polarization`, `doppler_channel`, `datetime`.
-4. Rows below a noise floor are dropped and the data is pivoted to a
-   height × frequency grid with `.pivot_table()`.
-5. Two figures are saved: combined O+X and side-by-side O/X mode.
-
-## Key Code
-
-### 1) Load and Parse
-
-```python
-from pynasonde.digisonde.parsers.mmm import ModMaxExtractor
-from pynasonde.digisonde.digi_utils import setsize
-
-setsize(14)
-
-ext = ModMaxExtractor(
-    "AU930_2017147000005.MMM",
-    extract_time_from_name=True,
-    extract_stn_from_name=True,
-)
-ext.extract()
-df = ext.to_pandas()
-```
-
-### 2) Noise Filter and Grid
-
-```python
-import numpy as np
-
-NOISE_FLOOR = 10   # dB
-VMIN, VMAX  = 10, 84
-
-df = df[df["amplitude_dB"] > NOISE_FLOOR]
-
-freq_bins   = np.sort(df["frequency_mhz"].unique())
-height_bins = np.sort(df["range_km"].unique())
-F, H = np.meshgrid(freq_bins, height_bins)
-
-def _to_grid(sub):
-    return (
-        sub.pivot_table(
-            index="range_km", columns="frequency_mhz",
-            values="amplitude_dB", aggfunc="max",
-        )
-        .reindex(index=height_bins, columns=freq_bins)
-        .values
-    )
-```
-
-### 3) Combined O+X Ionogram
-
-```python
-import matplotlib.pyplot as plt
-
-fig, ax = plt.subplots(figsize=(10, 6))
-pc = ax.pcolormesh(F, H, _to_grid(df),
-                   cmap="plasma", vmin=VMIN, vmax=VMAX, shading="nearest")
-ax.set_xscale("log")
-ax.set_xlim(0.9, 14)
-ax.set_ylim(50, 600)
-ax.set_xlabel("Frequency (MHz)")
-ax.set_ylabel("Virtual Height (km)")
-ax.set_title("MMM Ionogram (O+X)")
-plt.colorbar(pc, ax=ax, label="Amplitude (dB)")
-fig.savefig("docs/examples/figures/mmm_ionogram.png", dpi=150, bbox_inches="tight")
-plt.close(fig)
-```
-
-### 4) Side-by-Side O / X Mode
-
-```python
-fig, axes = plt.subplots(1, 2, figsize=(14, 6), sharey=True)
-for ax, (pol, cmap) in zip(axes, [("O", "plasma"), ("X", "viridis")]):
-    sub = df[df["polarization"] == pol]
-    pc  = ax.pcolormesh(F, H, _to_grid(sub),
-                        cmap=cmap, vmin=VMIN, vmax=VMAX, shading="nearest")
-    ax.set_xscale("log"); ax.set_xlim(0.9, 14); ax.set_ylim(50, 600)
-    ax.set_title(f"{pol}-mode ({len(sub):,} pts)")
-    plt.colorbar(pc, ax=ax, label="Amplitude (dB)")
-fig.savefig("docs/examples/figures/mmm_ionogram_OX.png", dpi=150, bbox_inches="tight")
-plt.close(fig)
-```
+1. `ModMaxExtractor` reads the file. `.to_pandas()` has the columns `frequency_mhz`,
+   `range_km`, `amplitude_dB`, `polarization` and `doppler_channel`.
+2. The noise differs from frequency to frequency. The script takes the usual amplitude of
+   each frequency as its noise, and keeps echoes at least 12 dB above it.
+3. It draws both modes together, and then side by side.
 
 ## Run
 
 ```bash
-cd /path/to/pynasonde
 python examples/digisonde/mmm.py
+
+# your own file
+MMM_FILE=/path/to/file.MMM python examples/digisonde/mmm.py
+```
+
+## Output Figures
+
+:::{figure} ../figures/mmm_ionogram.png
+:alt: Ionogram of Boulder near the maximum of the eclipse
+
+Ionogram of Boulder near the maximum of the eclipse
+:::
+
+:::{figure} ../figures/mmm_ionogram_OX.png
+:alt: The same sounding, O and X mode
+
+The same sounding, O and X mode
+:::
+
+## The Script
+
+```{literalinclude} ../../../examples/digisonde/mmm.py
+:language: python
 ```
 
 ## Related Files
 
 - `examples/digisonde/mmm.py`
+- `examples/digisonde/boulder.py`
 - `pynasonde/digisonde/parsers/mmm.py`
 - `pynasonde/digisonde/datatypes/mmmdatatypes.py`
 
 ## See Also
 
+- [The Eclipse at Boulder](boulder_eclipse.md)
 - [RSF Parse and Inspect](rsf.md)
 - [MMM API Reference](../../dev/digisonde/parsers/mmm.md)

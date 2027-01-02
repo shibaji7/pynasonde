@@ -1,3 +1,6 @@
 # GRM Parser
 
-::: pynasonde.digisonde.parsers.grm
+```{eval-rst}
+.. automodule:: pynasonde.digisonde.parsers.grm
+   :members:
+```

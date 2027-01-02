@@ -229,8 +229,12 @@ class CadiExtractor:
         aoa_safe: bool = True,
         ambiguous_threshold_deg: float = 15.0,
         coherence_groupby: Optional[Sequence[str]] = None,
+        rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> pd.DataFrame:
         """Return CADI echo/interferometry products.
+
+        ``rx_polarity`` maps physical receiver IDs to +1 or -1 (default +1);
+        use -1 for a receiver whose antenna feed or cable is reversed.
 
         Echo extraction requires at least three active receivers. Doppler Hz
         and line-of-sight velocity are returned as NaN unless ``fft_size`` and
@@ -249,6 +253,7 @@ class CadiExtractor:
             receiver_layout=receiver_layout,
             unit_vectors=unit_vectors,
             dipole_orient_deg=dipole_orient_deg,
+            rx_polarity=rx_polarity,
         )
         array.validate_rx_count(n_receivers, min_receivers=3)
 
@@ -283,6 +288,7 @@ class CadiExtractor:
         transmitting_delay_us: Optional[float] = None,
         sampling_delay_us: Optional[float] = None,
         coherence_groupby: Optional[Sequence[str]] = None,
+        rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> pd.DataFrame:
         """Return baseline-level interferometry products.
 
@@ -303,6 +309,7 @@ class CadiExtractor:
             receiver_layout=receiver_layout,
             unit_vectors=unit_vectors,
             dipole_orient_deg=dipole_orient_deg,
+            rx_polarity=rx_polarity,
         )
         array.validate_rx_count(n_receivers, min_receivers=2)
 
@@ -335,6 +342,7 @@ class CadiExtractor:
         sampling_delay_us: Optional[float] = None,
         aoa_safe: bool = True,
         ambiguous_threshold_deg: float = 15.0,
+        rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> pd.DataFrame:
         """Extract one CADI file to a per-detection DataFrame.
 
@@ -365,6 +373,7 @@ class CadiExtractor:
                 receiver_layout=receiver_layout,
                 unit_vectors=unit_vectors,
                 dipole_orient_deg=dipole_orient_deg,
+                rx_polarity=rx_polarity,
                 transmitting_delay_us=transmitting_delay_us,
                 sampling_delay_us=sampling_delay_us,
                 coherence_groupby=coherence_groupby,
@@ -381,6 +390,7 @@ class CadiExtractor:
                 receiver_layout=receiver_layout,
                 unit_vectors=unit_vectors,
                 dipole_orient_deg=dipole_orient_deg,
+                rx_polarity=rx_polarity,
                 fft_size=fft_size,
                 pulse_rate_hz=pulse_rate_hz,
                 transmitting_delay_us=transmitting_delay_us,
@@ -415,6 +425,7 @@ class CadiExtractor:
         sampling_delay_us: Optional[float] = None,
         aoa_safe: bool = True,
         ambiguous_threshold_deg: float = 15.0,
+        rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> pd.DataFrame:
         """Batch-load CADI files from one or more folders.
 
@@ -451,6 +462,7 @@ class CadiExtractor:
                 receiver_layout=receiver_layout,
                 unit_vectors=unit_vectors,
                 dipole_orient_deg=dipole_orient_deg,
+                rx_polarity=rx_polarity,
                 fft_size=fft_size,
                 pulse_rate_hz=pulse_rate_hz,
                 transmitting_delay_us=transmitting_delay_us,

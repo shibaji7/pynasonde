@@ -15,6 +15,8 @@ matplotlib.use("Agg")
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
+# the examples import each other, and some tests use their made-up files
+sys.path.append(str(PROJECT_ROOT / "examples" / "digisonde"))
 
 
 def _load_dotenv(path: Path) -> None:

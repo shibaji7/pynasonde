@@ -25,7 +25,7 @@ _ZERO_HDR = "  0" * 40 + "\n" + "  0" * 40 + "\n"
 
 @pytest.fixture
 def sao_file(tmp_path):
-    p = tmp_path / "KR835_2024099160913.SAO"
+    p = tmp_path / "BC840_2024099160913.SAO"
     p.write_text(_ZERO_HDR)
     return str(p)
 
@@ -121,14 +121,14 @@ class TestSaoExtractorParseLine:
 class TestSaoExtractorInit:
     def test_stn_code_parsed(self, sao_file):
         ex = SaoExtractor(sao_file)
-        assert ex.stn_code == "KR835"
+        assert ex.stn_code == "BC840"
 
     def test_not_xml(self, sao_file):
         ex = SaoExtractor(sao_file)
         assert ex.xml_file is False
 
     def test_extract_time_from_name(self, tmp_path):
-        p = tmp_path / "KR835_2024099160913.SAO"
+        p = tmp_path / "BC840_2024099160913.SAO"
         p.write_text(_ZERO_HDR)
         ex = SaoExtractor(str(p), extract_time_from_name=True)
         expected = dt.datetime(2024, 1, 1) + dt.timedelta(99 - 1)
@@ -185,7 +185,7 @@ _SCALED_HDR = (
 
 @pytest.fixture
 def sao_file_with_data(tmp_path):
-    p = tmp_path / "KR835_2024099160913.SAO"
+    p = tmp_path / "BC840_2024099160913.SAO"
     p.write_text(_SCALED_HDR)
     return str(p)
 
@@ -251,7 +251,7 @@ class TestGetScaledDatasets:
         assert df["hmF2"].iloc[0] == pytest.approx(300.0)
 
     def test_datetime_column_added_when_date_present(self, tmp_path):
-        p = tmp_path / "KR835_2024099160913.SAO"
+        p = tmp_path / "BC840_2024099160913.SAO"
         p.write_text(_ZERO_HDR)
         ex = SaoExtractor(str(p), extract_time_from_name=True)
         ex.extract()
@@ -334,7 +334,7 @@ class TestGetHeightProfile:
         assert df.empty
 
     def test_datetime_column_when_date_set(self, tmp_path):
-        p = tmp_path / "KR835_2024099160913.SAO"
+        p = tmp_path / "BC840_2024099160913.SAO"
         p.write_text(_ZERO_HDR)
         ex = SaoExtractor(str(p), extract_time_from_name=True)
         ex.extract()

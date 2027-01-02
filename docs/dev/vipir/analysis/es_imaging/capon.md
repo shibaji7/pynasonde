@@ -1,13 +1,10 @@
+---
+orphan: true
+---
+
 # `capon.py` — EsCaponImager & EsImagingResult
 
-<div class="hero">
-  <h3>Single-Cube Capon Imager</h3>
-  <p>
-    Operates on one <code>(pulse_count, gate_count [, rx_count])</code> IQ cube —
-    a single RIQ file or a pre-built NumPy array.  Best when many pulses per
-    frequency are available (e.g. WISS: 256 pulses, or coherently-integrated VIPIR).
-  </p>
-</div>
+Operates on one `(pulse_count, gate_count [, rx_count])` IQ cube — a single RIQ file or a pre-built NumPy array. Best when many pulses per frequency are available (e.g. WISS: 256 pulses, or coherently-integrated VIPIR).
 
 ## Source
 
@@ -15,13 +12,10 @@
 
 ## API reference
 
-::: pynasonde.vipir.analysis.es_imaging.capon
-    options:
-      members:
-        - EsCaponImager
-        - EsImagingResult
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.es_imaging.capon
+   :members: EsCaponImager, EsImagingResult
+```
 
 ---
 

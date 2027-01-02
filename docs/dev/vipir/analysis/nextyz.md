@@ -1,13 +1,10 @@
+---
+orphan: true
+---
+
 # NeXtYZ Inversion (`pynasonde.vipir.analysis.nextyz`)
 
-<div class="hero">
-  <h3>NeXtYZ 3-D Electron Density Inversion for Dynasonde Ionograms</h3>
-  <p>
-    Physics-based Wedge-Stratified Ionosphere (WSI) model with Hamiltonian
-    ray tracing.  Recovers 3-D tilted N(h) profiles from direction-finding
-    echo DataFrames.  Implements Zabotin et al. (2006).
-  </p>
-</div>
+Physics-based Wedge-Stratified Ionosphere (WSI) model with Hamiltonian ray tracing. Recovers 3-D tilted N(h) profiles from direction-finding echo DataFrames. Implements Zabotin et al. (2006).
 
 ## Theory
 
@@ -52,14 +49,10 @@ ODE independent variable τ (km): `dr/dτ = group-slowness direction`.
 
 ## Classes
 
-::: pynasonde.vipir.analysis.nextyz
-    options:
-      members:
-        - NeXtYZInverter
-        - NeXtYZResult
-        - WedgePlane
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.nextyz
+   :members: NeXtYZInverter, NeXtYZResult, WedgePlane
+```
 
 ---
 
@@ -127,14 +120,20 @@ result.plot()         # N(h) profile + tilt angle vs height
 
 ## Physical assumptions
 
-!!! note "Collisions neglected"
-    Collisions are neglected (valid for E and F regions above ~90 km, per
-    Zabotin et al. 2006 §4).
+:::{admonition} Collisions neglected
+:class: note
 
-!!! note "First-wedge underlying ionisation"
-    The underlying ionisation below the lowest echo is approximated by a
-    linear ramp from 0 to fp_start.  Full Titheridge underlying-ionisation
-    integration is future work.
+Collisions are neglected (valid for E and F regions above ~90 km, per
+Zabotin et al. 2006 §4).
+:::
+
+:::{admonition} First-wedge underlying ionisation
+:class: note
+
+The underlying ionisation below the lowest echo is approximated by a
+linear ramp from 0 to fp_start.  Full Titheridge underlying-ionisation
+integration is future work.
+:::
 
 ---
 

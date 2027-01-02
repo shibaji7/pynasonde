@@ -2,14 +2,15 @@
 
 This section documents the NGI ionogram sub-package.
 
-Contents
+```{toctree}
+:maxdepth: 1
 
-- `utils.md` — time-zone conversion, smoothing, colour helpers, gridded-parameter utilities
-- `source.md` — `Dataset` dataclass and `DataSource` file manager for NGI NetCDF files
-- `scale.md` — `AutoScaler`, `NoiseProfile`, median filter, image segmentation, parabola fitting
-- `plotlib.md` — ionogram and electron-density-profile visualisation helpers
-
-Example quick start
+source
+plotlib
+utils
+scale
+```
+## Quick start
 
 ```py
 from pynasonde.vipir.ngi.source import DataSource, Dataset

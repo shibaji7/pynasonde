@@ -1,12 +1,10 @@
+---
+orphan: true
+---
+
 # HF Absorption (`pynasonde.vipir.analysis.absorption`)
 
-<div class="hero">
-  <h3>HF Radio Absorption Estimation from VIPIR Echo DataFrames</h3>
-  <p>
-    Four independent estimators — from the calibration-free LOF index through
-    full height-resolved Appleton-Hartree absorption profiles.
-  </p>
-</div>
+Four independent estimators — from the calibration-free LOF index through full height-resolved Appleton-Hartree absorption profiles.
 
 ## Theory
 
@@ -27,16 +25,10 @@ L(f) = ∫₀^{h_r(f)} κ(z) dz   [dB]
 
 ## Classes
 
-::: pynasonde.vipir.analysis.absorption
-    options:
-      members:
-        - AbsorptionAnalyzer
-        - LOFResult
-        - DifferentialResult
-        - TotalAbsorptionResult
-        - AbsorptionProfileResult
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.absorption
+   :members: AbsorptionAnalyzer, LOFResult, DifferentialResult, TotalAbsorptionResult, AbsorptionProfileResult
+```
 
 ---
 

@@ -1,14 +1,6 @@
 # Es Layer Imaging — High-Resolution Capon Analysis
 
-<div class="hero">
-  <h3>Sporadic-E Layer Imaging via Capon Cross-Spectrum Analysis</h3>
-  <p>
-    Achieve up to 10× finer range resolution from pulse-compressed RIQ gate data
-    using the minimum-variance Capon estimator (Liu et al. 2023).  Three
-    complementary examples: algorithm validation, single-file imaging, and
-    multi-file A+B+C aggregation.
-  </p>
-</div>
+Achieve up to 10× finer range resolution from pulse-compressed RIQ gate data using the minimum-variance Capon estimator (Liu et al. 2023). Three complementary examples: algorithm validation, single-file imaging, and multi-file A+B+C aggregation.
 
 This page covers three scripts:
 
@@ -89,20 +81,16 @@ result = imager.fit(cube)
 ### Run
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/analysis/es_imaging_sanity_check.py
 ```
 
 ### Output figure
 
-<figure markdown>
-![Es Imaging Sanity Check](../figures/es_imaging_sanity_check.png)
-<figcaption>
-Six-panel reproduction of Liu et al. (2023) Fig. 1.
-Z=100 correctly resolves two layers 2 km apart (panel c); Z=150 is rank-deficient
-and degrades (panel d), consistent with the paper.
-</figcaption>
-</figure>
+:::{figure} ../figures/es_imaging_sanity_check.png
+:alt: Es Imaging Sanity Check
+
+Six-panel reproduction of Liu et al. (2023) Fig. 1. Z=100 correctly resolves two layers 2 km apart (panel c); Z=150 is rank-deficient and degrades (panel d), consistent with the paper.
+:::
 
 ---
 
@@ -157,13 +145,11 @@ result.plot()                   # RTI across all pulses
 
 ### Output figure
 
-<figure markdown>
-![Es Imaging Single File](../figures/analysis_es_imaging.png)
-<figcaption>
-Capon pseudospectrum for a single VIPIR RIQ sounding.  The left panel shows the
-per-pulse profile; the right panel shows the 4-pulse RTI.
-</figcaption>
-</figure>
+:::{figure} ../figures/analysis_es_imaging.png
+:alt: Es Imaging Single File
+
+Capon pseudospectrum for a single VIPIR RIQ sounding. The left panel shows the per-pulse profile; the right panel shows the 4-pulse RTI.
+:::
 
 ---
 
@@ -229,30 +215,23 @@ so multiple files run Capon concurrently on separate OS threads.
 
 ### Output figures
 
-<figure markdown>
-![Es Aggregator Sanity](../figures/es_aggregator_example.png)
-<figcaption>
-Single-file sanity check. (a) Conventional pulse-by-pulse RTI (Rx-averaged,
-blanked below 60 km). (b) Capon Z=50. (c) Capon Z=100. (d) Mean 1-D profile
-comparison. WI937, f=3.000 MHz.
-</figcaption>
-</figure>
+:::{figure} ../figures/es_aggregator_example.png
+:alt: Es Aggregator Sanity
 
-<figure markdown>
-![Es Aggregator Time-Series](../figures/es_aggregator_timeseries.png)
-<figcaption>
-20-file time-series RTI. (a) Conventional mean amplitude. (b) Capon Z=50.
-(c) Capon Z=100. Each column is one pulse (4 per file); tick marks show file
-boundaries (~60 s cadence). Files processed in parallel with ThreadPoolExecutor.
-</figcaption>
-</figure>
+Single-file sanity check. (a) Conventional pulse-by-pulse RTI (Rx-averaged, blanked below 60 km). (b) Capon Z=50. (c) Capon Z=100. (d) Mean 1-D profile comparison. WI937, f=3.000 MHz.
+:::
+
+:::{figure} ../figures/es_aggregator_timeseries.png
+:alt: Es Aggregator Time-Series
+
+20-file time-series RTI. (a) Conventional mean amplitude. (b) Capon Z=50. (c) Capon Z=100. Each column is one pulse (4 per file); tick marks show file boundaries (~60 s cadence). Files processed in parallel with ThreadPoolExecutor.
+:::
 
 ---
 
 ## Run all examples
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 
 # Algorithm validation (no real data needed)
 python examples/vipir/analysis/es_imaging_sanity_check.py

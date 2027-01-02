@@ -94,40 +94,19 @@ def smooth(x: np.ndarray, window_len: int = 11, window: str = "hanning") -> np.n
 
 
 def setsize(size: int = 8) -> None:
-    """Configure matplotlib defaults for a consistent style.
+    """Give all later Matplotlib figures the Pynasonde style.
 
-    The ``scienceplots`` styles are applied when the package is installed
-    (``pynasonde[plots]``) and skipped otherwise.
+    The plot classes do not need it: they use the style without changing the settings
+    of Matplotlib. Call it for own figures that should look the same.
 
     Args:
-        size: Base font size applied to the plot configuration.
+        size: Base font size in points.
     """
-
-    import matplotlib as mpl
     import matplotlib.pyplot as plt
 
-    try:
-        import scienceplots  # noqa: F401  (registers the "science"/"ieee" styles)
+    from pynasonde.plot_style import style_settings
 
-        plt.style.use(["science", "ieee"])
-    except (ImportError, OSError):
-        logger.debug("scienceplots not installed; using default Matplotlib style.")
-    plt.rcParams.update(
-        {
-            "text.usetex": False,
-        }
-    )
-    plt.rcParams["font.family"] = "sans-serif"
-    plt.rcParams["font.sans-serif"] = [
-        "Tahoma",
-        "DejaVu Sans",
-        "Lucida Grande",
-        "Verdana",
-    ]
-    mpl.rcParams.update(
-        {"xtick.labelsize": size, "ytick.labelsize": size, "font.size": size}
-    )
-    return
+    plt.rcParams.update(style_settings(size))
 
 
 def to_namespace(d: object) -> SimpleNamespace:

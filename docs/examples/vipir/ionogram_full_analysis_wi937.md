@@ -1,14 +1,6 @@
 # Full Parameter Analysis — WI937
 
-<div class="hero">
-  <h3>Filter → Echo Parameters → 3-D Drift Velocity</h3>
-  <p>
-    End-to-end diagnostic workflow: load a WI937 RIQ sounding, apply the
-    six-stage <code>IonogramFilter</code>, then compute and compare all
-    Dynasonde parameters (amplitude, EP, PP, V*) and 3-D drift velocity
-    [Vx, Vy, Vz] between raw and filtered echo clouds.
-  </p>
-</div>
+End-to-end diagnostic workflow: load a WI937 RIQ sounding, apply the six-stage `IonogramFilter`, then compute and compare all Dynasonde parameters (amplitude, EP, PP, V*) and 3-D drift velocity [Vx, Vy, Vz] between raw and filtered echo clouds.
 
 **Script**: `examples/vipir/ionogram_full_analysis_wi937.py`
 
@@ -128,20 +120,17 @@ Saved to `docs/examples/figures/ionogram_full_analysis_wi937.png`:
 | **(H)** Vx/Vy/Vz vs height — filtered | Three-component drift from filtered echoes |
 | **(I)** Fit quality: raw vs filtered | RMS LOS residual and echo count per bin, dual x-axes |
 
-<figure markdown>
-![Full analysis WI937](../figures/ionogram_full_analysis_wi937.png)
-<figcaption>
-WI937 2022-233 23:59 UT.  3×3 diagnostic comparing raw (grey) and
-filtered (coloured) echo parameters and the resulting 3-D drift velocity.
-</figcaption>
-</figure>
+:::{figure} ../figures/ionogram_full_analysis_wi937.png
+:alt: Full analysis WI937
+
+WI937 2022-233 23:59 UT. 3×3 diagnostic comparing raw (grey) and filtered (coloured) echo parameters and the resulting 3-D drift velocity.
+:::
 
 ---
 
 ## Run
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/ionogram_full_analysis_wi937.py
 ```
 

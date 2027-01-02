@@ -1,12 +1,16 @@
 # Ionogram Scaler (`pynasonde.vipir.analysis.scaler`)
 
-<div class="hero">
-  <h3>Automatic Ionogram Parameter Scaling</h3>
-  <p>
-    Derives standard URSI/CCIR ionospheric parameters from a filtered,
-    O-mode-labelled echo DataFrame with bootstrap uncertainty estimates.
-  </p>
-</div>
+Derives standard URSI/CCIR ionospheric parameters from a filtered, O-mode-labelled echo DataFrame with bootstrap uncertainty estimates.
+
+:::{admonition} Retired in 2.0
+:class: warning
+
+`IonogramScaler` still works, with a warning, and will be removed in a later release. Use
+[`echo_grid_from_riq`](echo_grid.md) with `scale_day` instead: one scaler for all sounders, with true
+heights and uncertainties. Interference makes the foF2 of
+`IonogramScaler` too high, and its MUF(3000) is about 30 % too high, because its
+formula takes the Earth as flat. `scale_day` gives no virtual heights (h′).
+:::
 
 ## Scaled parameters
 
@@ -33,13 +37,10 @@ Layer height windows used internally:
 
 ## Classes
 
-::: pynasonde.vipir.analysis.scaler
-    options:
-      members:
-        - IonogramScaler
-        - ScaledParameters
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.scaler
+   :members: IonogramScaler, ScaledParameters
+```
 
 ---
 

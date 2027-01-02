@@ -1,29 +1,24 @@
 # Echo Extraction — WI937 (Wallops Island, older VIPIR format)
 
-<div class="hero">
-  <h3>Dynasonde-Style Seven-Parameter Analysis — VIPIR Version 0</h3>
-  <p>
-    Load a VIPIR <code>.RIQ</code> binary file recorded by the WI937 sounder
-    at Wallops Island (2022) using the older <code>vipir_version=0</code>
-    format, run the seven-parameter echo extractor, and produce a 2×3
-    diagnostic figure.
-  </p>
-</div>
+Load a VIPIR `.RIQ` binary file recorded by the WI937 sounder at Wallops Island (2022) using the older `vipir_version=0` format, run the seven-parameter echo extractor, and produce a 2×3 diagnostic figure.
 
 This page explains `examples/vipir/echo_extraction_wi937.py`.
 
-!!! note "How this example differs from the PL407 example"
-    | Aspect | PL407 (2024) | WI937 (2022) |
-    |--------|-------------|-------------|
-    | `vipir_config` | `configs[0]` | `configs[1]` |
-    | `vipir_version` | 1 | 0 |
-    | `data_type` | 2 | 1 |
-    | Frequency sweep | linear step | logarithmic step |
-    | Ionogram x-axis | linear | **log scale** |
+:::{admonition} How this example differs from the PL407 example
+:class: note
 
-    The only code change needed to switch formats is the `vipir_config`
-    argument to `RiqDataset.create_from_file()`.  All echo-extraction and
-    plotting logic is identical.
+| Aspect | PL407 (2024) | WI937 (2022) |
+|--------|-------------|-------------|
+| `vipir_config` | `configs[0]` | `configs[1]` |
+| `vipir_version` | 1 | 0 |
+| `data_type` | 2 | 1 |
+| Frequency sweep | linear step | logarithmic step |
+| Ionogram x-axis | linear | **log scale** |
+
+The only code change needed to switch formats is the `vipir_config`
+argument to `RiqDataset.create_from_file()`.  All echo-extraction and
+plotting logic is identical.
+:::
 
 ---
 
@@ -158,20 +153,16 @@ riq = RiqDataset.create_from_file(fname, vipir_config=VIPIR_VERSION_MAP.configs[
 ## Run
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/echo_extraction_wi937.py
 ```
 
 ## Output figure
 
-<figure markdown>
-![WI937 Echo Extraction](../figures/echo_extraction_wi937.png)
-<figcaption>
-2×3 diagnostic figure for WI937 2022-08-21 23:59 UT.
-Panel A uses a log frequency axis matching the instrument's logarithmic
-sweep schedule.
-</figcaption>
-</figure>
+:::{figure} ../figures/echo_extraction_wi937.png
+:alt: WI937 Echo Extraction
+
+2×3 diagnostic figure for WI937 2022-08-21 23:59 UT. Panel A uses a log frequency axis matching the instrument's logarithmic sweep schedule.
+:::
 
 ## Related Files
 

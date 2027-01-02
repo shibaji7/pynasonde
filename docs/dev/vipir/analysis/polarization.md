@@ -1,12 +1,6 @@
 # Polarization Classifier (`pynasonde.vipir.analysis.polarization`)
 
-<div class="hero">
-  <h3>O/X Wave-Mode Separation via PP Polarization Parameter</h3>
-  <p>
-    Labels each echo "O", "X", "ambiguous", or "unknown" by thresholding the
-    PP chirality parameter from the Dynasonde seven-parameter signal model.
-  </p>
-</div>
+Labels each echo "O", "X", "ambiguous", or "unknown" by thresholding the PP chirality parameter from the Dynasonde seven-parameter signal model.
 
 ## Theory
 
@@ -22,13 +16,10 @@ The sign convention is station-specific:
 
 ## Classes
 
-::: pynasonde.vipir.analysis.polarization
-    options:
-      members:
-        - PolarizationClassifier
-        - PolarizationResult
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.polarization
+   :members: PolarizationClassifier, PolarizationResult
+```
 
 ---
 

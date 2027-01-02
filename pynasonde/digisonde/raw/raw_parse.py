@@ -19,7 +19,7 @@ the program parameters::
     total_pulses = n_coarse × pulses_per_freq              # e.g. 13 920
     sounding_duration_s = total_pulses × IPP               # e.g. 139 s
 
-For the default Kirtland schedule (IPP = 10 ms, nRep = 8, O+X, 2–15 MHz):
+For the default schedule (IPP = 10 ms, nRep = 8, O+X, 2–15 MHz):
 each sounding reads **~139 one-second .bin files**.  The 12-minute cadence
 gives enough margin so that the *next* sounding starts only after all data
 for the current one has been collected.
@@ -115,7 +115,7 @@ class IonogramResult:
         phase_o: Ordinary-mode phase at the Doppler peak (radians), or ``None`` when
             ``Save Phase`` was not requested.
         phase_x: Extraordinary-mode phase at the Doppler peak (radians), or ``None``.
-        program_id: Identifier string from the program dictionary (e.g. ``"DPS4D_Kirtland0"``).
+        program_id: Identifier string from the program dictionary (e.g. ``"DPS4D_Station0"``).
         epoch: UTC epoch of the sounding.
     """
 
@@ -510,7 +510,7 @@ def process(
     **Notes**
 
     **Integration depth and file count** — see module docstring for the full
-    table.  For the default Kirtland schedule (IPP = 10 ms, nRep = 8, O+X,
+    table.  For the default schedule (IPP = 10 ms, nRep = 8, O+X,
     2–15 MHz at 30 kHz steps) each call reads ≈139 one-second ``.bin`` files
     and takes about 139 s of wall-clock IQ data.  The 12-minute cadence in
     :func:`main` leaves margin before the next sounding.  Reducing ``nRep``
@@ -788,7 +788,7 @@ def process(
 
 
 def main() -> None:
-    """Process 10 consecutive soundings from the 2023-10-14 Kirtland dataset.
+    """Process 10 consecutive soundings from the 2023-10-14 IQ dataset.
 
     Integration tradeoff note
     -------------------------
@@ -813,7 +813,7 @@ def main() -> None:
             "rxTag": "ch0",
             "Save Phase": True,
             "Signal Type": "DPS4D",
-            "ID": "DPS4D_Kirtland0",
+            "ID": "DPS4D_Station0",
             "Freq Stepping Law": "linear",
             "Lower Freq Limit": 2e6,
             "Upper Freq Limit": 15e6,

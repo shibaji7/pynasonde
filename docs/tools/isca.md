@@ -1,17 +1,11 @@
-<!-- 
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
-
--->
 # AutoScale-ISCA: _Automatic Ionogram Scaler using Image Segmentation and Clustering Analysis_
 `AutoScale-ISCA` is a **Machine Learing**-based (ML) tool within the Pynasonde framework designed for the automatic scaling of ionograms. Leveraging sophisticated image segmentation and clustering techniques, this tool reduces the need for manual intervention, delivering reliable and accurate extraction of ionospheric parameters. The tool employs methods like fuzzy K-means clustering, Otsu's thresholding, and DBSCAN (Density-Based Spatial Clustering of Applications with Noise), allowing researchers to process ionogram data more efficiently, especially during complex space weather events.
 
-<figure markdown>
-![Figure 01](../figures/ISCA-001.png)
-<figcaption>Figure 01: Illustration of the various stages of AutoScale-ISCA in action. The figure showcases the effectiveness of AutoScale-ISCA in processing ionograms. It presents the output from different stages of the tool applied to a vertical ionogram. The event occurred at 15:50:03 UT on April 4, 2024, and was related to the 2024 Great American Eclipse (GAE). The stages shown include: (a) Raw vertical ionogram, (b) Filtered ionogram (based on a frequency-noise profiler and expected virtual height), (c) Segmented ionogram using fuzzy K-means clustering, (d) Binary image created from the segmented part using Otsu's thresholding, (e) Traces identified using density-based clustering (DBSCAN), (f) Estimated parameters $fo_s$ (critical frequency) and $hm_s$ (layer height).
-</figcaption>
-</figure>
+:::{figure} ../figures/ISCA-001.png
+:alt: Figure 01
+
+Figure 01: Illustration of the various stages of AutoScale-ISCA in action. The figure showcases the effectiveness of AutoScale-ISCA in processing ionograms. It presents the output from different stages of the tool applied to a vertical ionogram. The event occurred at 15:50:03 UT on April 4, 2024, and was related to the 2024 Great American Eclipse (GAE). The stages shown include: (a) Raw vertical ionogram, (b) Filtered ionogram (based on a frequency-noise profiler and expected virtual height), (c) Segmented ionogram using fuzzy K-means clustering, (d) Binary image created from the segmented part using Otsu's thresholding, (e) Traces identified using density-based clustering (DBSCAN), (f) Estimated parameters $fo_s$ (critical frequency) and $hm_s$ (layer height).
+:::
 
 ## Working of AutoScale-ISCA
 The workflow of AutoScale-ISCA begins with raw ionogram data, which undergoes a series of stages to extract meaningful parameters:
@@ -37,5 +31,3 @@ The workflow of AutoScale-ISCA begins with raw ionogram data, which undergoes a 
 
 ## Summarize the process
 AutoScale-ISCA is a highly efficient tool that automates ionogram scaling using state-of-the-art image segmentation and clustering techniques. By combining fuzzy K-means, Otsu's thresholding, and DBSCAN, it provides a comprehensive and accurate method for extracting critical ionospheric parameters. This tool plays an essential role in space weather studies, allowing scientists to analyze complex ionospheric phenomena such as those associated with the 2024 Great American Eclipse.
-
-

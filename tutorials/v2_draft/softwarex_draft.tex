@@ -222,19 +222,18 @@ cross-receiver baseline phase differences, and coherence. The new
 \texttt{DidBaseConnector} connects to GIRO \texttt{DIDBase} over its Firebird
 SQL interface, listing available stations and fetching raw files or parsed
 DataFrames for a station and date range in any supported format. Finally, the
-\texttt{digisonde.scaler} package generalises the scaling routine introduced
-in v1.0.0: a schema-detection layer normalises RSF/SBF, MMM, or CADI echo
-columns onto one canonical table, after which the same clustering,
-RFI-filtering, and layer-height estimation logic runs unchanged regardless of
-which format produced the input.
+\texttt{digisonde.scaler} package replaces the scaling routine introduced in
+v1.0.0: \texttt{scale\_day} scales all ionograms of a day together, from raw
+RSF and MMM files or from any echo table, and returns foE, foF1, foF2, the
+true heights hmE, hmF1 and hmF2, and MUF(3000), with flags that tell which
+values are certain.
 
 Within \texttt{vipir}, the new \texttt{EchoExtractor} implements
 Dynasonde-style seven-parameter echo extraction~\cite{Zabotin2005} directly
 from RIQ in-phase/quadrature cubes, in place of the coarser, image-based
-scaling that v1.0.0 applied only to already-processed SDR ionograms. Building
-on its output, the new \texttt{IonogramScaler} derives standard URSI/CCIR
-parameters, and the new \texttt{PolarizationClassifier} labels each echo as
-O-, X-mode, or ambiguous.
+scaling that v1.0.0 applied only to already-processed SDR ionograms. Its
+output can be scaled with the same \texttt{scale\_day} as a Digisonde, and the
+new \texttt{PolarizationClassifier} labels each echo as O-, X-mode, or ambiguous.
 
 \subsection{Software functionalities}
 \label{ssec:functionalities}
@@ -275,15 +274,15 @@ downloads raw ionogram files for a station and date range in a chosen
 format, and a DataFrame-returning method that parses the fetched files
 directly, without requiring an intermediate on-disk step. The
 \texttt{digisonde.scaler} package that consumes this data (or any locally
-held \texttt{RSF}/\texttt{SBF}/\texttt{MMM}/CADI file) is DataFrame-native
-rather than format-specific: a schema-detection step recognises the
-column layout of each source format and normalises it onto one canonical
-echo table, after which a Viterbi-style dynamic-programming tracker follows
-the strongest coherent trace across frequency, and RANSAC- and
-DBSCAN-regularised post-processing~\cite{Xu2009} produces layer-height
-estimates. Because the normalisation step is the only format-specific code
-path, adding a new Digisonde-family format to the autoscaler in the future
-requires no change to the scaling logic itself.
+held \texttt{RSF}, \texttt{SBF} or \texttt{MMM} file) puts the O-mode echoes
+of each ionogram on one grid of frequency and height. OpenCV filters remove
+interference, a Viterbi search finds the trace, and rules from ionospheric
+physics tell it from the X mode and from echoes that were reflected twice.
+Each critical frequency then follows a best path through the day, so that
+neighbouring ionograms outvote a bad one. The true heights come from a
+least-squares inversion of the trace with the magnetic field, and MUF(3000)
+from the standard curve of the URSI handbook. There is no training data and
+no setting for a station.
 
 \subsubsection{Working principle of VIPIR echo extraction, scaling, and polarization}
 
@@ -295,10 +294,10 @@ Dynasonde-style echo parameters~\cite{Zabotin2005}: gross phase, Doppler
 velocity, stationary-phase group range, eastward and northward echo
 location, polarization chirality, and planar-wavefront residual, alongside
 peak amplitude. The resulting per-echo table feeds two downstream routines.
-\texttt{IonogramScaler} derives the standard URSI/CCIR parameters --- foE,
-h$'$E, foF1, h$'$F, foF2, h$'$F2, MUF(3000), and M(3000)F2 --- from a
-filtered, mode-labelled trace, with bootstrap-resampled uncertainty on foF2
-and h$'$F2. \texttt{PolarizationClassifier} labels each echo O-mode, X-mode,
+\texttt{echo\_grid\_from\_riq} puts the echoes of one mode on even steps of
+frequency and height and drops the second echoes of a strong sporadic E
+layer, so that \texttt{scale\_day} can scale them like those of a Digisonde.
+\texttt{PolarizationClassifier} labels each echo O-mode, X-mode,
 or ambiguous by thresholding the sign of the polarization-chirality
 parameter against a configurable convention that accounts for the local
 geomagnetic hemisphere and antenna wiring, so that scaling and further
@@ -383,14 +382,14 @@ direction, and a full day of soundings is stacked into a directogram (ground
 distance versus UT time, amplitude-coloured) that reveals small-scale,
 transient structures --- such as sporadic-E patches or travelling
 disturbances --- not visible in any single ionogram. Fig.~\ref{fig:rsfdir}
-shows both products for station KR835.
+shows both products for made-up echoes.
 
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.47\textwidth]{../../docs/examples/figures/rsf_direction_ionogram_KR835.png}
-  \includegraphics[width=0.47\textwidth]{../../docs/examples/figures/rsf_directogram_KR835_daily.png}
-  \caption{Left: direction-coded RSF ionogram for KR835 (colour = arrival
-    azimuth). Right: daily directogram for the same station (time vs.\
+  \includegraphics[width=0.47\textwidth]{../../docs/examples/figures/rsf_direction_ionogram.png}
+  \includegraphics[width=0.47\textwidth]{../../docs/examples/figures/rsf_directogram_daily.png}
+  \caption{Left: direction-coded RSF ionogram of made-up echoes (colour = arrival
+    azimuth). Right: daily directogram of made-up echoes (time vs.\
     ground distance, amplitude-coloured).}
   \label{fig:rsfdir}
 \end{figure}
@@ -404,13 +403,10 @@ The example scripts \texttt{cadi\_products.py} and
 \texttt{product="products"} or \texttt{"echoes"}) and rendering the
 resulting cross-receiver baseline phase differences as an
 O/X-mode diagnostic (Fig.~\ref{fig:cadi}). The example script
-\texttt{rsf\_scaler.py} demonstrates the companion cross-format autoscaler:
-an \texttt{RSF} file is loaded with \texttt{RsfExtractor}, converted to a
-DataFrame, and passed to \texttt{scale\_dataframe()} with
-\texttt{method="viterbi"} together with per-layer height and frequency
-windows; the same call, with no change to the scaling logic, accepts
-\texttt{SBF}, \texttt{MMM}, or CADI product DataFrames. Fig.~\ref{fig:scaler} shows the resulting Viterbi E/F2
-traces overlaid on the raw O/X ionogram.
+\texttt{boulder\_eclipse\_2024.py} downloads the raw \texttt{MMM} files of
+Boulder on 8 April 2024 from NOAA and scales the day with
+\texttt{scale\_day()}. Fig.~\ref{fig:scaler} shows how the trace is found
+before, near the maximum of, and after the eclipse.
 
 \begin{figure}[h!]
   \centering
@@ -422,9 +418,9 @@ traces overlaid on the raw O/X ionogram.
 
 \begin{figure}[h!]
   \centering
-  \includegraphics[width=0.8\textwidth]{../../docs/examples/figures/rsf_scaler_viterbi.png}
-  \caption{Raw RSF O/X ionogram with layer-specific Viterbi traces from the
-    cross-format autoscaler (\texttt{scale\_dataframe}).}
+  \includegraphics[width=0.8\textwidth]{../../docs/examples/figures/boulder_eclipse_steps.png}
+  \caption{From the raw ionogram to the trace and the critical frequencies at
+    Boulder on 8 April 2024 (\texttt{scale\_day}).}
   \label{fig:scaler}
 \end{figure}
 
@@ -436,8 +432,8 @@ passed to \texttt{EchoExtractor}, which derives the seven Dynasonde-style
 echo parameters for every coherent range gate in every pulse set and returns
 a DataFrame or \texttt{xarray.Dataset}. This table is passed in turn to
 \texttt{PolarizationClassifier}, which labels each echo O-, X-mode, or
-ambiguous, and to \texttt{IonogramScaler}, which derives foE, foF2, h$'$F2,
-and MUF(3000) from the O-mode-only subset. Fig.~\ref{fig:echo} shows the
+ambiguous, and to \texttt{echo\_grid\_from\_riq}, which prepares it for
+\texttt{scale\_day}. Fig.~\ref{fig:echo} shows the
 resulting six-panel diagnostic (ionogram, direction cosines, Doppler
 velocity, and polarization) for a WI937 sounding.
 

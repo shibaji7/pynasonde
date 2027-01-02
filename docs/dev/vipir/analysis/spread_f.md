@@ -1,12 +1,10 @@
+---
+orphan: true
+---
+
 # Spread-F Analyzer (`pynasonde.vipir.analysis.spread_f`)
 
-<div class="hero">
-  <h3>Spread-F Detection and Characterisation</h3>
-  <p>
-    Classifies ionograms as range spread-F, frequency spread-F, mixed, or none,
-    based on height IQR per frequency step and echo persistence beyond foF2.
-  </p>
-</div>
+Classifies ionograms as range spread-F, frequency spread-F, mixed, or none, based on height IQR per frequency step and echo persistence beyond foF2.
 
 ## Theory
 
@@ -21,13 +19,10 @@ Spread-F appears as diffuse scattering from F-layer irregularities:
 
 ## Classes
 
-::: pynasonde.vipir.analysis.spread_f
-    options:
-      members:
-        - SpreadFAnalyzer
-        - SpreadFResult
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.spread_f
+   :members: SpreadFAnalyzer, SpreadFResult
+```
 
 ---
 

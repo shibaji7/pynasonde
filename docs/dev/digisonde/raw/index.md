@@ -2,13 +2,14 @@
 
 This section documents the raw IQ processing pipeline for DPS4D Digisonde recordings.
 
-Contents
+```{toctree}
+:maxdepth: 1
 
-- `raw_parse.md` — `process()` function: full sounding pipeline (IQ → complementary-code correlation → ionogram NetCDF)
-- `iq_reader.md` — `IQStream` reader: time-partitioned binary file management
-- `raw_plots.md` — `RawPlots` / `AFRLPlots`: PSD and spectrogram visualisation helpers
-
-## Example quick start
+raw_parse
+iq_reader
+raw_plots
+```
+## Quick start
 
 ```py
 from pynasonde.digisonde.raw.raw_parse import process
@@ -16,7 +17,7 @@ import datetime as dt
 
 program = {
     "Epoch": dt.datetime(2023, 10, 14, 16, 0, tzinfo=dt.timezone.utc),
-    "ID": "DPS4D_Kirtland0",
+    "ID": "DPS4D_Station0",
     "FFTMode": False,
     "rxTag": "ch0",
     "Save Phase": False,
@@ -33,13 +34,5 @@ program = {
     "Wave Form": "16-chip complementary",
     "Polarization": "O and X",
 }
-process(program, dir_iq="/media/chakras4/69F9D939661D263B", out_dir="out/")
+process(program, dir_iq="path/to/iq/", out_dir="out/")
 ```
-
-::: pynasonde.digisonde.raw.raw_parse
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
-        members:
-            - process

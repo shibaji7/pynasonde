@@ -85,7 +85,7 @@ Run `make` (or `make help`) for the full, colourful list.
 | `make format-check` | Verify formatting without changing files (what CI runs) |
 | `make typecheck` | `mypy` (informational, see [Type hints](#type-hints)) |
 | `make check-docs` | Check that doc code blocks parse, API directives resolve and imports in docs and examples exist |
-| `make docs` | Strict MkDocs build into `site/` |
+| `make docs` | Sphinx build into `site/`; warnings are errors |
 | `make docs-serve` | Serve the docs locally with live reload |
 | `make build-dist` | Clean, then build sdist and wheel |
 | `make clean` | Remove build, cache and test artefacts |
@@ -107,8 +107,8 @@ core unless every module needs it) and update that table.
 Tests live in `tests/` (about 980 tests, pytest). Conventions:
 
 - **Synthetic data first.** Most tests build small DataFrames or byte buffers in
-  code. Small sample files that ship with the repo are in `examples/data/`.
-  Skip (never fail) when an optional sample file is missing.
+  code. `examples/digisonde/made_up_files.py` writes RSF, SKY, DFT and DVL files. The
+  repo holds no measured files. Skip (never fail) when an optional local file is missing.
 - **Optional dependencies.** A test that needs a package from an extra must guard
   it, so the test is skipped on a lean install:
 
@@ -123,9 +123,9 @@ Tests live in `tests/` (about 980 tests, pytest). Conventions:
   `--ignore` list in the workflow, or the other job will fail loudly.
   `tests/extras_smoke.py <extra>` is the import check each job runs; add your new
   module there.
-- **Examples are tested.** `tests/test_examples_smoke.py` runs examples that ship
-  with data, inside a temporary directory, so they cannot overwrite tracked
-  figures. New examples with bundled data should get a smoke test.
+- **Examples are tested.** `tests/test_examples_smoke.py` runs examples on
+  made-up files, without network and inside a temporary directory, so they cannot
+  overwrite tracked figures. New examples should get a smoke test.
 - **Live tests** (anything touching a real server, for example DIDBase) are marked
   `@pytest.mark.live` and are opt-in (`make test-live`). They must skip, not fail,
   when the driver, client library or network is missing.
@@ -143,21 +143,20 @@ submodule or worktree pointer.
   example load it; real environment variables take precedence. `make test-live` runs the
   opt-in DIDBase and DriftBase login tests.
 - Examples must not contain personal absolute paths. Take data locations from
-  environment variables with a safe default (for example the bundled files in
-  `examples/data/`), as `examples/digisonde/rsf_direction_ionogram.py` does.
+  environment variables with a safe default (for example made-up files, or
+  open data as in `examples/digisonde/boulder.py`), as `examples/digisonde/rsf_direction_ionogram.py` does.
 
 ## Code style
 
 - Format with `make format`. CI runs `isort --check-only` and `black --check`
   (black 24.x, isort 5.x with the black profile; configured in `pyproject.toml`).
 - **Docstrings: Google style** (`Args:`, `Returns:`, `Raises:`, `Attributes:`),
-  because mkdocstrings parses them with the `google` handler. Pitfall: names such
+  which Sphinx reads with `napoleon`. Pitfall: names such
   as `Classes:`, `Methods:`, `Attributes:` and `Returns:` at the start of a line
   are treated as sections. Use them only with the Google layout (indented
   `name: description` entries); a free-text list under a `Classes:` header breaks
   the docs build.
-- One entry per parameter. Do not group names (`min_range, max_range:`); griffe
-  warns that the name is not in the signature.
+- One entry per parameter. Do not group names (`min_range, max_range:`), because only the first would be shown as a parameter.
 - Public functions and classes need a docstring. Do not paste numpy-style
   (`Parameters` with a dashed underline) sections into new code.
 
@@ -170,16 +169,19 @@ add a new `mypy` error in code you touch.
 
 ## Documentation
 
-Docs are MkDocs (Material) with mkdocstrings and live in `docs/`; the navigation
-is in `mkdocs.yml`. For a new module:
+Docs are Markdown pages in `docs/`, built with Sphinx, `myst-parser` and the Read the
+Docs theme. The settings are in `docs/conf.py`, and the menu comes from the `toctree`
+blocks in the pages. For a new module:
 
 1. Add an API page under `docs/dev/<package>/` (copy a neighbouring page) and list
-   it in `mkdocs.yml` and `docs/dev/api_index.md`.
-2. For a new example, add a page under `docs/examples/` that explains the call
-   flow, shows the figure, and says which extra to install and how to run it.
-3. `make docs` must pass (it builds with `--strict`), and so must `make check-docs`, which
-   verifies that every `:::` API directive and `members:` entry resolves, every Python code
-   block parses, and every `pynasonde` import in the docs and `examples/` exists. CI runs it too.
+   it in the `toctree` of the `index.md` next to it and in the table of
+   `docs/dev/index.md`.
+2. For a new example, add a page under `docs/examples/` that explains the steps, shows
+   the figure and the script (`literalinclude`), and says which extra to install and how to
+   run it. List it in `docs/examples/index.md`.
+3. `make docs` must pass: a link or a name that does not exist is an error. So must
+   `make check-docs`, which verifies that every Python code block parses and every
+   `pynasonde` import in the docs and `examples/` exists. CI runs both.
 
 Documentation is published per release on Read the Docs: each tag builds from its
 own copy of `.readthedocs.yaml`, so older versions keep their original docs.

@@ -48,6 +48,8 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -116,6 +118,7 @@ class SpreadFResult:
             f"height_IQR={self.height_iqr_km:.1f} km"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot height IQR vs frequency and EP mean vs height bin.
 
@@ -129,7 +132,7 @@ class SpreadFResult:
         matplotlib.axes.Axes
         """
         if ax is None:
-            fig, axes = plt.subplots(1, 2, figsize=(11, 4))
+            fig, axes = plt.subplots(1, 2, figsize=(ps.WIDTH_IN, 2.6))
         else:
             axes = [ax, ax]
 
@@ -143,7 +146,7 @@ class SpreadFResult:
                 freq[~spread],
                 iqr[~spread],
                 width=0.05,
-                color="steelblue",
+                color=ps.LAYER_COLORS["F2"],
                 alpha=0.8,
                 label="normal",
             )
@@ -151,14 +154,14 @@ class SpreadFResult:
                 freq[spread],
                 iqr[spread],
                 width=0.05,
-                color="tab:red",
+                color=ps.WARN_COLOR,
                 alpha=0.8,
                 label="spread-F",
             )
         ax0.set_xlabel("Frequency (MHz)")
         ax0.set_ylabel("Height IQR (km)")
         ax0.set_title(f"Range spread-F  [{self.classification}]")
-        ax0.legend(fontsize=8)
+        ps.light_legend(ax0)
 
         # ── right panel: EP mean vs height bin ─────────────────────────
         ax1 = axes[1]
@@ -166,8 +169,10 @@ class SpreadFResult:
             h = self.ep_by_height["height_bin_km"]
             ep = self.ep_by_height["ep_mean_deg"]
             eps = self.ep_by_height["ep_std_deg"]
-            ax1.plot(ep, h, "o-", color="darkorange", ms=4)
-            ax1.fill_betweenx(h, ep - eps, ep + eps, alpha=0.25, color="darkorange")
+            ax1.plot(ep, h, "o-", color=ps.LAYER_COLORS["F1"], ms=4)
+            ax1.fill_betweenx(
+                h, ep - eps, ep + eps, alpha=0.25, color=ps.LAYER_COLORS["F1"]
+            )
         ax1.set_xlabel("Mean EP  (degrees)")
         ax1.set_ylabel("Virtual height (km)")
         ax1.set_title("EP irregularity proxy")
