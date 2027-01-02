@@ -22,6 +22,8 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   search and physics, without training data. Includes a fast reader
   (`read_echo_grid`), true heights with the magnetic field (`invert_trace`) and made-up
   ionograms with known values. The present scaler is unchanged.
+- `pynasonde.vipir.analysis.echo_grid_from_riq` and `echo_grid_from_ngi`: the same scaler for
+  VIPIR soundings.
 - `plot_ionogram_steps` and `plot_day_comparison` in `pynasonde.digisonde.digi_plots`;
   their style is in `pynasonde.plot_style`.
 - `GrmSplitter.load_dataframes(frame_slice=...)` to load a subset of ionograms.
@@ -72,6 +74,8 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   `[project]` table in `pyproject.toml` hid `install_requires` from `setup.py`), so
   `pip install pynasonde` installed only pynasonde itself. 2.0 declares the core
   dependencies and the per-module extras.
+- `EchoExtractor` gave wrong echo times: `pri_ut` counts from 0 UT, but was added to the
+  start of the file. `time`, `time_start` and `time_end` were late by the time of day.
 - `SaoSummaryPlots` isodensity plots failed to save with Matplotlib 3.11
   (out-of-range contour labels).
 - `vipir.ngi.utils.setsize` required `scienceplots`.

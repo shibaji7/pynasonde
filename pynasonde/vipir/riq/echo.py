@@ -122,12 +122,12 @@ class Echo:
     gate_index : int
         Range-gate index within the pulse set (0-based).
     pulse_ut : float
-        Universal-time stamp of the first pulse in the set (seconds from the
-        file epoch, taken from ``PCT.pri_ut``).  Retained as a raw float for
+        Universal-time stamp of the first pulse in the set (seconds since
+        0 UT, taken from ``PCT.pri_ut``).  Retained as a raw float for
         duration arithmetic; use ``time`` for human-readable wall-clock access.
     time : datetime or None
         Absolute UTC datetime of this pulse, computed as
-        ``datetime.utcfromtimestamp(sct.start_epoch) + timedelta(seconds=pulse_ut)``.
+        0 UT of the day in ``sct.start_epoch`` plus ``pulse_ut`` seconds.
         ``None`` when the file epoch could not be determined.
     rx_count : int
         Number of receivers used in the spatial LS fit for XL/YL/EP.
@@ -150,7 +150,7 @@ class Echo:
     # ── Diagnostics ────────────────────────────────────────────────────────
     snr_db: float = np.nan
     gate_index: int = -1
-    pulse_ut: float = np.nan  # seconds from file epoch (raw float)
+    pulse_ut: float = np.nan  # seconds since 0 UT (raw float)
     time: datetime = None  # absolute UTC datetime of this pulse
     rx_count: int = 0
 
@@ -284,7 +284,7 @@ class EchoExtractor:
         self._pri_s: float = float(sct.timing.pri) * 1e-6
 
         # File epoch as an aware UTC datetime — used to convert pulse_ut
-        # (seconds from epoch) to absolute wall-clock times.
+        # (seconds since 0 UT) to absolute wall-clock times.
         # Primary source: sct.start_epoch (Unix timestamp).
         # Fallback: reconstruct from year / daynumber / hour / minute / second
         # when start_epoch is zero or out of the representable datetime range.
@@ -412,7 +412,7 @@ class EchoExtractor:
             "residual_deg": ("deg", "LS wavefront residual EP"),
             "snr_db": ("dB", "Coherent SNR"),
             "gate_index": ("1", "Range gate index"),
-            "pulse_ut": ("s", "Pulse universal time (seconds from file epoch)"),
+            "pulse_ut": ("s", "Pulse universal time (seconds since 0 UT)"),
             "time": ("UTC", "Absolute UTC datetime of pulse"),
             "rx_count": ("1", "Receivers used in LS fit"),
             # interferometric extensions
@@ -686,12 +686,12 @@ class EchoExtractor:
         Args:
             C (np.ndarray, complex, shape (pulse_count, gate_count, rx_count)): Complex IQ cube for one pulse set.
             freq_khz (float): Sounding frequency (kHz).
-            pulse_ut (float): UT time-stamp of the first pulse (seconds from file epoch).
+            pulse_ut (float): UT time-stamp of the first pulse (seconds since 0 UT).
 
         Returns:
             list of Echo: May be empty when no gate exceeds the SNR threshold.
         """
-        pulse_time = self._epoch_dt + timedelta(seconds=pulse_ut)
+        pulse_time = self._pulse_time(pulse_ut)
         n_pulse, n_gate, n_rx = C.shape
         freq_hz = freq_khz * 1e3
         wavelength_m = _C / freq_hz
@@ -792,6 +792,21 @@ class EchoExtractor:
             echoes.append(echo)
 
         return echoes
+
+    def _pulse_time(self, pulse_ut: float) -> datetime:
+        """Return the UTC time of a pulse.
+
+        Args:
+            pulse_ut (float): Seconds since 0 UT of the day on which the sounding began.
+
+        Returns:
+            datetime: The time; on the next day if the sounding passed midnight.
+        """
+        midnight = self._epoch_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        time = midnight + timedelta(seconds=pulse_ut)
+        if time < self._epoch_dt - timedelta(hours=12):
+            time += timedelta(days=1)
+        return time
 
     def _compute_doppler(
         self,

@@ -85,12 +85,12 @@ jobs:
             extra: digisonde
             smoke: digisonde
             pytest_args: >-
-              tests --ignore=tests/test_echo.py --ignore=tests/test_init_imports.py --ignore=tests/test_interferometric.py --ignore=tests/test_ionogram_filter.py --ignore=tests/test_ngi_plotlib.py --ignore=tests/test_ngi_utils_extra.py --ignore=tests/test_read_riq_utils.py --ignore=tests/test_riq_utils.py --ignore=tests/test_scale_units.py --ignore=tests/test_sct_dump.py --ignore=tests/test_source_units.py --ignore=tests/test_vipir_utils.py
+              tests --ignore=tests/test_echo.py --ignore=tests/test_init_imports.py --ignore=tests/test_interferometric.py --ignore=tests/test_ionogram_filter.py --ignore=tests/test_ngi_plotlib.py --ignore=tests/test_ngi_utils_extra.py --ignore=tests/test_read_riq_utils.py --ignore=tests/test_riq_utils.py --ignore=tests/test_scale_units.py --ignore=tests/test_sct_dump.py --ignore=tests/test_source_units.py --ignore=tests/test_vipir_echo_grid.py --ignore=tests/test_vipir_utils.py
           - name: digisonde-scaler
             extra: digisonde-scaler
             smoke: digisonde-scaler
             pytest_args: >-
-              tests --ignore=tests/test_echo.py --ignore=tests/test_init_imports.py --ignore=tests/test_interferometric.py --ignore=tests/test_ionogram_filter.py --ignore=tests/test_ngi_plotlib.py --ignore=tests/test_ngi_utils_extra.py --ignore=tests/test_read_riq_utils.py --ignore=tests/test_riq_utils.py --ignore=tests/test_scale_units.py --ignore=tests/test_sct_dump.py --ignore=tests/test_source_units.py --ignore=tests/test_vipir_utils.py
+              tests --ignore=tests/test_echo.py --ignore=tests/test_init_imports.py --ignore=tests/test_interferometric.py --ignore=tests/test_ionogram_filter.py --ignore=tests/test_ngi_plotlib.py --ignore=tests/test_ngi_utils_extra.py --ignore=tests/test_read_riq_utils.py --ignore=tests/test_riq_utils.py --ignore=tests/test_scale_units.py --ignore=tests/test_sct_dump.py --ignore=tests/test_source_units.py --ignore=tests/test_vipir_echo_grid.py --ignore=tests/test_vipir_utils.py
           - name: vipir
             extra: vipir
             smoke: vipir
