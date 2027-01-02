@@ -26,8 +26,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 |-----------|-----------------|--------|
 | **v1.0.0** | Initial release (SoftwareX submission), 2025-10-29 | ✅ released |
 | **v1.3.0** | CADI MD2/MD4 support, GRM parser, MMM parser rewrite, DIDBase connector, 2026-06-26 | ✅ released |
-| **v2.0.0** | Selective update of 1.x with **full backward compatibility**: lean core plus per-module install extras, lazy imports, version from the git tag, versioned docs, one scaler for Digisonde and VIPIR, CI per extra, Google-style docstrings and type hints in the documented scope | 🟡 in progress, see the checklist below |
-| **v2.x** | Bring the remaining VIPIR analysis modules into the documented API, one at a time, each with examples and tests | 🔵 planned |
+| **v2.0.0** | Selective update of 1.x (1.x imports keep working, except six removed VIPIR analyses): lean core plus per-module install extras, lazy imports, version from the git tag, versioned docs, one scaler for Digisonde and VIPIR, CI per extra, Google-style docstrings and type hints in the documented scope | 🟡 in progress, see the checklist below |
 | **Later** | Typed package (`py.typed`), Python 3.13, more bundled sample data | 🔵 planned |
 
 ### v2.0.0 release checklist
@@ -35,7 +34,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 - [x] Lean core install and per-module extras (`digisonde`, `digisonde-scaler`,
       `digisonde-db`, `ocr`, `vipir`, `vipir-analysis`, `time`, `web`, `plots`,
       `all`, `docs`, `dev`)
-- [x] Lazy package imports; every 1.x import path still works
+- [x] Lazy package imports; 1.x import paths still work, except the removed VIPIR analyses
 - [x] Version single-sourced from the git tag
 - [x] Changelog, "What's new in 2.0" and install pages; docs config for versioned builds
 - [x] One scaler for Digisonde and VIPIR (`scale_day`) with API pages, examples and tests
@@ -74,7 +73,6 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 | NGI reader (`vipir.ngi`) | ✅ | Its `AutoScaler` is retired in 2.0 |
 | RIQ reader, echo extractor, `IonogramFilter` (`vipir.riq`) | ✅ | |
 | Analysis: `polarization`, `echo_grid` | ✅ | Documented 2.0 scope. `IonogramScaler` is retired in 2.0 |
-| Analysis: `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz`, `es_imaging` | 🟡 | Unchanged, tested and still importable, but not part of the 2.0 documented API; pages remain in the 1.3 docs |
 
 ### Platform
 
@@ -84,7 +82,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 | Lazy imports | 🟡 | Done for `pynasonde`, `digisonde`, `digisonde.parsers`, `digisonde.scaler`, `vipir`, `vipir.analysis`; `vipir.ngi` and `vipir.riq` inits are still eager |
 | Versioned docs (Read the Docs) | 🟡 | Config in place; v1.0.0 and v1.3.0 build locally with their own requirements; tags must be activated in the dashboard |
 | CI | 🟡 | Workflow written; has not yet run on GitHub |
-| Docstrings | 🟡 | Google style across the documented scope; the six out-of-scope analysis modules still use numpy style |
+| Docstrings | 🟡 | Google style across the documented scope |
 | Type hints | 🟡 | Public functions annotated where the types are clear; `mypy` baseline is several hundred issues |
 | `py.typed` marker | 🔵 | Not shipped until the `mypy` baseline is reduced, so downstream type checkers are not given loose annotations |
 
@@ -127,11 +125,8 @@ Good places to start, roughly from smallest to largest:
    smoke test for each.
 3. Make `vipir.ngi` and `vipir.riq` package inits lazy.
 4. Reduce the `mypy` baseline (`make typecheck`), then enable `py.typed`.
-5. Bring one of the remaining analysis modules (`absorption`, `inversion`,
-   `spread_f`, `irregularities`, `nextyz`) into the documented API: Google
-   docstrings, type hints, an example with bundled data, a smoke test and API pages.
-6. Add small bundled sample files for the RIQ/NGI and CADI examples so more
+5. Add small bundled sample files for the RIQ/NGI and CADI examples so more
    examples run out of the box (keep each file small).
-7. Add Python 3.13 to the CI matrix.
+6. Add Python 3.13 to the CI matrix.
 
 If you want to take one, open an issue first so work is not duplicated.

@@ -8,7 +8,7 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 
 ## [2.0.0] - unreleased
 
-2.0 is a selective update: every 1.x import path keeps working.
+2.0 is a selective update: 1.x import paths keep working, except those under *Removed*.
 
 ### Added
 - Per-module install extras: `digisonde`, `digisonde-scaler`, `digisonde-db`,
@@ -44,9 +44,6 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - Public names resolve lazily (PEP 562): `import pynasonde` no longer imports
   every subpackage or its optional dependencies. Existing imports such as
   `from pynasonde import SaoExtractor` are unchanged.
-- The 2.0 `vipir.analysis` scope is `polarization` and `echo_grid`. The other
-  analysis modules are untouched and still importable, but are not covered by
-  2.0 docs, examples or extras (see the 1.3 docs for them).
 - **All plots have one style** (`pynasonde.plot_style`), for Digisonde, CADI, raw IQ and
   VIPIR: 8 pt type, open axes, units in brackets, `HH:MM` times, one color per layer
   (F2 blue, F1 green, E yellow), one light-to-dark blue color map, and red to blue for
@@ -72,6 +69,13 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
 - `pynasonde.vipir.analysis.IonogramScaler` and the NGI `AutoScaler` still work, but warn:
   use `echo_grid_from_riq` or `echo_grid_from_ngi` with `scale_day`. The MUF(3000) of
   `IonogramScaler` is about 30 % too high, because its formula takes the Earth as flat.
+
+### Removed
+- The VIPIR analysis modules `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz`
+  and `es_imaging` of `pynasonde.vipir.analysis`, with their classes (`AbsorptionAnalyzer`,
+  `TrueHeightInversion`, `SpreadFAnalyzer`, `IrregularityAnalyzer`, `NeXtYZInverter`,
+  `EsCaponImager`, `RiqAggregator` and their results), examples and pages. Scripts that need
+  them can stay on 1.3: `pip install "pynasonde<2"`.
 
 ### Fixed
 - SAO day files of sounders that write `FE` in place of `FF` were read as one sounding.

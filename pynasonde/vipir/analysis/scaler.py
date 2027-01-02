@@ -202,8 +202,7 @@ class IonogramScaler:
     Retired since 2.0: use ``echo_grid_from_riq`` with ``scale_day`` instead.
 
     The scaler operates on O-mode echoes only.  If the ``mode_col`` column
-    is absent all echoes are treated as O-mode (consistent with
-    :class:`~pynasonde.vipir.analysis.spread_f.SpreadFAnalyzer`).
+    is absent all echoes are treated as O-mode.
 
     Args:
         e_layer_height_range_km: Height window for E-layer detection (km).  Default ``(90, 160)``.

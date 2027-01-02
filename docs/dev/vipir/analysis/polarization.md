@@ -111,6 +111,4 @@ result.plot()           # PP histogram with coloured O/X/ambiguous bands
 ## See Also
 
 - [Analysis Overview](index.md)
-- [Absorption](absorption.md) — uses mode labels for differential O/X absorption
-- [True Height Inversion](inversion.md) — uses O-mode trace from `o_mode_df()`
 - [Ionogram Scaler](scaler.md) — uses mode-labelled echoes for foF2 scaling

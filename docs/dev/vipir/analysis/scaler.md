@@ -100,4 +100,4 @@ params.plot()        # ionogram with layer annotations and scaled values
 
 - [Analysis Overview](index.md)
 - [Polarization Classifier](polarization.md) — provides mode-labelled input
-- [True Height Inversion](inversion.md) — converts foF2 trace to N(h)
+- [Day scaler for VIPIR](echo_grid.md) — the replacement
