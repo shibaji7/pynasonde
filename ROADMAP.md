@@ -27,6 +27,7 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 | **v1.0.0** | Initial release (SoftwareX submission), 2025-10-29 | ✅ released |
 | **v1.3.0** | CADI MD2/MD4 support, GRM parser, MMM parser rewrite, DIDBase connector, 2026-06-26 | ✅ released |
 | **v2.0.0** | Selective update of 1.x (1.x imports keep working, except six removed VIPIR analyses): lean core plus per-module install extras, lazy imports, version from the git tag, versioned docs, one scaler for Digisonde and VIPIR, CI per extra, Google-style docstrings and type hints in the documented scope | 🟡 in progress, see the checklist below |
+| **Later** | Capon imaging of thin sporadic E layers from VIPIR RIQ files, checked against independent measurements before it comes back (an earlier version is in 1.3) | 🔵 planned |
 | **Later** | Typed package (`py.typed`), Python 3.13, more bundled sample data | 🔵 planned |
 
 ### v2.0.0 release checklist

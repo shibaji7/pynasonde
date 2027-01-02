@@ -1,103 +1,56 @@
 # HF Ray Tracing
 
-## Why HF traces matter
+Radio waves do not travel in straight lines through the ionosphere. The electron density bends
+them and slows them down. An ionogram therefore shows *virtual* heights, and the true path of
+a wave has to be calculated.
 
-High-frequency (HF) radio waves launched into the ionosphere do not travel in
-straight lines. The electron-density gradients of the D, E, and F layers
-continuously refract the wave path, eventually bending it back toward Earth — a
-process called **ionospheric reflection**. The virtual height recorded on an
-ionogram is the apparent (straight-line) travel time converted to distance; the
-*true* reflection height, the actual ray path, and the group range all differ
-because the wave slows and curves as it propagates.
+Pynasonde gives the ionosphere above the station: critical frequencies, true heights and density
+profiles. To follow rays through it, use **skymamba**, our package for HF radio propagation:
 
-Understanding where a ray actually travels is critical for several reasons:
+**[skymamba.readthedocs.io](https://skymamba.readthedocs.io/en/latest/)** ·
+[source code](https://github.com/shibaji7/skymamba)
 
-* **Ionogram inversion**: Converting a virtual-height trace to a true electron
-  density profile (the "true-height" problem) requires knowing the full ray
-  geometry, not just the echo delay.
-* **HF communication path planning**: Predicting skip distance, maximum usable
-  frequency (MUF), and multi-hop propagation demands accurate ray trajectories
-  through a realistic ionospheric model.
-* **Space weather impact assessment**: Sudden ionospheric disturbances (SIDs),
-  travelling ionospheric disturbances (TIDs), and eclipse-driven depletions all
-  modify ray paths in ways that cannot be seen from the raw trace alone.
-* **Validation of autoscalers**: Comparing synthetic ionograms (forward-modelled
-  from a density profile via ray tracing) against measured traces provides an
-  objective quality metric for tools like
-  [AutoScale-ISCA](isca.md).
-
-## From ionogram to ray path
-
-Pynasonde extracts ionospheric parameters — critical frequencies, virtual
-heights, electron-density profiles — from raw instrument files. Once those
-parameters are in hand, the natural next step is to **propagate rays** through
-the reconstructed ionosphere to:
-
-1. Verify that the inverted profile reproduces the observed trace.
-2. Estimate ground-range footprints for oblique-incidence paths.
-3. Explore sensitivity of ray paths to uncertainty in the scaled parameters.
-
-This forward-modelling step goes beyond what Pynasonde does internally. For that
-we recommend **PyTrace**.
-
----
-
-## PyTrace — HF ray-tracing companion
-
-:::{admonition} External tool
+:::{admonition} Separate package
 :class: note
 
-PyTrace is developed and maintained independently of Pynasonde.
-Full documentation, installation instructions, and examples are at:
-
-**[https://pytrace.readthedocs.io/en/latest/](https://pytrace.readthedocs.io/en/latest/)**
+skymamba is in an early version (alpha) and is installed on its own, with Python 3.11 or newer:
+`pip install skymamba`
 :::
 
-PyTrace is a Python library for numerical HF ray tracing through analytic and
-empirical ionospheric models. It solves the Haselgrove ray-tracing equations in
-3-D, supports both ordinary and extraordinary propagation modes, and can ingest
-electron-density profiles derived from sources such as Pynasonde's SAO/NGI
-extractors.
+## From a SAO file to rays
 
-### Typical workflow linking Pynasonde → PyTrace
+This takes the density profile of one sounding and sends three rays at 14 MHz from the station to
+the east.
 
 ```python
-# 1. Extract an electron-density profile with Pynasonde
+from skymamba.ionosphere.medium import ProfileMedium
+from skymamba.raytrace.ray2d import trace_plane
+
 from pynasonde.digisonde.parsers.sao import SaoExtractor
 
-extractor = SaoExtractor("path/to/file.SAO")
-extractor.extract()
-hp = extractor.get_height_profile()          # DataFrame: th, ed, pf, …
+sao = SaoExtractor("path/to/file.SAO")
+sao.extract()
+profile = sao.get_height_profile().drop_duplicates("th").sort_values("th")
 
-# 2. Hand the profile to PyTrace (see PyTrace docs for exact API)
-#    https://pytrace.readthedocs.io/en/latest/
-import pytrace  # installed separately: pip install pytrace
+# heights in km; densities from cm^-3 to m^-3
+layer = ProfileMedium(profile["th"].to_numpy(), profile["ed"].to_numpy() * 1e6)
 
-model = pytrace.ProfileModel.from_dataframe(
-    hp, height_col="th", density_col="ed"
+rays = trace_plane(
+    layer, 14e6, [10.0, 20.0, 60.0], azimuth_deg=90.0, tx_lat_deg=40.0, tx_lon_deg=-105.3
 )
-rays = pytrace.trace(
-    model,
-    frequency_mhz=5.0,
-    elevation_deg=75.0,
-    azimuth_deg=0.0,
-)
-rays.plot()
+for ray in rays:
+    print(ray.status, f"top {ray.meta['apex_km']:.0f} km")
 ```
 
-### When to reach for PyTrace
+The profile is the same everywhere around the station here. That is a good first picture for
+short paths. Above the F2 peak the profile of a SAO file is a model, not a measurement.
 
-| Task | Tool |
-|------|------|
-| Parse `.SAO`, `.RSF`, `.RIQ`, `.NGI` files | **Pynasonde** |
-| Extract critical frequencies, virtual heights, EDP | **Pynasonde** |
-| Forward ray-trace through a density profile | **[PyTrace](https://pytrace.readthedocs.io/en/latest/)** |
-| Compute MUF, skip distance, multi-hop paths | **[PyTrace](https://pytrace.readthedocs.io/en/latest/)** |
-| Validate scaled profiles against measured traces | both, in combination |
+## Which package for what
 
----
-
-For questions about PyTrace itself — installation, ray-tracing equations,
-supported ionospheric models — please refer to the
-[PyTrace documentation](https://pytrace.readthedocs.io/en/latest/) and its
-upstream issue tracker.
+| You want to | Use |
+|---|---|
+| read `.SAO`, `.RSF`, `.MMM`, `.RIQ` or NGI files | Pynasonde |
+| get critical frequencies, true heights and MUF(3000) at the station | Pynasonde, [day scaler](../dev/digisonde/scaler/vision.md) |
+| follow rays through a density profile | [skymamba, quick start](https://skymamba.readthedocs.io/en/latest/user/quickstart/) |
+| find the rays between two places, the skip distance or several hops | [skymamba, which solver](https://skymamba.readthedocs.io/en/latest/user/choosing/) |
+| calculate an ionogram from a density, to compare it with a measured one | [skymamba, ionogram example](https://skymamba.readthedocs.io/en/latest/examples/vertical_ionogram/) |

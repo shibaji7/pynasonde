@@ -116,7 +116,7 @@
         \item 8 Rx channels, pulse-compressed
         \item Gate spacing: 1.499~km (WI937)
         \item 4 pulses/frequency (typical)
-        \item Full analysis: Es imaging, N(h), absorption
+        \item O/X modes, critical frequencies, true heights
       \end{itemize}
     \end{block}
   \column{0.48\textwidth}
@@ -237,7 +237,7 @@
 \node[newD,below=2pt of mmm]  (cadi) {\texttt{CadiExtractor}};
 
 \node[newD] (didb) at (4.2, 1.6) {\texttt{DidBaseConnector}};
-\node[newD,below=2pt of didb] (scl) {cross-format \texttt{scale\_dataframe()}};
+\node[newD,below=2pt of didb] (scl) {\texttt{scale\_day()}};
 \node[ioD,below=2pt of scl]   (rout) {RSF / SBF / MMM / CADI};
 
 \draw[->] (rsf.east)  -- ++(0.4,0) |- (grm.west);
@@ -255,8 +255,8 @@ extraction, DIDBase access, and cross-format scaling are new since v1.0
 and are delivered, tested features of this release.}
 \end{frame}
 
-%% ---- Post-v1.0 extensions: VIPIR analysis layer (in development) ----
-\begin{frame}{Post-v1.0 Extensions — VIPIR Analysis Layer \textcolor{orange!80!black}{(In Development)}}
+%% ---- Post-v1.0 extensions: VIPIR ----
+\begin{frame}{Post-v1.0 Extensions — VIPIR}
 \vspace{-0.1cm}
 \begin{center}
 \begin{tikzpicture}[
@@ -266,50 +266,31 @@ and are delivered, tested features of this release.}
               minimum width=2.6cm,minimum height=0.44cm,align=center},
   newV/.style={draw,fill=orange!30,rounded corners=2pt,
                minimum width=2.6cm,minimum height=0.44cm,align=center},
-  an/.style={draw,fill=gray!20,rounded corners=2pt,
-             minimum width=2.8cm,minimum height=0.44cm,align=center},
   hdr/.style={font=\bfseries\small},
   scale=0.82,transform shape
 ]
 
-\node[hdr] at (0.0,2.4) {VIPIR I/O {\footnotesize\color{orange!80!black}[delivered]}};
-\node[hdr,text=gray!50!black] at ( 4.6,2.4) {Analysis Layer {\footnotesize[in development]}};
-
-%% VIPIR I/O column
-\node[ioV] (riq)  at (0.0, 1.8)  {\texttt{RiqDataset}};
-\node[newV,below=2pt of riq]  (echo) {\texttt{EchoExtractor}};
-\node[newV,below=2pt of echo] (filt) {\texttt{IonogramFilter}};
-\node[newV,below=2pt of filt] (scl2) {\texttt{scale\_day()}};
-\node[newV,below=2pt of scl2] (pol)  {\texttt{PolarizationClassifier}};
-
-%% Analysis layer — sub-column A (in development)
-\node[an] (inv)  at (4.6, 1.8)  {\texttt{TrueHeightInversion}};
-\node[an,below=2pt of inv]  (abs)  {\texttt{AbsorptionAnalyzer}};
-\node[an,below=2pt of abs]  (sf)   {\texttt{SpreadFAnalyzer}};
-\node[an,below=2pt of sf]   (irr)  {\texttt{IrregularityAnalyzer}};
-
-%% Analysis layer — sub-column B (in development)
-\node[an] (es) at (7.6, 1.8)  {\texttt{EsCaponImager}};
-\node[an,below=2pt of es]   (agg)  {\texttt{RiqAggregator}};
-
-%% Arrows
-\draw[->] (riq.south)  -- (echo.north);
-\draw[->] (echo.south) -- (filt.north);
-\draw[->] (filt.south) -- (scl2.north);
-\draw[->] (scl2.south) -- (pol.north);
-\draw[->] (pol.east)   -- ++(0.5,0) |- (inv.west);
-\draw[->] (filt.east)  -- ++(0.5,0) |- (sf.west);
-\draw[->] (filt.east)  -- ++(0.5,0) |- (irr.west);
-\draw[->] (inv.south)  -- (abs.north);
-\draw[->] (riq.east)   -- ++(0.6,0) |- (es.west);
+%% VIPIR chain
+\node[ioV] (riq) at (0.0, 1.8) {\texttt{RiqDataset}};
+\node[right=8pt of riq] {reads the raw file};
+\node[newV,below=8pt of riq] (echo) {\texttt{EchoExtractor}};
+\node[right=8pt of echo] {seven values for each echo};
+\node[newV,below=8pt of echo] (filt) {\texttt{IonogramFilter}};
+\node[right=8pt of filt] {takes out noise and second hops};
+\node[newV,below=8pt of filt] (pol) {\texttt{PolarizationClassifier}};
+\node[right=8pt of pol] {tells O from X mode};
+\node[newV,below=8pt of pol] (scl2) {\texttt{scale\_day()}};
+\node[right=8pt of scl2] {foE, foF1, foF2, true heights, MUF(3000)};
+\draw[->] (riq) -- (echo);
+\draw[->] (echo) -- (filt);
+\draw[->] (filt) -- (pol);
+\draw[->] (echo.west) -- ++(-0.5,0) |- (scl2.west);
 
 \end{tikzpicture}
 \end{center}
 \vspace{0.1cm}
-{\scriptsize Orange = new, delivered VIPIR I/O (echo extraction, filtering,
-scaling, polarization). Gray = analysis-layer modules that exist in the
-codebase but are \textbf{not yet validated/released} — shown here as a
-preview of ongoing work, not a claim of a stable API.}
+{\scriptsize Dark orange = new since v1.0. \texttt{scale\_day()} takes the echoes of all
+soundings of a day, through \texttt{echo\_grid\_from\_riq()}.}
 \end{frame}
 
 % ----------------------------------------------------------------
@@ -505,7 +486,7 @@ df = CadiExtractor.load_CADI_files(
    cross-receiver baseline phase differences, and coherence per echo.}
 \end{frame}
 
-\begin{frame}[fragile]{DIDBase Access \& Cross-Format Autoscaling}
+\begin{frame}[fragile,shrink]{DIDBase Access \& Cross-Format Autoscaling}
   \begin{columns}
   \column{0.52\textwidth}
     \begin{lstlisting}
@@ -637,153 +618,6 @@ o_df = pol.o_mode_df()
   \end{columns}
 \end{frame}
 
-\begin{frame}[fragile]{True Height Inversion → N(h) \textcolor{orange!80!black}{\scriptsize[In Development]}}
-  \begin{columns}
-  \column{0.50\textwidth}
-    \begin{lstlisting}
-from pynasonde.vipir.analysis \
-    import TrueHeightInversion
-
-inv = TrueHeightInversion()
-edp = inv.fit_from_df(o_df)
-
-print(edp.summary())
-# foF2=8.12 MHz
-# hmF2=287.4 km
-# NmF2=8.2e5 cm^-3
-
-edp.plot()
-    \end{lstlisting}
-  \column{0.46\textwidth}
-    \includegraphics[width=\linewidth]{analysis_inversion.png}
-  \end{columns}
-  {\scriptsize\color{orange!80!black} In development — implemented in the
-   codebase but not yet validated/released.}
-\end{frame}
-
-\begin{frame}[fragile]{HF Absorption \textcolor{orange!80!black}{\scriptsize[In Development]}}
-  \begin{columns}
-  \column{0.52\textwidth}
-    {\lstset{basicstyle=\ttfamily\scriptsize}
-    \begin{lstlisting}
-from pynasonde.vipir.analysis \
-    import AbsorptionAnalyzer
-import numpy as np
-
-aa = AbsorptionAnalyzer()
-# 1. LOF index (no calibration)
-lof = aa.lof_absorption(df)
-# 2. Differential O/X
-diff = aa.differential_absorption(
-    pol.annotated_df)
-# 3. Height-resolved profile
-prof = aa.absorption_profile(
-  edp,
-  nu_hz=lambda h: 1e6*np.exp(-h/8))
-    \end{lstlisting}}
-  \column{0.44\textwidth}
-    \includegraphics[width=\linewidth,height=4.0cm,keepaspectratio]{analysis_absorption.png}
-  \end{columns}
-  {\scriptsize\color{orange!80!black} In development — implemented in the
-   codebase but not yet validated/released.}
-\end{frame}
-
-% ----------------------------------------------------------------
-\section{Es Layer Imaging (In Development)}
-% ----------------------------------------------------------------
-
-\begin{frame}{Sporadic-E — Why Higher Resolution? \textcolor{orange!80!black}{\scriptsize[In Development]}}
-  {\scriptsize\color{orange!80!black} This entire section (Capon imaging) is
-   implemented in the codebase but not yet a validated/released feature.}
-  \begin{columns}
-  \column{0.55\textwidth}
-    \begin{itemize}
-      \item Es: thin metallic-ion layer at 90--130~km ($<$1~km thick)
-      \item VIPIR native gate $r_0 = 1.499$~km — \textbf{cannot resolve thin layers}
-      \item \textbf{Capon cross-spectrum imaging} (Liu et al.\ 2023):
-            \textbf{10× finer resolution}, no extra hardware
-      \item Key: FFT of range profile as spatial frequency array;
-            minimum-variance beamforming in \emph{range space}
-    \end{itemize}
-  \column{0.42\textwidth}
-    \begin{block}{Effective resolution}
-      \[
-        \Delta r = \frac{r_0}{K}
-      \]
-      \begin{tabular}{lcc}
-        \toprule
-        Instrument & $r_0$ & $\Delta r$ (K=10) \\
-        \midrule
-        WISS  & 3.84 km & 384 m \\
-        VIPIR & 1.499 km & 150 m \\
-        \bottomrule
-      \end{tabular}
-    \end{block}
-  \end{columns}
-\end{frame}
-
-\begin{frame}{Es Imaging Sanity Check — Liu et al.\ Fig.~1}
-  \begin{center}
-    \includegraphics[width=0.85\linewidth,height=5.2cm,keepaspectratio]{es_imaging_sanity_check.png}
-  \end{center}
-  {\small Synthetic two-layer test (110 + 112~km).
-   $Z=50$: unresolved. $Z=100$: peaks at 109.8 \& 111.7~km ($<$0.3~km error).
-   $Z=150$: rank-deficient (matches paper Fig.~1d).}
-\end{frame}
-
-\begin{frame}[fragile]{Es Imaging — Single File}
-  \begin{lstlisting}
-from pynasonde.vipir.analysis import EsCaponImager
-
-imager = EsCaponImager(
-    n_subbands=100,         # Z  (Z <= (V+1)/2 recommended)
-    resolution_factor=10,   # K  (no singularity constraint)
-    gate_spacing_km=1.499,  # VIPIR native gate r0
-    gate_start_km=90.0,
-)
-result = imager.fit(iq_cube)   # (pulses, gates) or (pulses, gates, rx)
-print(result.summary())
-# EsImagingResult: Z=100  K=10  r0=1.499 km -> Dr=0.150 km
-result.plot(snapshot=0)
-  \end{lstlisting}
-\end{frame}
-
-\begin{frame}{Es Imaging — Single File Result}
-  \begin{center}
-    \includegraphics[width=0.72\linewidth]{analysis_es_imaging.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}[fragile]{Es Imaging — Multi-File A+B+C}
-  When only 4 pulses/file: combine 8 files × 4 pulses × 8 Rx = 256 samples:
-  \begin{lstlisting}
-from pynasonde.vipir.analysis import RiqAggregator
-import glob
-
-files = sorted(glob.glob("data/20230601_05??.RIQ"))[:8]
-
-agg = RiqAggregator(
-    n_subbands=100, resolution_factor=10,
-    output_mode="slow_rti",   # one column per file
-)
-result = agg.fit(files, freq_target_khz=5000.0)
-result.plot()
-  \end{lstlisting}
-  \begin{block}{SNR improvement}
-    \small Option A (8 Rx coherent): $+9$~dB \;|\;
-           Option B (4-pulse avg): $\div 4$ var \;|\;
-           Option C (8-file stack): $\div 8$ var \;$\Rightarrow$\; $\sim$24~dB total
-  \end{block}
-\end{frame}
-
-\begin{frame}{Es Imaging — Slow RTI (A+B+C)}
-  \begin{center}
-    \includegraphics[width=0.80\linewidth]{analysis_es_imaging_rti.png}
-  \end{center}
-  {\small Slow RTI: one column per file ($\sim$1~min cadence).
-  Each column is a Capon pseudospectrum averaged over Option A+B.}
-\end{frame}
-
 % ----------------------------------------------------------------
 \section{Hands-On Exercises}
 % ----------------------------------------------------------------
@@ -799,8 +633,7 @@ result.plot()
       \item Load a \texttt{.DFT} file and produce a Doppler waterfall.
       \item Split a \texttt{.GRM} archive and plot the resulting MMM ionogram.
       \item Load CADI files with \texttt{product="echoes"}. What fraction is O-mode?
-      \item Run \texttt{scale\_dataframe(..., method="viterbi")} on an RSF file,
-            then on an MMM file. Compare foF2.
+      \item Run \texttt{scale\_day} on a day of RSF or MMM files. Plot foF2.
     \end{enumerate}
   \column{0.48\textwidth}
     \textbf{VIPIR}
@@ -810,8 +643,6 @@ result.plot()
       \item Run \texttt{IonogramFilter}. How many echoes survive?
       \item Separate O/X modes with \texttt{PolarizationClassifier}. What fraction is O-mode?
       \item Run \texttt{scale\_day} on the soundings of an hour. What is foF2?
-      \item[$\ast$] \textit{(In development)} Try \texttt{TrueHeightInversion} or
-            \texttt{EsCaponImager} and compare against the scaled foF2.
     \end{enumerate}
   \end{columns}
 \end{frame}
@@ -820,7 +651,7 @@ result.plot()
 \section{Summary}
 % ----------------------------------------------------------------
 
-\begin{frame}{Summary — DIGISONDE I/O (1/3)}
+\begin{frame}{Summary — DIGISONDE I/O (1/2)}
   \textbf{DIGISONDE I/O — 9 file formats}
   \begin{columns}[T]
   \column{0.48\textwidth}
@@ -838,13 +669,13 @@ result.plot()
       \item \texttt{GrmSplitter} \textbf{[new]} — auto-splits RSF/SBF/MMM archives
       \item \texttt{CadiExtractor} \textbf{[new]} — MD2/MD4, interferometric echoes
       \item \texttt{DidBaseConnector} \textbf{[new]} — GIRO DIDBase remote access
-      \item \texttt{scale\_dataframe()} \textbf{[new]} — Viterbi scaling across
-            RSF/SBF/MMM/CADI
+      \item \texttt{scale\_day()} \textbf{[new]} — foE, foF1, foF2, true heights,
+            MUF(3000) from RSF/SBF/MMM
     \end{itemize}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Summary — VIPIR I/O (2/3)}
+\begin{frame}{Summary — VIPIR I/O (2/2)}
   \textbf{VIPIR I/O — 3 file formats}
   \begin{itemize}\small
     \item \texttt{RiqDataset} — SCT + PCT loader, \texttt{VIPIR\_VERSION\_MAP}
@@ -853,45 +684,19 @@ result.plot()
     \item \texttt{scale\_day()} \textbf{[new]} — foE, foF1, foF2, true heights, MUF(3000)
     \item \texttt{PolarizationClassifier} \textbf{[new]} — O/X via PP chirality
     \item \texttt{DataSource} — NGI/SDR NetCDF loader + data cube
-    \item \texttt{FullPipeline} — end-to-end RIQ $\to$ N(h) automation
   \end{itemize}
-\end{frame}
-
-\begin{frame}{Summary — Analysis Layer (3/3) \textcolor{orange!80!black}{(In Development)}}
-  \begin{columns}
-  \column{0.50\textwidth}
-    \textbf{Not yet validated/released}
-    \begin{itemize}\small
-      \item \texttt{TrueHeightInversion} — Titheridge/POLAN $\to$ N(h)
-      \item \texttt{AbsorptionAnalyzer} — LOF / O-X diff / $\kappa(z)$ profile
-      \item \texttt{SpreadFAnalyzer} — range / freq / mixed classification
-      \item \texttt{IrregularityAnalyzer} — $\alpha(h)$, outer scale, anisotropy
-    \end{itemize}
-  \column{0.46\textwidth}
-    \vspace{0.15cm}
-    \begin{itemize}\small
-      \item \texttt{EsCaponImager} — Capon imaging ($\Delta r = 150$~m)
-      \item \texttt{RiqAggregator} — A+B+C multi-file ($\sim$24~dB SNR)
-    \end{itemize}
-    \vspace{0.3cm}
-    \begin{block}{}
-      \small
-      \href{https://pynasonde.readthedocs.io}{pynasonde.readthedocs.io}\\
-      \texttt{pip install pynasonde}
-    \end{block}
-  \end{columns}
+  \vspace{0.3cm}
+  \begin{block}{}
+    \small
+    \href{https://pynasonde.readthedocs.io}{pynasonde.readthedocs.io}\\
+    \texttt{pip install "pynasonde[all]"}
+  \end{block}
 \end{frame}
 
 % ----------------------------------------------------------------
 \begin{frame}[allowframebreaks]{References}
   \footnotesize
   \begin{itemize}
-    \item Liu, T., Yang, G., \& Jiang, C. (2023). High-resolution sporadic E layer
-          observation. \textit{Space Weather}, 21, e2022SW003195.
-    \item Titheridge, J.\ E. (1967). A new method for the analysis of ionospheric
-          $h'(f)$ records. \textit{JATP}, 29, 763--778.
-    \item Capon, J. (1969). High-resolution frequency-wavenumber spectrum analysis.
-          \textit{Proceedings of the IEEE}, 57(8), 1408--1418.
     \item Reinisch, B.\ W., \& Galkin, I.\ A. (2011). Global Ionospheric Radio
           Observatory (GIRO). \textit{Earth, Planets and Space}, 63, 377--381.
     \item Grubb, R.\ N., et al.\ (2011). New science with the new VIPIR ionosonde.
