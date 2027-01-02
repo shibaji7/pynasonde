@@ -162,3 +162,4 @@ nav:
                                 - Overview: dev/vipir/analysis/index.md
                                 - Polarization (O/X): dev/vipir/analysis/polarization.md
                                 - Ionogram Scaler: dev/vipir/analysis/scaler.md
+                                - Day Scaler (OpenCV + Viterbi): dev/vipir/analysis/echo_grid.md

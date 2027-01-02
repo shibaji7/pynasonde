@@ -16,6 +16,7 @@ Coverage:
 from __future__ import annotations
 
 import math
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import numpy as np
@@ -454,6 +455,18 @@ class TestExtractFromPulset:
         echoes = ext._extract_from_pulset(C, freq_khz=_FREQ_KHZ, pulse_ut=12.5)
         for e in echoes:
             assert e.pulse_ut == pytest.approx(12.5)
+
+    def test_pulse_time_counts_from_0_ut(self):
+        """PCT.pri_ut holds seconds since 0 UT, not since the start of the file."""
+        ext = _make_extractor(amplitude=500.0)
+        ext._epoch_dt = datetime(2024, 4, 9, 23, 59, 2, tzinfo=timezone.utc)
+        C = ext._build_iq_cube(_make_pulset(amplitude=500.0))
+        echoes = ext._extract_from_pulset(C, freq_khz=_FREQ_KHZ, pulse_ut=86342.5)
+        start = datetime(2024, 4, 9, 23, 59, 2, 500000, tzinfo=timezone.utc)
+        assert echoes and {e.time for e in echoes} == {start}
+        # past midnight, whether or not the count begins again
+        after = datetime(2024, 4, 10, 0, 0, 10, tzinfo=timezone.utc)
+        assert ext._pulse_time(86410.0) == ext._pulse_time(10.0) == after
 
     def test_max_echoes_per_pulset_respected(self):
         sct = _make_sct()
