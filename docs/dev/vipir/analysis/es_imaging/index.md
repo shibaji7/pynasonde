@@ -1,14 +1,10 @@
+---
+orphan: true
+---
+
 # Es Imaging Package (`pynasonde.vipir.analysis.es_imaging`)
 
-<div class="hero">
-  <h3>High-Resolution Sporadic-E Layer Range Imaging</h3>
-  <p>
-    Capon minimum-variance cross-spectrum analysis (Liu et al. 2023) applied to
-    VIPIR pulse-compressed RIQ gate data.  Achieves up to 10× finer range
-    resolution — e.g. 150 m from a 1.499 km VIPIR native gate — without
-    sacrificing temporal resolution.
-  </p>
-</div>
+Capon minimum-variance cross-spectrum analysis (Liu et al. 2023) applied to VIPIR pulse-compressed RIQ gate data. Achieves up to 10× finer range resolution — e.g. 150 m from a 1.499 km VIPIR native gate — without sacrificing temporal resolution.
 
 ## Package contents
 

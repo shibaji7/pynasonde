@@ -1,12 +1,10 @@
+---
+orphan: true
+---
+
 # Irregularity Analyzer (`pynasonde.vipir.analysis.irregularities`)
 
-<div class="hero">
-  <h3>Small-Scale Ionospheric Irregularity Analysis via EP Structure Function</h3>
-  <p>
-    Computes the power-law spectral index of sub-wavelength irregularities from
-    the EP (residual phase) parameter, binned by virtual height.
-  </p>
-</div>
+Computes the power-law spectral index of sub-wavelength irregularities from the EP (residual phase) parameter, binned by virtual height.
 
 ## Theory
 
@@ -31,13 +29,10 @@ deviations → field-aligned anisotropy.
 
 ## Classes
 
-::: pynasonde.vipir.analysis.irregularities
-    options:
-      members:
-        - IrregularityAnalyzer
-        - IrregularityProfile
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.irregularities
+   :members: IrregularityAnalyzer, IrregularityProfile
+```
 
 ---
 

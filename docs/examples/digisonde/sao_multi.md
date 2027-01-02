@@ -1,20 +1,18 @@
 # SAO: Day Files With Many Soundings
 
-<div class="hero">
-  <h3>One File, Many Soundings</h3>
-  <p>
-    Read an <code>.SAO</code> file that holds a whole day, all at once or one sounding of it.
-  </p>
-</div>
+Read an `.SAO` file that holds a whole day, all at once or one sounding of it.
 
 This page explains `examples/digisonde/sao_multi.py`.
 
-!!! note "Data"
-    The files of Boulder (BC840) on 8 April 2024 come from the public archive of
-    [NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
-    The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
-    another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
-    Sun covered at 18:40 UT.
+:::{admonition} Data
+:class: note
+
+The files of Boulder (BC840) on 8 April 2024 come from the public archive of
+[NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
+The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
+another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
+Sun covered at 18:40 UT.
+:::
 
 The script puts the SAO files of the day one after the other into one file.
 
@@ -33,25 +31,28 @@ python examples/digisonde/sao_multi.py
 
 ## Output Figures
 
-<figure markdown>
-![Electron density from the day file](../figures/stack_sao_multi_ne.png)
-<figcaption>Electron density from the day file</figcaption>
-</figure>
+:::{figure} ../figures/stack_sao_multi_ne.png
+:alt: Electron density from the day file
 
-<figure markdown>
-![foF2 and hmF2 from the day file](../figures/stack_sao_multi_F2.png)
-<figcaption>foF2 and hmF2 from the day file</figcaption>
-</figure>
+Electron density from the day file
+:::
 
-<figure markdown>
-![Two soundings picked by their number](../figures/stack_sao_multi_indexed.png)
-<figcaption>Two soundings picked by their number</figcaption>
-</figure>
+:::{figure} ../figures/stack_sao_multi_F2.png
+:alt: foF2 and hmF2 from the day file
+
+foF2 and hmF2 from the day file
+:::
+
+:::{figure} ../figures/stack_sao_multi_indexed.png
+:alt: Two soundings picked by their number
+
+Two soundings picked by their number
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/sao_multi.py"
+```{literalinclude} ../../../examples/digisonde/sao_multi.py
+:language: python
 ```
 
 ## Related Files

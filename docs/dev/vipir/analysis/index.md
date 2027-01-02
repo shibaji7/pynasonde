@@ -1,13 +1,6 @@
 # Analysis Sub-package (`pynasonde.vipir.analysis`)
 
-<div class="hero">
-  <h3>Physics Analysis Layer for Ionosonde Data</h3>
-  <p>
-    Instrument-agnostic algorithms that operate on filtered echo DataFrames,
-    scaled O-mode traces, or raw IQ cubes — from HF absorption to 3-D electron
-    density inversion and high-resolution sporadic-E layer imaging.
-  </p>
-</div>
+Instrument-agnostic algorithms that operate on filtered echo DataFrames, scaled O-mode traces, or raw IQ cubes — from HF absorption to 3-D electron density inversion and high-resolution sporadic-E layer imaging.
 
 ## pynasonde 2.0 scope
 
@@ -21,11 +14,14 @@ Two modules are part of the stable 2.0 analysis API:
 The first needs only the core install (`pip install pynasonde`); `echo_grid` needs
 `pip install "pynasonde[vipir]"`. [`IonogramScaler`](scaler.md) is retired.
 
-!!! note "Other analysis modules"
-    `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and
-    `es_imaging` are unchanged and their 1.x imports still work, but they are
-    not part of 2.0 yet and are not covered by 2.0 docs. See the
-    [1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/) for them.
+:::{admonition} Other analysis modules
+:class: note
+
+`absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and
+`es_imaging` are unchanged and their 1.x imports still work, but they are
+not part of 2.0 yet and are not covered by 2.0 docs. See the
+[1.3 documentation](https://pynasonde.readthedocs.io/en/v1.3.0/) for them.
+:::
 
 ## Typical pipeline
 
@@ -53,3 +49,12 @@ from pynasonde.vipir.analysis import (
 - [Polarization example](../../../examples/vipir/polarization.md)
 - [Day scaler for VIPIR](echo_grid.md)
 - [VIPIR Overview](../index.md)
+
+```{toctree}
+:hidden:
+:maxdepth: 1
+
+polarization
+echo_grid
+scaler
+```

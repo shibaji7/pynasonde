@@ -68,10 +68,7 @@ fig.savefig("steps.png", dpi=170)
 
 ## Functions
 
-::: pynasonde.vipir.analysis.echo_grid
-    options:
-      members:
-        - echo_grid_from_riq
-        - echo_grid_from_ngi
-      show_root_heading: true
-      show_source: true
+```{eval-rst}
+.. automodule:: pynasonde.vipir.analysis.echo_grid
+   :members: echo_grid_from_riq, echo_grid_from_ngi
+```

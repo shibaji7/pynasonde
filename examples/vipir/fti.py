@@ -4,7 +4,7 @@ This example demonstrates how to:
 
 1. Discover and load a collection of NGI files with :class:`DataSource`.
 2. Collapse the ionogram cubes into a long-form dataframe suitable for plotting.
-3. Render stacked interval plots with :class:`Ionogram` and persist the figure for MkDocs.
+3. Render stacked interval plots with :class:`Ionogram` and persist the figure for the docs.
 
 Before running the script update the paths inside ``__main__`` to point at your
 own NGI dataset. The defaults reference the Speed Demon 2022 campaign layout.

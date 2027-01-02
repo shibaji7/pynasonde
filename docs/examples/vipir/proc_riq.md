@@ -30,7 +30,7 @@ The following snippet mirrors `examples/vipir/proc_riq.py`. Update `fname` to re
 your own RIQ file and tweak plotting limits as needed.
 
 ```python
-"""Example script for converting VIPIR RIQ files into ionogram plots for MkDocs.
+"""Example script for converting VIPIR RIQ files into ionogram plots for the docs.
 
 Steps covered:
 

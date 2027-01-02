@@ -192,5 +192,5 @@ jobs:
         shell: bash
 
       - name: Build documentation (strict)
-        run: mkdocs build --strict
+        run: python -m sphinx -W --keep-going -j auto -b dirhtml docs site
         shell: bash

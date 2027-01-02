@@ -1,13 +1,6 @@
 # Ionogram Filter — Coherent Echo Cleaning
 
-<div class="hero">
-  <h3>Six-Stage Post-Extraction Noise Rejection</h3>
-  <p>
-    Apply <code>IonogramFilter</code> to a VIPIR RIQ echo cloud to remove RFI,
-    non-planar wavefront returns, multi-hop ground echoes, and isolated noise —
-    with optional temporal coherence enforcement across multiple soundings.
-  </p>
-</div>
+Apply `IonogramFilter` to a VIPIR RIQ echo cloud to remove RFI, non-planar wavefront returns, multi-hop ground echoes, and isolated noise — with optional temporal coherence enforcement across multiple soundings.
 
 Two example scripts are provided:
 
@@ -113,13 +106,11 @@ Total          3206       559  2647     82.6 %
 | **(C)** EP vs height | Each echo coloured by which stage rejected it |
 | **(D)** Rejection bar chart | Count of echoes removed per stage |
 
-<figure markdown>
-![Single-sounding filter](../figures/ionogram_filter_wi937.png)
-<figcaption>
-WI937 2022-08-21 23:59 UT.  3206 raw echoes → 1184 after filtering (37 % retained;
-rejected per stage: RFI 619, EP 762, multi-hop 16, DBSCAN 527, RANSAC 98).
-</figcaption>
-</figure>
+:::{figure} ../figures/ionogram_filter_wi937.png
+:alt: Single-sounding filter
+
+WI937 2022-08-21 23:59 UT. 3206 raw echoes → 1184 after filtering (37 % retained; rejected per stage: RFI 619, EP 762, multi-hop 16, DBSCAN 527, RANSAC 98).
+:::
 
 ### Raw RIQ power (before filtering)
 
@@ -127,13 +118,11 @@ Before extracting echoes, the example also saves the decoded RIQ power as an
 ionogram, which makes it easy to compare the source data against the echo cloud
 in panel (A).
 
-<figure markdown>
-![RIQ power ionogram](../figures/ionogram_filter_wi937_riq_power.png)
-<figcaption>
-WI937 2022-08-21 23:59 UT: decoded RIQ power (dB) of the O/X ionogram, before
-echo extraction and filtering.
-</figcaption>
-</figure>
+:::{figure} ../figures/ionogram_filter_wi937_riq_power.png
+:alt: RIQ power ionogram
+
+WI937 2022-08-21 23:59 UT: decoded RIQ power (dB) of the O/X ionogram, before echo extraction and filtering.
+:::
 
 ### Run
 
@@ -224,18 +213,15 @@ across consecutive soundings.  Noise hits are random and rarely repeat.
 | **(B)** Filtered cloud | Temporally coherent echoes only |
 | **(C)** Per-sounding counts | Bar chart of raw vs filtered echo count per sounding |
 
-<figure markdown>
-![Multi-sounding filter](../figures/ionogram_filter_multi.png)
-<figcaption>
-Five consecutive WI937 soundings.  Temporal coherence (stage 5) removes
-isolated noise hits that survived stages 1–4.
-</figcaption>
-</figure>
+:::{figure} ../figures/ionogram_filter_multi.png
+:alt: Multi-sounding filter
+
+Five consecutive WI937 soundings. Temporal coherence (stage 5) removes isolated noise hits that survived stages 1–4.
+:::
 
 ### Run
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/ionogram_filter_multi.py
 ```
 

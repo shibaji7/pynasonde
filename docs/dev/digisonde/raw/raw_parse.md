@@ -1,48 +1,33 @@
 # Raw IQ Pipeline — `raw_parse`
 
-<span class="api-badge api-package">P</span>
 `pynasonde.digisonde.raw.raw_parse` — full sounding pipeline (IQ → correlation → ionogram) and the `IonogramResult` container.
 
 ---
 
 ## IonogramResult
 
-<span class="api-badge api-class">C</span>
 Dataclass that holds all arrays produced by a single Digisonde sounding.
 
-::: pynasonde.digisonde.raw.raw_parse.IonogramResult
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
-        members:
-            - frequency_mhz
-            - power_total
-            - power_db
-            - to_xarray
-            - to_netcdf
+```{eval-rst}
+.. autoclass:: pynasonde.digisonde.raw.raw_parse.IonogramResult
+   :members: frequency_mhz, power_total, power_db, to_xarray, to_netcdf
+```
 
 ---
 
 ## Functions
 
-<span class="api-badge api-method">M</span>
 `process` — run the full sounding pipeline and return an `IonogramResult`.
 
-::: pynasonde.digisonde.raw.raw_parse.process
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
+```{eval-rst}
+.. autofunction:: pynasonde.digisonde.raw.raw_parse.process
+```
 
-<span class="api-badge api-method">M</span>
 `read_pulse` — read raw IQ for a single pulse without running the full pipeline.
 
-::: pynasonde.digisonde.raw.raw_parse.read_pulse
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
+```{eval-rst}
+.. autofunction:: pynasonde.digisonde.raw.raw_parse.read_pulse
+```
 
 ---
 

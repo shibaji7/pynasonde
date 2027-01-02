@@ -1,6 +1,5 @@
 # RIQ Echo Extractor (pynasonde.vipir.riq.echo)
 
-<span class="api-badge api-package">P</span>
 `pynasonde.vipir.riq.echo` — Dynasonde-style seven-parameter echo extraction for VIPIR RIQ data.
 
 ## Overview
@@ -23,23 +22,15 @@ I+Q samples stored across the receiver array:
 
 ## Classes
 
-::: pynasonde.vipir.riq.echo.Echo
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
+```{eval-rst}
+.. autoclass:: pynasonde.vipir.riq.echo.Echo
+   :members:
+```
 
-::: pynasonde.vipir.riq.echo.EchoExtractor
-    handler: python
-    options:
-        show_root_heading: true
-        show_source: false
-        members:
-            - __init__
-            - extract
-            - to_dataframe
-            - to_xarray
-            - echoes
+```{eval-rst}
+.. autoclass:: pynasonde.vipir.riq.echo.EchoExtractor
+   :members: extract, to_dataframe, to_xarray, echoes
+```
 
 ## Quick start
 

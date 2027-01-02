@@ -1,14 +1,6 @@
 # Drift Velocity — WI937
 
-<div class="hero">
-  <h3>3-D Ionospheric Drift Velocity from a VIPIR RIQ File</h3>
-  <p>
-    Estimate the full <strong>[Vx, Vy, Vz]</strong> drift vector from
-    line-of-sight velocity measurements extracted by
-    <code>EchoExtractor</code>, using height-binned weighted least-squares
-    with iterative sigma-clipping.
-  </p>
-</div>
+Estimate the full **[Vx, Vy, Vz]** drift vector from line-of-sight velocity measurements extracted by `EchoExtractor`, using height-binned weighted least-squares with iterative sigma-clipping.
 
 **Script**: `examples/vipir/drift_velocity_wi937.py`
 
@@ -137,20 +129,17 @@ A 2-panel figure is saved to `docs/examples/figures/drift_velocity_wi937.png`:
 | **(A)** Drift components vs height | Vx (blue), Vy (orange), Vz (green) as lines; dotted verticals show the whole-sounding estimate |
 | **(B)** Fit quality vs height | RMS LOS residual (bar, purple) + echo count per bin (line, red) on dual x-axes |
 
-<figure markdown>
-![Drift velocity WI937](../figures/drift_velocity_wi937.png)
-<figcaption>
-WI937 2022-233 23:59 UT.  Height-binned drift velocity (10 km bins) with
-whole-sounding estimates shown as dotted verticals.
-</figcaption>
-</figure>
+:::{figure} ../figures/drift_velocity_wi937.png
+:alt: Drift velocity WI937
+
+WI937 2022-233 23:59 UT. Height-binned drift velocity (10 km bins) with whole-sounding estimates shown as dotted verticals.
+:::
 
 ---
 
 ## Run
 
 ```bash
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/drift_velocity_wi937.py
 ```
 

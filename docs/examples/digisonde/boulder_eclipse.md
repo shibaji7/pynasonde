@@ -1,21 +1,18 @@
 # The 8 April 2024 Eclipse at Boulder
 
-<div class="hero">
-  <h3>From Raw Ionograms to Layer Values</h3>
-  <p>
-    Download the raw ionograms of a day, scale foE, foF1, foF2, hmE, hmF1 and hmF2 from
-    them, and compare the values with those of ARTIST.
-  </p>
-</div>
+Download the raw ionograms of a day, scale foE, foF1, foF2, hmE, hmF1 and hmF2 from them, and compare the values with those of ARTIST.
 
 This page explains `examples/digisonde/boulder_eclipse_2024.py`.
 
-!!! note "Data"
-    The files of Boulder (BC840) on 8 April 2024 come from the public archive of
-    [NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
-    The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
-    another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
-    Sun covered at 18:40 UT.
+:::{admonition} Data
+:class: note
+
+The files of Boulder (BC840) on 8 April 2024 come from the public archive of
+[NOAA/NCEI](https://www.ngdc.noaa.gov/ionosonde/data/BC840/2024/individual/099/).
+The script downloads them once into `tmp/BC840_2024099`; set `BOULDER_DIR` to use
+another folder. The eclipse lasted from 17:28 to 19:53 UT there, with 64 % of the
+Sun covered at 18:40 UT.
+:::
 
 ## Steps
 
@@ -43,20 +40,22 @@ python examples/digisonde/boulder_eclipse_2024.py
 
 ## Output Figures
 
-<figure markdown>
-![Layer values at Boulder on 8 April 2024; the eclipse is shaded](../figures/boulder_eclipse_day.png)
-<figcaption>Layer values at Boulder on 8 April 2024; the eclipse is shaded</figcaption>
-</figure>
+:::{figure} ../figures/boulder_eclipse_day.png
+:alt: Layer values at Boulder on 8 April 2024; the eclipse is shaded
 
-<figure markdown>
-![From the raw ionogram to the layers, near the maximum of the eclipse](../figures/boulder_eclipse_steps.png)
-<figcaption>From the raw ionogram to the layers, near the maximum of the eclipse</figcaption>
-</figure>
+Layer values at Boulder on 8 April 2024; the eclipse is shaded
+:::
+
+:::{figure} ../figures/boulder_eclipse_steps.png
+:alt: From the raw ionogram to the layers, near the maximum of the eclipse
+
+From the raw ionogram to the layers, near the maximum of the eclipse
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/boulder_eclipse_2024.py"
+```{literalinclude} ../../../examples/digisonde/boulder_eclipse_2024.py
+:language: python
 ```
 
 ## Related Files

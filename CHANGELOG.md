@@ -64,7 +64,8 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   measured files in `examples/data` and the figures made from them are gone.
 - The `digisonde-scaler` extra now includes `opencv-python-headless`.
 - The `digisonde` extra now includes `joblib` (used by the Digisonde examples).
-- Docs build uses `pip install .[docs]`; the stale `docs/requirements.txt` is gone.
+- The docs are built with Sphinx and the Read the Docs theme (before: MkDocs). The pages are
+  still Markdown and keep their addresses (only the reference overview moved, to `dev/`); `pip install .[docs]` installs what the build needs.
 - One-time isort/black formatting of the code base.
 
 ### Deprecated

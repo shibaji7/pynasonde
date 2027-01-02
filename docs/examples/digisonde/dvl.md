@@ -1,19 +1,16 @@
 # DVL: Drift Velocities
 
-<div class="hero">
-  <h3>A Day of Drift Velocities</h3>
-  <p>
-    Load the <code>.DVL</code> files of a day, and draw the three components of the drift
-    with the height of the layer.
-  </p>
-</div>
+Load the `.DVL` files of a day, and draw the three components of the drift with the height of the layer.
 
 This page explains `examples/digisonde/dvl.py`.
 
-!!! note "Data"
-    The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
-    noise, no measurement. The archive that the Boulder examples use has no DVL files
-    of that station. Set `DVL_DIR` to use your own.
+:::{admonition} Data
+:class: note
+
+The files are made up by `examples/digisonde/made_up_files.py`: simple layers and
+noise, no measurement. The archive that the Boulder examples use has no DVL files
+of that station. Set `DVL_DIR` to use your own.
+:::
 
 ## Steps
 
@@ -32,15 +29,16 @@ DVL_DIR=/path/to/day python examples/digisonde/dvl.py
 
 ## Output Figures
 
-<figure markdown>
-![Drift velocities of a made-up day, with the height in the second panel](../figures/stackplots_dvl.png)
-<figcaption>Drift velocities of a made-up day, with the height in the second panel</figcaption>
-</figure>
+:::{figure} ../figures/stackplots_dvl.png
+:alt: Drift velocities of a made-up day, with the height in the second panel
+
+Drift velocities of a made-up day, with the height in the second panel
+:::
 
 ## The Script
 
-```python
---8<-- "examples/digisonde/dvl.py"
+```{literalinclude} ../../../examples/digisonde/dvl.py
+:language: python
 ```
 
 ## Related Files

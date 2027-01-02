@@ -9,7 +9,7 @@ t_p is the code chip duration.  Taking the FFT along the gate axis yields the
 
     G_ss(f_m) = FFT{R_ss}(f_m) = U(f_m) · e^{j4πrf_m/c}          (1)
 
-where U(f) = |S(f)|² encodes the transmitted signal power and the complex exponential
+where ``U(f) = |S(f)|²`` encodes the transmitted signal power and the complex exponential
 encodes target range r.  The phase difference between adjacent spectral components is
 
     Δφ = 2π · Q / V,   Q = r / r₀  (integer bin index)            (2)

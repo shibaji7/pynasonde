@@ -41,11 +41,13 @@ shipped releases; later milestones are driven by scope, not by the calendar.
 - [x] One scaler for Digisonde and VIPIR (`scale_day`) with API pages, examples and tests
 - [x] 2.0 VIPIR analysis scope: `polarization` and `echo_grid` documented
 - [x] CI workflow: full suite on Python 3.11 and 3.12, one job per install extra,
-      lint, strict docs build (each job's commands were reproduced locally)
+      lint, docs build with warnings as errors (each job's commands were reproduced locally)
 - [x] Google-style docstrings and type hints in the documented scope
 - [x] Developer tooling: `make` targets, conda dev environment, `.env` credentials
 - [ ] Push `main` and confirm the CI workflow is green on GitHub
 - [ ] Activate the v1.x tags on Read the Docs and confirm each one builds
+- [x] Docs moved from MkDocs to Sphinx with the Read the Docs theme
+- [ ] Take the "not out yet" box off the docs home page (`docs/index.md`)
 - [ ] Update the versions in `CITATION.cff` and `codemeta.json`
 - [ ] Tag `v2.0.0` (`make release VERSION=2.0.0`), publish to PyPI
 

@@ -1,18 +1,6 @@
-<!--
-Author(s): Shibaji Chakraborty
-
-Disclaimer:
--->
-
 # Installing Pynasonde
 
-<div class="hero">
-  <h2>Get Up and Running in Minutes</h2>
-  <p>
-    Pynasonde requires Python 3.11+ and installs cleanly via pip into any
-    virtual environment. Most users only need the one-line install below.
-  </p>
-</div>
+Pynasonde requires Python 3.11+ and installs cleanly via pip into any virtual environment. Most users only need the one-line install below.
 
 [![License: MIT](https://img.shields.io/badge/License%3A-MIT-green)](https://choosealicense.com/licenses/mit/)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/downloads/release/python-3110/)
@@ -32,15 +20,21 @@ import pynasonde
 print(pynasonde.__version__)
 ```
 
-!!! note "Upgrade"
-    Already installed? Run `pip install --upgrade pynasonde`. Coming from 1.x?
-    The 2.0 core install is lean, so read [What's new in 2.0](whats_new_2_0.md).
+:::{admonition} Upgrade
+:class: note
 
-!!! tip "Pick another version of the docs"
-    This page documents the version selected in the version menu. Installing an
-    older release: `pip install "pynasonde==1.3.0"`. Note that the published 1.x packages
-    declare no dependencies, so install numpy, pandas, matplotlib and the rest yourself
-    (or use a conda environment that already has them).
+Already installed? Run `pip install --upgrade pynasonde`. Coming from 1.x?
+The 2.0 core install is lean, so read [What's new in 2.0](whats_new_2_0.md).
+:::
+
+:::{admonition} Pick another version of the docs
+:class: tip
+
+This page documents the version selected in the version menu. Installing an
+older release: `pip install "pynasonde==1.3.0"`. Note that the published 1.x packages
+declare no dependencies, so install numpy, pandas, matplotlib and the rest yourself
+(or use a conda environment that already has them).
+:::
 
 ## Choose What to Install
 
@@ -119,9 +113,12 @@ Measured by importing each name on an install that has only that extra:
 | `scienceplots` | `plots` |
 | `matlab` | the MATLAB Engine API for Python (not on PyPI) |
 
-!!! note "pytesseract needs a system program"
-    `pytesseract` calls the `tesseract` program, which pip cannot install. On Ubuntu:
-    `sudo apt-get install tesseract-ocr`; with conda: `conda install -c conda-forge tesseract`.
+:::{admonition} pytesseract needs a system program
+:class: note
+
+`pytesseract` calls the `tesseract` program, which pip cannot install. On Ubuntu:
+`sudo apt-get install tesseract-ocr`; with conda: `conda install -c conda-forge tesseract`.
+:::
 
 ## Recommended Workflows
 
@@ -165,10 +162,13 @@ make format       # autoflake + isort + black
 make docs         # build the documentation site
 ```
 
-!!! warning "Cartopy (optional)"
-    Coastline and geographic projection plots require `cartopy >= 0.19`.
-    Install it separately following the [Cartopy installation guide](https://scitools.org.uk/cartopy/docs/latest/installing.html).
-    On Ubuntu: `sudo apt-get install python3-cartopy` often works cleanly.
+:::{admonition} Cartopy (optional)
+:class: warning
+
+Coastline and geographic projection plots require `cartopy >= 0.19`.
+Install it separately following the [Cartopy installation guide](https://scitools.org.uk/cartopy/docs/latest/installing.html).
+On Ubuntu: `sudo apt-get install python3-cartopy` often works cleanly.
+:::
 
 ## Core Dependencies
 

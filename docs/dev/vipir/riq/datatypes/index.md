@@ -2,12 +2,13 @@
 
 This section documents the dataclasses that represent RIQ configuration tables.
 
-Contents
+```{toctree}
+:maxdepth: 1
 
-- `sct.md` — `SctType`: system configuration table with general, station, timing, frequency, receiver, exciter, and monitor sub-structs
-- `pct.md` — `PctType`: pulse configuration table
-
-Example quick start
+sct
+pct
+```
+## Quick start
 
 ```py
 from pynasonde.vipir.riq.datatypes.sct import SctType

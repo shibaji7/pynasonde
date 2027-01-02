@@ -94,9 +94,10 @@ matlab = []                                           # needs MathWorks matlab.e
 all = [
   "pynasonde[digisonde,digisonde-scaler,digisonde-db,ocr,vipir,vipir-analysis,web,plots]",
 ]
+# Sphinx imports every module to read its docstrings, so it needs all of them
 docs = [
-  "mkdocs>=1.5", "mkdocs-material>=9.5", "mkdocstrings[python]>=0.24",
-  "mkdocs-glightbox", "mkdocs-awesome-pages-plugin",
+  "pynasonde[all]",
+  "sphinx>=7.4", "myst-parser>=3", "sphinx-rtd-theme>=3", "sphinx-copybutton>=0.5",
 ]
 dev = [
   "pynasonde[digisonde,digisonde-scaler,ocr,vipir,vipir-analysis,web,plots]",

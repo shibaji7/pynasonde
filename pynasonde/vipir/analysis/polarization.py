@@ -71,13 +71,13 @@ class PolarizationResult:
             Values are one of ``"O"``, ``"X"``, ``"ambiguous"``, ``"unknown"``.
         o_mode_count: Number of echoes labelled O-mode.
         x_mode_count: Number of echoes labelled X-mode.
-        ambiguous_count: Number of echoes whose |PP| fell below ``pp_ambiguous_threshold_deg``
+        ambiguous_count: Number of echoes whose ``|PP|`` fell below ``pp_ambiguous_threshold_deg``
             (near-linear polarization; mode cannot be determined reliably).
         unknown_count: Number of echoes with NaN PP (fewer than ``min_rx_for_direction``
             receivers used in the spatial fit).
         o_mode_sign: Sign convention used: ``+1`` means positive PP → O-mode,
             ``-1`` means negative PP → O-mode.
-        pp_ambiguous_threshold_deg: |PP| threshold below which echoes were labelled ``"ambiguous"``.
+        pp_ambiguous_threshold_deg: ``|PP|`` threshold below which echoes were labelled ``"ambiguous"``.
     """
 
     annotated_df: pd.DataFrame

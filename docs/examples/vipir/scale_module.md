@@ -1,18 +1,14 @@
 # NGI AutoScaler — Sanity-Check Figures
 
-<div class="hero">
-  <h3>Full Autoscaling Pipeline for VIPIR NGI Ionograms</h3>
-  <p>
-    Stage a day of NGI files from an archive, run median filtering,
-    image segmentation, and Otsu + DBSCAN binary-trace extraction,
-    then emit a QA sanity-check figure for visual validation.
-  </p>
-</div>
+Stage a day of NGI files from an archive, run median filtering, image segmentation, and Otsu + DBSCAN binary-trace extraction, then emit a QA sanity-check figure for visual validation.
 
-!!! warning "Retired in 2.0"
-    `AutoScaler` still works, with a warning, and will be removed in a later release. Use
-    [`echo_grid_from_ngi`](../../dev/vipir/analysis/echo_grid.md) with `scale_day` instead: one scaler for all sounders, with true
-    heights and uncertainties.
+:::{admonition} Retired in 2.0
+:class: warning
+
+`AutoScaler` still works, with a warning, and will be removed in a later release. Use
+[`echo_grid_from_ngi`](../../dev/vipir/analysis/echo_grid.md) with `scale_day` instead: one scaler for all sounders, with true
+heights and uncertainties.
+:::
 
 This page explains `examples/vipir/scale_module.py`.
 
@@ -43,7 +39,6 @@ Data used: WI937 (Speed Demon campaign), 8 April 2024 Great American Solar Eclip
 
 ```bash
 export VIPIR_SPEED_DEMON_ROOT=/path/to/your/WI937/individual
-cd /home/chakras4/Research/CodeBase/pynasonde
 python examples/vipir/scale_module.py
 ```
 
@@ -147,10 +142,11 @@ found ionospheric echoes in the correct frequency and height window.
 
 ## Output Figure
 
-<figure markdown>
-![NGI AutoScaler QA](../figures/ngi.scaler.png)
-<figcaption>Figure: AutoScaler sanity-check figure for WI937 during the 8 April 2024 Great American Solar Eclipse. Left to right: raw NGI power, image-segmented features, binary traces after Otsu thresholding and DBSCAN clustering.</figcaption>
-</figure>
+:::{figure} ../figures/ngi.scaler.png
+:alt: NGI AutoScaler QA
+
+Figure: AutoScaler sanity-check figure for WI937 during the 8 April 2024 Great American Solar Eclipse. Left to right: raw NGI power, image-segmented features, binary traces after Otsu thresholding and DBSCAN clustering.
+:::
 
 ## Related Files
 

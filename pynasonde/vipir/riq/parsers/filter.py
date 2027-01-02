@@ -126,7 +126,7 @@ class IonogramFilter:
             are positive floats.  If a key is missing or ``None``, the standard
             deviation of that feature in the current batch is used.
         ransac_enabled (bool): Toggle Stage 5 (RANSAC trace fitting). Default ``True``.
-        ransac_residual_km (float): Maximum height residual |h - h*(f)| for an echo to be considered an
+        ransac_residual_km (float): Maximum height residual ``|h - h*(f)|`` for an echo to be considered an
             inlier of the fitted trace.  Generous values (100 km) tolerate
             spread-F; tighter values (50 km) enforce a clean single-layer trace.
             Default ``100.0``.
@@ -592,7 +592,7 @@ class IonogramFilter:
         For each iteration:
           1. Randomly sample ``ransac_min_samples`` echoes from the active pool.
           2. Fit polynomial  h*(f_norm) = polyval(coeffs, f_norm).
-          3. Count inliers: echoes where |h - h*(f)| < ``ransac_residual_km``.
+          3. Count inliers: echoes where ``|h - h*(f)| < ransac_residual_km``.
         Keep the model with the most inliers; refit on all its inliers.
         Reject echoes outside ``ransac_residual_km`` of the final model.
 
