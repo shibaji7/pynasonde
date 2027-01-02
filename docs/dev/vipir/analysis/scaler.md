@@ -8,6 +8,13 @@
   </p>
 </div>
 
+!!! warning "Retired in 2.0"
+    `IonogramScaler` still works, with a warning, and will be removed in a later release. Use
+    [`echo_grid_from_riq`](echo_grid.md) with `scale_day` instead: one scaler for all sounders, with true
+    heights and uncertainties. Interference makes the foF2 of
+    `IonogramScaler` too high, and its MUF(3000) is about 30 % too high, because its
+    formula takes the Earth as flat. `scale_day` gives no virtual heights (h′).
+
 ## Scaled parameters
 
 | Parameter | Description |

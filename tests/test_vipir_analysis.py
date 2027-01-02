@@ -426,6 +426,8 @@ class TestIonogramScaler:
         assert isinstance(result, ScaledParameters)
 
     def test_foE_detected(self):
+        with pytest.warns(DeprecationWarning, match="scale_day"):
+            IonogramScaler()
         result = IonogramScaler(
             e_layer_height_range_km=(85, 165),
             min_echoes_for_layer=3,

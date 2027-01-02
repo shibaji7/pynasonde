@@ -279,7 +279,7 @@ and are delivered, tested features of this release.}
 \node[ioV] (riq)  at (0.0, 1.8)  {\texttt{RiqDataset}};
 \node[newV,below=2pt of riq]  (echo) {\texttt{EchoExtractor}};
 \node[newV,below=2pt of echo] (filt) {\texttt{IonogramFilter}};
-\node[newV,below=2pt of filt] (scl2) {\texttt{IonogramScaler}};
+\node[newV,below=2pt of filt] (scl2) {\texttt{scale\_day()}};
 \node[newV,below=2pt of scl2] (pol)  {\texttt{PolarizationClassifier}};
 
 %% Analysis layer — sub-column A (in development)
@@ -511,26 +511,27 @@ df = CadiExtractor.load_CADI_files(
     \begin{lstlisting}
 from pynasonde.digisonde.didbase \
     import DidBaseConnector
-from pynasonde.digisonde.scaler \
-    import scale_dataframe
+from pynasonde.digisonde import scaler
 
 with DidBaseConnector(url, user,
         pwd, role) as db:
-    raw = db.fetch_dataframe(
-        station="AU930",
-        start="2017-05-27",
-        end="2017-05-27",
+    raw = db.fetch_dataframe("AU930",
+        "2017-05-27", "2017-05-27",
         fmt="MMM")
 
-# same call for RSF, SBF, MMM, CADI
-scaled, _ = scale_dataframe(
-    raw, mode="O", method="viterbi")
+# same call for RSF, SBF and MMM
+grid = scaler.echo_grid_from_dataframe
+day = scaler.scale_day(
+    [grid(g) for _, g in
+     raw.groupby("datetime")],
+    gyro_mhz=1.4, dip_deg=67,
+    lat_deg=37.9, lon_deg=-75.5)
     \end{lstlisting}
   \column{0.44\textwidth}
-    \includegraphics[width=\linewidth]{rsf_scaler_viterbi.png}
+    \includegraphics[width=\linewidth]{vision_steps.png}
   \end{columns}
-  {\small One autoscaling code path (schema auto-detection + Viterbi
-   trace tracking) covers RSF, SBF, MMM, and CADI echo tables.}
+  {\small One scaler (OpenCV, a Viterbi search and physics) for RSF, SBF and MMM
+   echo tables, and for VIPIR soundings.}
 \end{frame}
 
 % ----------------------------------------------------------------
@@ -808,7 +809,7 @@ result.plot()
       \item Load a WI937 RIQ file; print gate count and frequency range.
       \item Run \texttt{IonogramFilter}. How many echoes survive?
       \item Separate O/X modes with \texttt{PolarizationClassifier}. What fraction is O-mode?
-      \item Run \texttt{IonogramScaler} on the filtered O-mode trace. What is foF2?
+      \item Run \texttt{scale\_day} on the soundings of an hour. What is foF2?
       \item[$\ast$] \textit{(In development)} Try \texttt{TrueHeightInversion} or
             \texttt{EsCaponImager} and compare against the scaled foF2.
     \end{enumerate}
@@ -849,7 +850,7 @@ result.plot()
     \item \texttt{RiqDataset} — SCT + PCT loader, \texttt{VIPIR\_VERSION\_MAP}
     \item \texttt{EchoExtractor} \textbf{[new]} — 7-param echoes (h, A, V*, EP, PP, XL, YL)
     \item \texttt{IonogramFilter} \textbf{[new]} — 6-stage: RFI, EP, multi-hop, DBSCAN, RANSAC, temporal
-    \item \texttt{IonogramScaler} \textbf{[new]} — foE, foF2, $h'$F, MUF(3000)
+    \item \texttt{scale\_day()} \textbf{[new]} — foE, foF1, foF2, true heights, MUF(3000)
     \item \texttt{PolarizationClassifier} \textbf{[new]} — O/X via PP chirality
     \item \texttt{DataSource} — NGI/SDR NetCDF loader + data cube
     \item \texttt{FullPipeline} — end-to-end RIQ $\to$ N(h) automation

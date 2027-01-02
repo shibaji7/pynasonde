@@ -1,4 +1,4 @@
-"""True heights from a virtual-height trace: hmE, hmF1, hmF2 and the profile.
+"""True heights from a virtual-height trace, and the MUF for a path of 3000 km.
 
 The virtual height h'(f) is the sum over the profile of the group index of the O mode,
 with the magnetic field, times the height step. This is linear in the heights. Unknown
@@ -17,6 +17,11 @@ from scipy.optimize import lsq_linear
 
 _T, _W = np.polynomial.legendre.leggauss(12)
 _T, _W = (_T + 1) / 2, _W / 2
+
+# Highest frequency over 3000 km / vertical frequency, by virtual height: the standard
+# curve of the URSI Handbook of Ionogram Interpretation and Reduction (1972)
+_MUF_KM = np.array([200, 250, 300, 350, 400, 500, 600, 700, 800.0])
+_MUF_FACTOR = np.array([4.55, 4.05, 3.65, 3.33, 3.08, 2.69, 2.40, 2.18, 2.00])
 
 
 @dataclass
@@ -65,6 +70,32 @@ def group_index(x, y, dip_deg: float) -> np.ndarray:
 
     d = 1e-4 * np.maximum(1 - x, 1e-9)
     return index(1.0) + (index(1 + d) - index(1 - d)) / (2 * d)
+
+
+def muf3000(
+    frequency_mhz: np.ndarray, virtual_height_km: np.ndarray
+) -> tuple[float, bool]:
+    """Highest usable frequency over 3000 km, by the standard curve of URSI.
+
+    Each point of the trace reflects a wave over 3000 km at a higher frequency. The
+    largest of these is the MUF(3000).
+
+    Args:
+        frequency_mhz: Ascending frequencies of the O-mode trace of the F2 layer.
+        virtual_height_km: Virtual heights, without the offset of the sounder. Points
+            outside 200 to 800 km, the range of the curve, are left out.
+
+    Returns:
+        MUF(3000) in MHz (nan without a usable point), and whether the trace goes on
+        beyond the point that gives it. If not, the real MUF may be higher.
+    """
+    f, h = np.asarray(frequency_mhz, float), np.asarray(virtual_height_km, float)
+    use = (h >= _MUF_KM[0]) & (h <= _MUF_KM[-1]) & np.isfinite(f)
+    if not use.any():
+        return np.nan, False
+    muf = f[use] * np.interp(h[use], _MUF_KM, _MUF_FACTOR)
+    at = int(muf.argmax())
+    return float(muf[at]), at < len(muf) - 1
 
 
 def _layer_integral(f, top, lo, hi, gyro_mhz, dip_deg) -> np.ndarray:

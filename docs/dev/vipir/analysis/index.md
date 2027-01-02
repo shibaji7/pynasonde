@@ -11,16 +11,15 @@
 
 ## pynasonde 2.0 scope
 
-Three modules are part of the stable 2.0 analysis API:
+Two modules are part of the stable 2.0 analysis API:
 
 | Module | Processor → Result | Summary |
 |--------|--------------------|---------|
 | [polarization](polarization.md) | `PolarizationClassifier` → `PolarizationResult` | O/X mode separation via PP chirality; configurable sign convention per hemisphere |
-| [scaler](scaler.md) | `IonogramScaler` → `ScaledParameters` | URSI/CCIR parameter scaling: foE, foF1, foF2, h′F, MUF(3000), bootstrap σ |
-| [echo_grid](echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` | foE, foF1, foF2, hmE, hmF1, hmF2 through a day with OpenCV, Viterbi and physics |
+| [echo_grid](echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` | foE, foF1, foF2, hmE, hmF1, hmF2, MUF(3000) through a day with OpenCV, Viterbi and physics |
 
-The first two need only the core install (`pip install pynasonde`); `echo_grid` needs
-`pip install "pynasonde[vipir]"`.
+The first needs only the core install (`pip install pynasonde`); `echo_grid` needs
+`pip install "pynasonde[vipir]"`. [`IonogramScaler`](scaler.md) is retired.
 
 !!! note "Other analysis modules"
     `absorption`, `inversion`, `spread_f`, `irregularities`, `nextyz` and
@@ -31,12 +30,13 @@ The first two need only the core install (`pip install pynasonde`); `echo_grid` 
 ## Typical pipeline
 
 ```
-EchoExtractor.to_dataframe()         (raw echoes)
+EchoExtractor.extract()              (raw echoes)
         │
-        ▼
-PolarizationClassifier.fit()         → mode labels ("O" / "X" / …)
+        ├──► PolarizationClassifier.fit()   → mode labels ("O" / "X" / …)
         │
-        └──► IonogramScaler.fit()         → foF2, h′F, MUF
+        └──► echo_grid_from_riq()
+                    │   all soundings of the day
+                    └──► scale_day()        → foF2, hmF2, MUF, …
 ```
 
 ## Public imports
@@ -44,12 +44,12 @@ PolarizationClassifier.fit()         → mode labels ("O" / "X" / …)
 ```python
 from pynasonde.vipir.analysis import (
     PolarizationClassifier, PolarizationResult,
-    IonogramScaler, ScaledParameters,
+    echo_grid_from_riq, echo_grid_from_ngi,
 )
 ```
 
 ## See Also
 
 - [Polarization example](../../../examples/vipir/polarization.md)
-- [Scaler example](../../../examples/vipir/scaler.md)
+- [Day scaler for VIPIR](echo_grid.md)
 - [VIPIR Overview](../index.md)

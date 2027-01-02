@@ -12,9 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = PROJECT_ROOT / "examples" / "data"
 
 
-SETTINGS = (
-    "RSF_FILE RSF_SCALER_GLOB RSF_EXAMPLE_DIR SKY_GLOB DFT_FILE DVL_DIR MMM_FILE"
-).split()
+SETTINGS = ("RSF_FILE RSF_EXAMPLE_DIR SKY_GLOB DFT_FILE DVL_DIR MMM_FILE").split()
 
 
 @pytest.mark.parametrize(
@@ -26,7 +24,6 @@ SETTINGS = (
             ("joblib",),
             ("rsf_direction_ionogram.png", "rsf_directogram_daily.png"),
         ),
-        ("rsf_scaler", ("sklearn", "joblib"), ("rsf_scaler_viterbi.png",)),
         ("sky", (), ("single_skymap.png", "panel_skymaps.png")),
         ("dvl", (), ("stackplots_dvl.png",)),
     ],

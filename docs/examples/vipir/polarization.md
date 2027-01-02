@@ -49,4 +49,4 @@ python examples/vipir/analysis/polarization_example.py
 ## See Also
 
 - [Polarization API](../../dev/vipir/analysis/polarization.md)
-- [Ionogram Scaler example](scaler.md) — consumes the labelled DataFrame
+- [Day scaler for VIPIR](../../dev/vipir/analysis/echo_grid.md)

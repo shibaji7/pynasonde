@@ -29,6 +29,7 @@ _LAZY = {
     "TrueHeights": f"{_MODULE}.heights",
     "group_index": f"{_MODULE}.heights",
     "invert_trace": f"{_MODULE}.heights",
+    "muf3000": f"{_MODULE}.heights",
     "gyro_and_dip": f"{_MODULE}.day",
     "scale_day": f"{_MODULE}.day",
 }

@@ -23,7 +23,7 @@ day = scale_day(
     lat_deg=40.0,
     lon_deg=0.0,
 )
-day[["time", "foF2", "off_F2", "hmF2", "good_F2"]]
+day[["time", "foF2", "off_F2", "hmF2", "good_F2", "MUF3000"]]
 ```
 
 ## Run

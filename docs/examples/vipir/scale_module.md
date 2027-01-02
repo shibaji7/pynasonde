@@ -9,6 +9,11 @@
   </p>
 </div>
 
+!!! warning "Retired in 2.0"
+    `AutoScaler` still works, with a warning, and will be removed in a later release. Use
+    [`echo_grid_from_ngi`](../../dev/vipir/analysis/echo_grid.md) with `scale_day` instead: one scaler for all sounders, with true
+    heights and uncertainties.
+
 This page explains `examples/vipir/scale_module.py`.
 
 Data used: WI937 (Speed Demon campaign), 8 April 2024 Great American Solar Eclipse (DOY 99).

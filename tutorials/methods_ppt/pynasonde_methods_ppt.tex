@@ -286,7 +286,7 @@ and are delivered, tested features of this release.}
 \node[ioV] (riq)  at (0.0, 1.8)  {\texttt{RiqDataset}};
 \node[newV,below=2pt of riq]  (echo) {\texttt{EchoExtractor} \textbf{[new]}};
 \node[newV,below=2pt of echo] (filt) {\texttt{IonogramFilter} \textbf{[new]}};
-\node[newV,below=2pt of filt] (scl2) {\texttt{IonogramScaler} \textbf{[new]}};
+\node[newV,below=2pt of filt] (scl2) {\texttt{scale\_day()} \textbf{[new]}};
 \node[newV,below=2pt of scl2] (pol)  {\texttt{PolarizationClassifier} \textbf{[new]}};
 
 %% Analysis layer — two sub-columns (in development)
@@ -529,7 +529,8 @@ grid. Gray band = no receiver coverage below $\sim$90~km that day.}
 from pynasonde.digisonde.didbase \
     import DidBaseConnector
 from pynasonde.digisonde.scaler \
-    import scale_dataframe
+    import (scale_day,
+            echo_grid_from_dataframe)
 
 with DidBaseConnector(
         url, user, pwd, role) as db:
@@ -538,17 +539,19 @@ with DidBaseConnector(
         start="2017-05-27",
         end="2017-05-27", fmt="MMM")
 
-# same call for RSF, SBF, MMM, CADI
-scaled, _ = scale_dataframe(
-    raw, mode="O", method="viterbi")
+# same call for RSF, SBF and MMM
+day = scale_day(
+    [echo_grid_from_dataframe(g)
+     for _, g in raw.groupby("datetime")],
+    gyro_mhz=1.4, dip_deg=67,
+    lat_deg=37.9, lon_deg=-75.5)
   \end{lstlisting}
 \column{0.44\textwidth}
   \begin{center}
-    \figlw{0.95}{rsf_scaler_viterbi.png}
+    \figlw{0.95}{vision_steps.png}
   \end{center}
-  {\scriptsize One schema-detecting autoscaler (RANSAC/DBSCAN-regularised
-   Viterbi trace tracking) covers the full RSF/SBF/MMM/CADI echo-table
-   family.}
+  {\scriptsize One scaler (OpenCV, a Viterbi search and physics) for RSF, SBF
+   and MMM echo tables, and for VIPIR soundings.}
 \end{columns}
 \end{frame}
 
@@ -574,8 +577,8 @@ scaled, _ = scale_dataframe(
     \texttt{load()}, multi-SDR data cube aggregation \\
   \texttt{.NGI} & — & \texttt{AutoScaler} &
     noise profile, segmentation, binary trace extraction \\
-  \texttt{.RIQ} & — & \texttt{IonogramScaler} \textbf{[new]} &
-    automated URSI/CCIR: foE, foF2, $h'$F, MUF(3000), M(3000)F2 \\
+  \texttt{.RIQ} & — & \texttt{scale\_day()} \textbf{[new]} &
+    foE, foF1, foF2, true heights, MUF(3000), M(3000)F2 \\
   \texttt{.RIQ} & — & \texttt{PolarizationClassifier} \textbf{[new]} &
     O/X wave-mode labelling via PP chirality, hemisphere-aware \\
   \texttt{.RIQ} & — & \texttt{FullPipeline} \textbf{[new]} &
@@ -595,7 +598,7 @@ scaled, _ = scale_dataframe(
 \column{0.47\textwidth}
   \begin{alertblock}{\small New since v1.0}
     \scriptsize
-    EchoExtractor + IonogramFilter + IonogramScaler +
+    EchoExtractor + IonogramFilter + scale\_day +
     PolarizationClassifier + FullPipeline —
     the complete signal-processing chain from raw I/Q
     to geophysical parameters
@@ -685,7 +688,7 @@ params = scaler.scaled_parameters
 \begin{frame}{Analysis Layer — Seven Modules \textcolor{orange!80!black}{(In Development)}}
 {\scriptsize\color{orange!80!black} Implemented in the codebase but not yet
 validated/released — shown as a preview of ongoing work.
-\texttt{PolarizationClassifier} and \texttt{IonogramScaler} have already
+\texttt{PolarizationClassifier} and \texttt{scale\_day()} have already
 graduated to the delivered VIPIR module (previous section).}
 \vspace{0.1cm}
 \begin{center}
@@ -1004,7 +1007,7 @@ results = [ordered[i]
   \begin{itemize}\scriptsize\setlength{\itemsep}{1pt}
     \item \texttt{EchoExtractor} — 7-param Dynasonde echoes
     \item \texttt{IonogramFilter} — 6-stage pipeline
-    \item \texttt{IonogramScaler} — foE, foF2, $h'$F, MUF(3000)
+    \item \texttt{scale\_day()} — foE, foF1, foF2, true heights, MUF(3000)
     \item \texttt{PolarizationClassifier} — O/X separation
     \item \texttt{FullPipeline} — end-to-end automation
   \end{itemize}
@@ -1078,7 +1081,7 @@ results = [ordered[i]
     \texttt{RiqDataset}     & Load .RIQ + SCT/PCT \\
     \texttt{EchoExtractor}  & \textbf{[new]} 7-param echoes \\
     \texttt{IonogramFilter} & \textbf{[new]} 6-stage filter \\
-    \texttt{IonogramScaler} & \textbf{[new]} foE, foF2, $h'$F, MUF \\
+    \texttt{scale\_day()} & \textbf{[new]} foE, foF2, hmF2, MUF \\
     \texttt{PolarizationClassifier} & \textbf{[new]} O/X via PP \\
     \texttt{DataSource}     & NGI/SDR data cube \\
     \texttt{AutoScaler}     & Segment + scale \\

@@ -333,6 +333,28 @@ def test_scale_day_finds_the_known_values(whole_day):
     assert d.hmF1.notna().equals(d.good_F1)
 
 
+def test_muf_follows_the_standard_curve():
+    """Factors of the URSI handbook, and not those of a flat Earth."""
+    mhz = np.array([5.0, 6.0, 7.0, 8.0])
+    muf, beyond = vision.muf3000(mhz, np.array([250.0, 260, 300, 800]))
+    assert muf == pytest.approx(7 * 3.65) and beyond
+    muf, beyond = vision.muf3000(mhz[:3], np.array([250.0, 260, 300]))
+    assert muf == pytest.approx(7 * 3.65) and not beyond  # it may go on
+    nothing, beyond = vision.muf3000(mhz, np.array([110.0, np.nan, 900, 120]))
+    assert np.isnan(nothing) and not beyond
+
+
+def test_scale_day_finds_the_muf(whole_day):
+    soundings, truth, d = whole_day
+    assert d.good_MUF.mean() > 0.8
+    assert np.allclose(d.M3000F2, d.MUF3000 / d.foF2)
+    for i in (0, len(truth) // 2):
+        rng = np.random.default_rng(1)
+        _, f, h = synthetic.make_ionogram(rng, 3.2, truth[i], 270, foF1=4.6)
+        known, _ = vision.muf3000(f[f > 4.6], h[f > 4.6])
+        assert d.MUF3000[i] == pytest.approx(known, rel=0.05)
+
+
 def test_scale_day_takes_off_the_height_offset(whole_day):
     _, _, plain = whole_day
     hours = np.arange(9.0, 13.01, 0.25)
