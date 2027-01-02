@@ -14,8 +14,8 @@ pynasonde 2.0 is a *selective* update of 1.x. Until a major release says
 otherwise:
 
 - Every 1.x import path keeps working (for example
-  `from pynasonde import SaoExtractor`, or `from pynasonde.vipir.analysis import
-  AbsorptionAnalyzer`). Do not remove or rename public names; add the new name
+  `from pynasonde import SaoExtractor`), except the VIPIR analyses that 2.0 removed
+  (see the changelog). Do not remove or rename public names; add the new name
   next to the old one and emit a `DeprecationWarning` from the old one.
 - Public package `__init__` files resolve names lazily (PEP 562, see
   `pynasonde/__init__.py`). A new public class or function must be added to the
