@@ -74,7 +74,7 @@ from pynasonde.vipir.ngi.utils import load_toml
 import shutil
 
 TEMP_ROOT = Path("/tmp/vipir_fti")
-DATA_ROOT = Path("/media/chakras4/Crucial X9/Solar_Eclipse_2024/public/WI937/individual/")
+DATA_ROOT = Path("path/to/ngi/")
 DEFAULT_DOY = 99  # April 8, 2024 eclipse
 
 def stage_day(root, doy, temp_root):

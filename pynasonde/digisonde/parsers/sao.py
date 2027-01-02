@@ -1,6 +1,6 @@
 """SAO file parsers and helpers for Digisonde Standard Archiving Output.
 
-This module provides: :class:`SaoExtractor` which can read legacy fixed-width
+This module provides :class:`SaoExtractor` which can read legacy fixed-width
 SAO files as well as modern XML SAO exports. It offers helpers to
 convert parsed content into pandas DataFrames and lightweight
 namespaces for examples and downstream analysis. The implementation is
@@ -209,7 +209,7 @@ class SaoExtractor(object):
         return idx
 
     def extract_xml(self) -> None:
-        """Load XML SAO data into: attr:`sao` using: :class:`SAORecordList`.
+        """Load XML SAO data into :attr:`sao` using :class:`SAORecordList`.
 
         The optional attr:`dtd_file` is used for validation when provided.
         """
@@ -223,7 +223,7 @@ class SaoExtractor(object):
 
         Args:
             plot_ionogram (str or None, optional): Optional filename to save an ionogram plot. If provided, a
-                plot is generated using: :class:`SaoSummaryPlots`.
+                plot is generated using :class:`SaoSummaryPlots`.
 
         Returns:
             (profile_df, trace_df) extracted from the XML records. Both
@@ -894,7 +894,7 @@ class SaoExtractor(object):
     ) -> pd.DataFrame:
         """Load XML SAO files from folders into a single DataFrame.
 
-        Same behaviour as: :meth:`load_SAO_files` but matches XML file
+        Same behaviour as :meth:`load_SAO_files` but matches XML file
         extensions by default.
         """
         return load_files_to_dataframe(

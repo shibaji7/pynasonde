@@ -57,7 +57,7 @@ program = {
     "Polarization": "O and X",
 }
 
-result = process(program, dir_iq="/media/chakras4/69F9D939661D263B", out_dir="out/")
+result = process(program, dir_iq="path/to/iq/", out_dir="out/")
 if result is not None:
     print(result.frequency_mhz)          # (n_freqs,) array in MHz
     ds = result.to_xarray()              # xarray.Dataset
@@ -71,7 +71,7 @@ from pynasonde.digisonde.raw.raw_parse import read_pulse
 
 iq = read_pulse(
     program,
-    dir_iq="/media/chakras4/69F9D939661D263B",
+    dir_iq="path/to/iq/",
     coarse_index=10,   # 10th coarse frequency step
     pol_index=0,       # O-mode
     rep_index=0,       # first repeat

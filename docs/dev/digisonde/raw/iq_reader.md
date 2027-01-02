@@ -48,7 +48,7 @@ import datetime as dt
 from pynasonde.digisonde.raw.iq_reader import IQStream, get_channels
 
 epoch = dt.datetime(2023, 10, 14, 16, 0, 0, tzinfo=dt.timezone.utc)
-dir_iq = "/media/chakras4/69F9D939661D263B"
+dir_iq = "path/to/iq/"
 
 # Discover available channels
 channels = get_channels(dir_iq, epoch)
