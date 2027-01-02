@@ -21,7 +21,7 @@ setting for a station.
 | OpenCV | Tall vertical lines and specks go, thin lines stand out | `clean_image` |
 | Physics | X mode, outer edges of steep lines and upper lines count less | `weaken_x_mode`, `weaken_upper_lines` |
 | Viterbi | Best paths, which may begin and end anywhere | `viterbi_path`, `find_traces` |
-| First echo | Second echoes go, pieces across blocked bands are joined | `select_first_echo` |
+| First echo | Second echoes go; pieces across blocked bands and above the cusp of the E or F1 layer are joined; a flat end from a distant transmitter goes | `select_first_echo` |
 | Critical frequencies | Evidence for every possible value | `foe_evidence`, `fof1_evidence`, `fof2_evidence` |
 | Day | Best path of each value in time | `path_through_time` |
 | True heights | Bounded least squares with the magnetic field | `invert_trace` |
@@ -54,6 +54,9 @@ certain = day[day.good_F2]
   without spread F (600 cases), also with an X mode, a distant transmitter, a blocked
   band, interference or noise. **With spread F only about 20 % are**: foF2 is then often
   too high, and `good_F2` does not notice it.
+- With an F1 layer, foF2 is within 0.2 MHz in 90 to 97 % of the cases (240 cases). It is
+  lowest where the X mode is marked as O mode.
+- hmF1 and hmF2 are nan where hmF2 would be outside 150 to 600 km: the trace is then wrong.
 - hmF2 comes out a few km too low (median 6 km on the same cases).
 - Every critical frequency has a value at every time, also without echoes. Use the
   `good_*` columns.

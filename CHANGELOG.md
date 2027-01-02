@@ -78,6 +78,9 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   them can stay on 1.3: `pip install "pynasonde<2"`.
 
 ### Fixed
+- Day scaler: the F trace no longer stops at the cusp of the E or F1 layer or at a short
+  piece beside it, and no longer runs on into a distant transmitter. `scale_day` gives nan
+  for hmF1 and hmF2 where hmF2 would be outside 150 to 600 km.
 - SAO day files of sounders that write `FE` in place of `FF` were read as one sounding.
 - `add_isodensity_contours` drew stripes if the heights had steps of more than 5 km.
 - `DvlExtractor` failed for stations that are not in the station list.
