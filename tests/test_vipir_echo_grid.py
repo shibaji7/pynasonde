@@ -139,7 +139,8 @@ def test_trace_ends_at_fof2_also_with_interference():
         ends.append(end_of_trace(grid) - foF2)
         labelled = table.assign(mode=np.where(table.polarization_deg < 0, "O", "X"))
         old.append(IonogramScaler(n_bootstrap=2).fit(labelled).foF2_mhz - foF2)
-    assert np.mean(np.abs(ends) <= 0.2) >= 0.9
+    assert np.median(np.abs(ends)) < 0.18  # the sounder steps by 0.05 MHz
+    assert np.max(np.abs(ends)) < 0.4
     assert np.median(np.abs(old)) > 1  # the highest frequency with any echo
 
 
