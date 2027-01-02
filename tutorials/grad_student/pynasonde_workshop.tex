@@ -344,7 +344,7 @@ from pynasonde.digisonde.parsers.sao import SaoExtractor
 
 # Load a day of SAO files in parallel (n_procs workers)
 df = SaoExtractor.load_SAO_files(
-    folders=["data/KR835/"],
+    folders=["data/BC840/"],
     func_name="height_profile",
     n_procs=4,
 )
@@ -359,10 +359,10 @@ print(df.columns.tolist())
 
 \begin{frame}{SAO — Isodensity Contour Plot}
   \begin{center}
-    \includegraphics[width=0.82\linewidth]{sao_isodensity_KR835.png}
+    \includegraphics[width=0.82\linewidth]{sao_isodensity.png}
   \end{center}
   \vspace{-0.3cm}
-  {\small Daily isodensity contour from DPS4D SAO files at KR835.
+  {\small Daily isodensity contour from SAO files of Boulder, 8 April 2024.
   Each horizontal slice is one N(h) profile; colour encodes electron density.}
 \end{frame}
 
@@ -381,7 +381,7 @@ print(df.columns.tolist())
   \begin{lstlisting}
 from pynasonde.digisonde.parsers.rsf import RsfExtractor
 
-extractor = RsfExtractor("data/KR835_20230601.RSF")
+extractor = RsfExtractor("data/BC840_20240408.RSF")
 extractor.extract()
 df = extractor.to_dataframe()
 extractor.plot_direction_ionogram()   # direction-coded ionogram
@@ -392,9 +392,9 @@ extractor.plot_directogram()          # full-day directogram
 \begin{frame}{RSF — Direction-Coded Ionogram \& Directogram}
   \begin{columns}
   \column{0.50\textwidth}
-    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{rsf_direction_ionogram_KR835.png}
+    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{rsf_direction_ionogram.png}
   \column{0.46\textwidth}
-    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{rsf_directogram_KR835_daily.png}
+    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{rsf_directogram_daily.png}
   \end{columns}
   {\small Left: direction-coded ionogram (colour = arrival azimuth).
    Right: daily directogram (time vs.\ ground distance).}
@@ -405,7 +405,7 @@ extractor.plot_directogram()          # full-day directogram
   \begin{lstlisting}
 from pynasonde.digisonde.parsers.dft import DftExtractor
 
-dft = DftExtractor("data/KR835_20230601.DFT")
+dft = DftExtractor("data/BC840_20240408.DFT")
 dft.extract()
 dft.plot_doppler_waterfall()   # time-height Doppler waterfall
 dft.plot_doppler_spectra()     # per-height spectra
@@ -415,9 +415,9 @@ dft.plot_doppler_spectra()     # per-height spectra
 \begin{frame}{DFT — Doppler Waterfall \& Spectra}
   \begin{columns}
   \column{0.50\textwidth}
-    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{dft_doppler_waterfall_KR835.png}
+    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{dft_doppler_waterfall.png}
   \column{0.46\textwidth}
-    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{dft_doppler_spectra_KR835.png}
+    \includegraphics[width=\linewidth,height=3.8cm,keepaspectratio]{dft_doppler_spectra.png}
   \end{columns}
   {\small Left: Doppler velocity waterfall (height vs.\ time).
    Right: per-height Doppler spectra at one epoch.}
@@ -428,7 +428,7 @@ dft.plot_doppler_spectra()     # per-height spectra
   \begin{lstlisting}
 from pynasonde.digisonde.parsers.dvl import DvlExtractor
 
-dvl = DvlExtractor.load_files(folder="data/KR835/", n_procs=4)
+dvl = DvlExtractor.load_files(folder="data/BC840/", n_procs=4)
 dvl.plot_stack()   # 3-panel Vx, Vy, Vz vs. time + virtual height overlay
   \end{lstlisting}
   \begin{center}

@@ -1,117 +1,63 @@
-"""MkDocs example illustrating single and multi-panel DIGISONDE sky maps.
+"""Draw one sky map, and four sky maps side by side.
 
-The workflow highlights the typical steps:
+1. `SkyExtractor` reads a `.SKY` file, and `to_pandas()` gives a table of its echoes.
+2. `SkySummaryPlots.plot_skymap` draws them, colored by their Doppler shift.
 
-1. Provide the path to a `.SKY` file when constructing `SkyExtractor`, plus
-   flags that enable optional frequency/angle tables.
-2. Call `extract` to parse the raw data and convert the result to a pandas
-   dataframe via `to_pandas` for plotting or analysis.
-3. Use `SkySummaryPlots` to render either a standalone sky map or a multi-panel
-   layout, then save the figures to `docs/examples/figures/` so MkDocs can pick
-   them up automatically.
+The files are made up by `made_up_files.py`. For your own set `SKY_GLOB`, for example
+`SKY_GLOB="/path/to/day/*.SKY"`.
 
-Update the sample file path(s) to point at your own data before running the
-example; any additional temporary artifacts can be written to a directory of
-your choosing.
+Outputs:
+    docs/examples/figures/single_skymap.png
+    docs/examples/figures/panel_skymaps.png
 """
-
-from pynasonde.digisonde.digi_plots import SkySummaryPlots
-from pynasonde.digisonde.digi_utils import setsize
-from pynasonde.digisonde.parsers.sky import SkyExtractor
-
-# Build a parser instance with a target .SKY file plus flags controlling
-# whether auxiliary frequency and angle tables are loaded.
-font_size = 15
-setsize(font_size)
-extractor = SkyExtractor(
-    "examples/data/KR835_2024099160913.SKY",
-    True,
-    True,
-)
-# Trigger the raw read/parsing routine; accessing `.dataset` demonstrates that
-# metadata such as the most recent frequency header is now available.
-extractor.extract().dataset[-1].freq_headers
-# Convert the parsed structure into a tidy dataframe for plotting/pandas work.
-df = extractor.to_pandas()
-# Instantiate the plot helper that encapsulates matplotlib figure creation.
-skyplot = SkySummaryPlots(figsize=(4, 4), font_size=font_size)
-# Render a sky map using Doppler frequency as the color surface; adjust limits
-# and labels to taste for your dataset.
-skyplot.plot_skymap(
-    df,
-    zparam="spect_dop_freq",
-    text=f"{extractor.date.strftime('%H:%M UT')}",
-    cmap="Spectral",
-    clim=[-0.25, 0.25],
-    rlim=3,
-    txt_loc=(0.7, 1.0),
-    txt_fontsize=15,
-    cbar=False,
-)
-ax = skyplot.fig.get_axes()[0]
-ax.text(
-    -0.1,
-    0.99,
-    f"Skymap: {extractor.stn_code}",
-    ha="left",
-    va="top",
-    transform=ax.transAxes,
-    rotation=90,
-)
-# Persist the figure and release underlying matplotlib resources.
-# Persist the figure in the documentation assets directory.
-skyplot.save("docs/examples/figures/single_skymap.png")
-skyplot.close()
 
 import datetime as dt
 import glob
+import os
+from pathlib import Path
 
-# Generate a multi-panel sky map layout for comparative analysis.
+from pynasonde.digisonde.digi_plots import SkySummaryPlots
+from pynasonde.digisonde.parsers.sky import SkyExtractor
 
-font_size = 20
-setsize(font_size)
-files = sorted(glob.glob("examples/data/KR835_202409916*.SKY"))
-skyplot = SkySummaryPlots(
-    fig_title="",
-    nrows=2,
-    ncols=2,
-    font_size=font_size,
-    figsize=(4, 4),
-    date=dt.datetime(2024, 4, 8, 16),
-    date_lims=[dt.datetime(2024, 4, 8, 15), dt.datetime(2024, 4, 8, 18)],
-    subplot_kw=dict(projection="polar"),
-    draw_local_time=False,
+FIGURES = Path("docs/examples/figures")
+FIGURES.mkdir(parents=True, exist_ok=True)
+files = sorted(glob.glob(os.environ.get("SKY_GLOB", "")))
+name = "Own files" if files else "Made-up echoes"
+if not files:
+    from made_up_files import DAY, write_sky
+
+    start = DAY + dt.timedelta(hours=16)
+    files = [
+        str(write_sky(time=start + dt.timedelta(minutes=12 * n))) for n in range(4)
+    ]
+files = files[:4]
+
+
+def read(file: str) -> SkyExtractor:
+    """Read one file."""
+    sky = SkyExtractor(file, extract_time_from_name=True, extract_stn_from_name=True)
+    sky.extract()
+    return sky
+
+
+look = dict(
+    zparam="spect_dop_freq", clim=[-0.25, 0.25], rlim=3, ms=6, txt_loc=(-0.08, 1.0)
 )
-for i, f in enumerate(files):
-    extractor = SkyExtractor(
-        f,
-        True,
-        True,
+
+sky = read(files[0])
+plot = SkySummaryPlots(figsize=(3.4, 3.2))
+plot.plot_skymap(sky.to_pandas(), text=f"{sky.date:%H:%M} UT", **look)
+plot.save(str(FIGURES / "single_skymap.png"))
+plot.close()
+
+plot = SkySummaryPlots(fig_title=name, nrows=2, ncols=2, figsize=(3, 2.9))
+for n, file in enumerate(files):
+    sky = read(file)
+    plot.plot_skymap(
+        sky.to_pandas(),
+        text=f"{sky.date:%H:%M} UT",
+        cbar=n == len(files) - 1,
+        **look,
     )
-    extractor.extract()
-    df = extractor.to_pandas()
-    # Annotate each panel with the UT timestamp of the observation.
-    text = f"{extractor.date.strftime('%H:%M UT')}\n"
-    skyplot.plot_skymap(
-        df,
-        zparam="spect_dop_freq",
-        text=text,
-        cmap="Spectral",
-        clim=[-0.25, 0.25],
-        rlim=3,
-        cbar=i == len(files) - 1,
-        txt_loc=(0.7, 1.0),
-        txt_fontsize=15,
-    )
-ax = skyplot.fig.get_axes()[0]
-ax.text(
-    -0.1,
-    0.99,
-    "8 April 2024 GAE analysis",
-    ha="left",
-    va="top",
-    transform=ax.transAxes,
-    rotation=90,
-)
-skyplot.save("docs/examples/figures/panel_skymaps.png")
-skyplot.close()
+plot.save(str(FIGURES / "panel_skymaps.png"))
+plot.close()

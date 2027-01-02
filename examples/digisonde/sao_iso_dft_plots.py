@@ -1,81 +1,57 @@
-"""Daily isodensity contour + DFT Doppler waterfall/spectra for KR835.
+"""Isodensity contours of a day, and the Doppler spectra of a DFT file.
 
-Produces three figures:
+The SAO files are those of Boulder on 8 April 2024, downloaded from NOAA by `boulder.py`.
+The DFT file is made up by `made_up_files.py`; set `DFT_FILE` to use your own.
 
-1. Isodensity contour  – time vs virtual height colored by plasma frequency
-   (mimics Digisonde-Isodensity.gif from the Digisonde website).
-2. Doppler waterfall   – Doppler bin vs height, amplitude color, single DFT block.
-3. Doppler spectra     – amplitude vs Doppler bin, one line per height.
+Outputs:
+    docs/examples/figures/sao_isodensity.png
+    docs/examples/figures/dft_doppler_waterfall.png
+    docs/examples/figures/dft_doppler_spectra.png
 """
 
+import os
+from pathlib import Path
+
+import boulder
 import pandas as pd
-from loguru import logger
 
 from pynasonde.digisonde.digi_plots import SaoSummaryPlots, SkySummaryPlots
-from pynasonde.digisonde.digi_utils import setsize
 from pynasonde.digisonde.parsers.dft import DftExtractor
 from pynasonde.digisonde.parsers.sao import SaoExtractor
 
-SAO_DIR = (
-    "/tmp/chakras4/Crucial X9/APEP/AFRL_Digisondes/"
-    "Digisonde Files/SKYWAVE_DPS4D_2023_10_14"
-)
-DFT_FILE = f"{SAO_DIR}/KR835_2023287000915.DFT"
-font_size = 18
-setsize(font_size)
+FIGURES = Path("docs/examples/figures")
+FIGURES.mkdir(parents=True, exist_ok=True)
 
-# ── 1. Daily isodensity contours from all SAO files ──────────────────────────
-logger.info("Loading SAO files for isodensity contours…")
-df_sao = SaoExtractor.load_SAO_files(
-    folders=[SAO_DIR],
-    ext="KR835_*.SAO",
-    n_procs=8,
-    func_name="height_profile",
-)
-df_sao = df_sao.reset_index(drop=True)
-df_sao["datetime"] = pd.to_datetime(df_sao["datetime"])
-logger.info(f"SAO total records: {len(df_sao)}")
+# 1. Isodensity contours
+folder = str(Path(boulder.download("SAO")[0]).parent)
+df = SaoExtractor.load_SAO_files(
+    folders=[folder], func_name="height_profile", n_procs=4
+).reset_index(drop=True)
+df["datetime"] = pd.to_datetime(df["datetime"])
+plot = SaoSummaryPlots(figsize=(7.6, 3.2))
+plot.add_isodensity_contours(df, ylim=[50, 500], text="Boulder, 8 April 2024")
+plot.save(str(FIGURES / "sao_isodensity.png"))
+plot.close()
 
-p = SaoSummaryPlots(figsize=(10, 4), font_size=10)
-p.add_isodensity_contours(
-    df_sao,
-    xparam="datetime",
-    yparam="th",
-    zparam="pf",
-    ylim=[50, 500],
-    fbins=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    text="KR835  2023-10-14",
-)
-p.save("docs/examples/figures/sao_isodensity_KR835.png")
-p.close()
-logger.info("Saved docs/examples/figures/sao_isodensity_KR835.png")
+# 2. Doppler spectra at all heights
+file = os.environ.get("DFT_FILE")
+name = "Own file" if file else "Made-up spectra"
+if not file:
+    from made_up_files import write_dft
 
-# ── 2. DFT Doppler waterfall ─────────────────────────────────────────────────
-logger.info(f"Loading DFT file: {DFT_FILE}")
-dft = DftExtractor(DFT_FILE, extract_time_from_name=True, extract_stn_from_name=True)
+    file = str(write_dft())
+dft = DftExtractor(file, extract_time_from_name=True, extract_stn_from_name=True)
 dft.extract()
-df_dft = dft.to_pandas()
-logger.info(f"DFT total records: {len(df_dft)}")
-title_dft = f"KR835  {dft.date.strftime('%Y-%m-%d  %H:%M:%S')} UT"
+spectra = dft.to_pandas()
+title = f"{name}, {dft.date:%Y-%m-%d %H:%M} UT"
 
-sk = SkySummaryPlots(figsize=(8, 5), font_size=font_size, subplot_kw={})
-sk.plot_doppler_waterfall(
-    df_dft,
-    cmap="inferno",
-    text=title_dft,
-)
-sk.save("docs/examples/figures/dft_doppler_waterfall_KR835.png")
-sk.close()
-logger.info("Saved docs/examples/figures/dft_doppler_waterfall_KR835.png")
+plot = SkySummaryPlots(figsize=(5, 3.2), subplot_kw={})
+plot.plot_doppler_waterfall(spectra, text=title)
+plot.save(str(FIGURES / "dft_doppler_waterfall.png"))
+plot.close()
 
-# ── 3. DFT Doppler spectra ───────────────────────────────────────────────────
-sk2 = SkySummaryPlots(figsize=(12, 6), font_size=font_size, subplot_kw={})
-sk2.plot_doppler_spectra(
-    df_dft,
-    n_heights=8,
-    cmap="viridis",
-    text=title_dft,
-)
-sk2.save("docs/examples/figures/dft_doppler_spectra_KR835.png")
-sk2.close()
-logger.info("Saved docs/examples/figures/dft_doppler_spectra_KR835.png")
+# 3. Doppler spectra, one line per height
+plot = SkySummaryPlots(figsize=(6, 3.2), subplot_kw={})
+plot.plot_doppler_spectra(spectra, n_heights=6, text=title)
+plot.save(str(FIGURES / "dft_doppler_spectra.png"))
+plot.close()

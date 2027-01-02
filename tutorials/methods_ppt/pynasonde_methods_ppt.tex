@@ -372,7 +372,7 @@ from pynasonde.digisonde.parsers.sao \
 
 # N(h) profiles for a whole day
 df = SaoExtractor.load_SAO_files(
-    folders=["data/KR835/"],
+    folders=["data/BC840/"],
     func_name="height_profile",
     n_procs=4,
 )
@@ -381,7 +381,7 @@ df = SaoExtractor.load_SAO_files(
 
 # Scaled ionospheric parameters
 params = SaoExtractor.load_SAO_files(
-    folders=["data/KR835/"],
+    folders=["data/BC840/"],
     func_name="scaled_params",
 )
 # cols: datetime, foF2, hmF2, foE, MUF
@@ -391,8 +391,8 @@ SaoSummaryPlots(df).plot_TS(
   \end{lstlisting}
 \column{0.44\textwidth}
   \begin{center}
-    \figlw{0.96}{sao_isodensity_KR835.png}\\[3pt]
-    {\scriptsize Daily isodensity contour, KR835.}
+    \figlw{0.96}{sao_isodensity.png}\\[3pt]
+    {\scriptsize Daily isodensity contour, Boulder, 8 April 2024.}
   \end{center}
 \end{columns}
 \end{frame}
@@ -405,7 +405,7 @@ SaoSummaryPlots(df).plot_TS(
 from pynasonde.digisonde.parsers.rsf \
     import RsfExtractor
 
-ex = RsfExtractor("KR835.RSF")
+ex = RsfExtractor("BC840.RSF")
 ex.extract()
 
 # colour-coded by arrival azimuth
@@ -425,12 +425,12 @@ ex.plot_directogram()
   \end{block}
 \column{0.27\textwidth}
   \begin{center}
-    \figlw{0.99}{rsf_direction_ionogram_KR835.png}
+    \figlw{0.99}{rsf_direction_ionogram.png}
     {\scriptsize Direction ionogram}
   \end{center}
 \column{0.27\textwidth}
   \begin{center}
-    \figlw{0.99}{rsf_directogram_KR835_daily.png}
+    \figlw{0.99}{rsf_directogram_daily.png}
     {\scriptsize Directogram (daily)}
   \end{center}
 \end{columns}
@@ -441,20 +441,20 @@ ex.plot_directogram()
 \begin{columns}[T]
 \column{0.49\textwidth}
   \begin{lstlisting}[title={DFT}]
-dft = DftExtractor("KR835.DFT")
+dft = DftExtractor("BC840.DFT")
 dft.extract()
 dft.plot_doppler_waterfall()
   \end{lstlisting}
   \vspace{2pt}
   \begin{lstlisting}[title={DVL}]
 dvl = DvlExtractor.load_DVL_files(
-    folder="data/KR835/", n_procs=4)
+    folder="data/BC840/", n_procs=4)
 dvl.plot_dvl_drift_velocities()
 # panels: Vx(E), Vy(N), Vz(up)
   \end{lstlisting}
   \vspace{2pt}
   \begin{lstlisting}[title={SKY}]
-sky = SkyExtractor("KR835.SKY")
+sky = SkyExtractor("BC840.SKY")
 sky.extract()
 SkySummaryPlots(sky.to_pandas())\
     .plot_skymap()

@@ -144,13 +144,13 @@ class SaoExtractor(object):
 
     @staticmethod
     def _parse_ff_datetime(ff_line: str) -> Optional[dt.datetime]:
-        """Parse UTC timestamp from a SAO FF line.
+        """Parse UTC timestamp from the preface line of a SAO record.
 
         Expected prefix layout:
-        ``FFYYYYDDDMMDDHHMM...``
+        ``FFYYYYDDDMMDDHHMM...``; older sounders write ``FE``
         """
         m = re.match(
-            r"^FF(?P<year>\d{4})(?P<doy>\d{3})(?P<mmdd>\d{4})(?P<hhmm>\d{4}).*$",
+            r"^F[EF](?P<year>\d{4})(?P<doy>\d{3})(?P<mmdd>\d{4})(?P<hhmm>\d{4}).*$",
             ff_line.strip(),
         )
         if not m:
@@ -175,10 +175,10 @@ class SaoExtractor(object):
                 continue
             d1 = cls._parse_index_line(lines[i])
             d2 = cls._parse_index_line(lines[i + 1])
-            if not (len(d1) > 0 and len(d2) > 0 and d1[0] == 5 and d2[0] == 49):
+            if not (len(d1) > 0 and len(d2) > 0 and d1[0] == 5):
                 continue
             lookahead = lines[i + 2 : i + 8]
-            if any(re.match(r"^FF\d+", ln) for ln in lookahead):
+            if any(re.match(r"^F[EF]\d{11}", ln) for ln in lookahead):
                 starts.append(i)
         if (
             not starts
@@ -611,7 +611,9 @@ class SaoExtractor(object):
             end = starts[idx + 1] if idx + 1 < len(starts) else len(lines)
             section = lines[start:end]
             record = self._extract_record_struct(section)
-            ff_line = next((ln for ln in section if re.match(r"^FF\d+", ln)), None)
+            ff_line = next(
+                (ln for ln in section if re.match(r"^F[EF]\d{11}", ln)), None
+            )
             record_dt = (
                 self._parse_ff_datetime(ff_line)
                 if ff_line
@@ -840,7 +842,7 @@ class SaoExtractor(object):
 
     @staticmethod
     def load_SAO_files(
-        folders: List[str] = ["tmp/SKYWAVE_DPS4D_2023_10_13"],
+        folders: List[str] = ["tmp/BC840_2024099/SAO"],
         ext: str = "*.SAO",
         n_procs: int = 4,
         extract_time_from_name: bool = True,

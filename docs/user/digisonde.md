@@ -85,8 +85,8 @@ uses XML encoding for unified exchange between data producers and users.
 |-------|------|-------------|
 | `FormatVersion` | `str` | SAO format version (default `"5.0"`) |
 | `StartTimeUTC` | `str` | Sounding start time in UTC |
-| `URSICode` | `str` | URSI station code (e.g. `"KR835"`) |
-| `StationName` | `str` | Station name (e.g. `"KIRTLAND"`) |
+| `URSICode` | `str` | URSI station code (e.g. `"BC840"`) |
+| `StationName` | `str` | Station name (e.g. `"BOULDER"`) |
 | `GeoLatitude` | `str` | Geographic latitude of the station |
 | `GeoLongitude` | `str` | Geographic longitude of the station |
 | `Source` | `str` | Data source descriptor (default `"Ionosonde"`) |
@@ -145,7 +145,7 @@ from pynasonde.digisonde.parsers.sao import SaoExtractor
 # Load all SAO files in a directory with 8 parallel workers
 df = SaoExtractor.load_SAO_files(
     folders=["path/to/SAO/"],
-    ext="KR835_*.SAO",
+    ext="BC840_*.SAO",
     func_name="height_profile",   # or "scaled"
     n_procs=8,
 )
@@ -175,7 +175,7 @@ p = SaoSummaryPlots(figsize=(10, 4), font_size=10)
 p.add_isodensity_contours(
     df, xparam="datetime", yparam="th", zparam="pf",
     ylim=[50, 500], fbins=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-    text="KR835  2023-10-14",
+    text="BC840  2024-04-08",
 )
 p.save("sao_isodensity.png")
 p.close()
@@ -346,7 +346,7 @@ One per frequency/height sub-case embedded after the block header:
 ```python
 from pynasonde.digisonde.parsers.dft import DftExtractor
 
-dft = DftExtractor("KR835_2023287000915.DFT", extract_time_from_name=True, extract_stn_from_name=True)
+dft = DftExtractor("BC840_2024099184000.DFT", extract_time_from_name=True, extract_stn_from_name=True)
 dft.extract()
 df = dft.to_pandas()
 ```
@@ -358,13 +358,13 @@ from pynasonde.digisonde.digi_plots import SkySummaryPlots
 
 # Waterfall: Doppler bin × height, amplitude color
 sk = SkySummaryPlots(figsize=(7, 5), font_size=10, subplot_kw={})
-sk.plot_doppler_waterfall(df, text="KR835  2023-10-14 00:09 UT")
+sk.plot_doppler_waterfall(df, text="BC840  2024-04-08 18:40 UT")
 sk.save("dft_waterfall.png")
 sk.close()
 
 # Spectra: amplitude vs Doppler bin, one line per height
 sk2 = SkySummaryPlots(figsize=(7, 4), font_size=10, subplot_kw={})
-sk2.plot_doppler_spectra(df, n_heights=8, text="KR835  2023-10-14 00:09 UT")
+sk2.plot_doppler_spectra(df, n_heights=8, text="BC840  2024-04-08 18:40 UT")
 sk2.save("dft_spectra.png")
 sk2.close()
 ```
@@ -490,13 +490,13 @@ Full 10-category echo classification used by `add_direction_ionogram()`:
 from pynasonde.digisonde.parsers.rsf import RsfExtractor
 from pynasonde.digisonde.digi_plots import RsfIonogram
 
-extractor = RsfExtractor("KR835_2023287000000.RSF", extract_time_from_name=True, extract_stn_from_name=True)
+extractor = RsfExtractor("BC840_2024099184000.RSF", extract_time_from_name=True, extract_stn_from_name=True)
 extractor.extract()
 df = extractor.to_pandas()
 
 r = RsfIonogram(figsize=(6, 5), font_size=10)
 r.add_direction_ionogram(df, ylim=[80, 600], xlim=[1, 15], xticks=[1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0],
-                         text="KR835  2023-10-14 00:00 UT", lower_plimit=5, ms=1.0)
+                         text="BC840  2024-04-08 18:40 UT", lower_plimit=5, ms=1.0)
 r.save("rsf_direction_ionogram.png")
 r.close()
 ```
@@ -513,10 +513,10 @@ D_i = sqrt(H_i² − H_v²)    (negative for westward arrivals)
 import glob, pandas as pd
 from pynasonde.digisonde.digi_plots import RsfIonogram
 
-frames = [ex.to_pandas() for ex in [RsfExtractor(f, True) for f in sorted(glob.glob("KR835_*.RSF"))]]
+frames = [ex.to_pandas() for ex in [RsfExtractor(f, True) for f in sorted(glob.glob("BC840_*.RSF"))]]
 df_day = pd.concat(frames, ignore_index=True)
 r = RsfIonogram(figsize=(6, 8), font_size=10)
-r.add_directogram(df_day, dlim=[-800, 800], lower_plimit=5, ms=0.5, text="KR835  2023-10-14")
+r.add_directogram(df_day, dlim=[-800, 800], lower_plimit=5, ms=0.5, text="BC840  2024-04-08")
 r.save("rsf_directogram_daily.png")
 r.close()
 ```

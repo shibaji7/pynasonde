@@ -9,6 +9,16 @@
 
 <div class="doc-card-grid">
   <div class="doc-card">
+    <strong>The 8 April 2024 Eclipse at Boulder</strong>
+    Download the raw ionograms of the day from NOAA, scale foE, foF1, foF2 and the true heights, and compare them with ARTIST.
+    <br><a href="digisonde/boulder_eclipse/">Open Example</a>
+  </div>
+  <div class="doc-card">
+    <strong>MMM — ModMax Ionogram</strong>
+    Read a raw <code>.MMM</code> file of Boulder during the eclipse, and draw the ionogram of both modes.
+    <br><a href="digisonde/mmm/">Open Example</a>
+  </div>
+  <div class="doc-card">
     <strong>DVL — Drift Velocity Stack Plot</strong>
     Load a full day of DPS4D <code>.DVL</code> files in parallel and produce a three-panel stacked drift velocity figure with a virtual-height overlay.
     <br><a href="digisonde/dvl/">Open Example</a>
@@ -25,7 +35,7 @@
   </div>
   <div class="doc-card">
     <strong>SAO + DFT — Isodensity Contours, Doppler Waterfall, and Spectra</strong>
-    Build a daily isodensity contour from hundreds of <code>.SAO</code> files, then visualize the Doppler waterfall and per-height spectra from a single <code>.DFT</code> file.
+    Build a daily isodensity contour from the <code>.SAO</code> files of a day, then visualize the Doppler waterfall and per-height spectra from a single <code>.DFT</code> file.
     <br><a href="digisonde/sao_dft/">Open Example</a>
   </div>
   <div class="doc-card">
@@ -107,14 +117,18 @@
 
 ## Figure Gallery
 
+![Eclipse at Boulder](figures/boulder_eclipse_day.png)
+![Scaling Steps](figures/boulder_eclipse_steps.png)
+![MMM Ionogram](figures/mmm_ionogram_OX.png)
+![Sky Maps](figures/panel_skymaps.png)
 ![DVL Stack Plot](figures/stackplots_dvl.png)
 ![SAO Height Profile](figures/stack_sao_ne.png)
 ![SAO F2 Diagnostics](figures/stack_sao_F2.png)
-![RSF Direction Ionogram](figures/rsf_direction_ionogram_KR835.png)
-![RSF Daily Directogram](figures/rsf_directogram_KR835_daily.png)
-![SAO Isodensity Contours](figures/sao_isodensity_KR835.png)
-![DFT Doppler Waterfall](figures/dft_doppler_waterfall_KR835.png)
-![DFT Doppler Spectra](figures/dft_doppler_spectra_KR835.png)
+![RSF Direction Ionogram](figures/rsf_direction_ionogram.png)
+![RSF Daily Directogram](figures/rsf_directogram_daily.png)
+![SAO Isodensity Contours](figures/sao_isodensity.png)
+![DFT Doppler Waterfall](figures/dft_doppler_waterfall.png)
+![DFT Doppler Spectra](figures/dft_doppler_spectra.png)
 ![VIPIR FTI Interval Plot](figures/fti.WI937.2022j.png)
 ![NGI AutoScaler QA](figures/ngi.scaler.png)
 ![Ionogram Filter WI937](figures/ionogram_filter_wi937.png)

@@ -44,7 +44,7 @@ def make_modmax_header(**overrides):
         trg=None,
         ch_a=None,
         ch_b=None,
-        sta_id="KR835",
+        sta_id="BC840",
         phase_code=1,
         ant_azm=0,
         ant_scan=0,

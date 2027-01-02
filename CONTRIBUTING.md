@@ -107,8 +107,8 @@ core unless every module needs it) and update that table.
 Tests live in `tests/` (about 980 tests, pytest). Conventions:
 
 - **Synthetic data first.** Most tests build small DataFrames or byte buffers in
-  code. Small sample files that ship with the repo are in `examples/data/`.
-  Skip (never fail) when an optional sample file is missing.
+  code. `examples/digisonde/made_up_files.py` writes RSF, SKY, DFT and DVL files. The
+  repo holds no measured files. Skip (never fail) when an optional local file is missing.
 - **Optional dependencies.** A test that needs a package from an extra must guard
   it, so the test is skipped on a lean install:
 
@@ -123,9 +123,9 @@ Tests live in `tests/` (about 980 tests, pytest). Conventions:
   `--ignore` list in the workflow, or the other job will fail loudly.
   `tests/extras_smoke.py <extra>` is the import check each job runs; add your new
   module there.
-- **Examples are tested.** `tests/test_examples_smoke.py` runs examples that ship
-  with data, inside a temporary directory, so they cannot overwrite tracked
-  figures. New examples with bundled data should get a smoke test.
+- **Examples are tested.** `tests/test_examples_smoke.py` runs examples on
+  made-up files, without network and inside a temporary directory, so they cannot
+  overwrite tracked figures. New examples should get a smoke test.
 - **Live tests** (anything touching a real server, for example DIDBase) are marked
   `@pytest.mark.live` and are opt-in (`make test-live`). They must skip, not fail,
   when the driver, client library or network is missing.
@@ -143,8 +143,8 @@ submodule or worktree pointer.
   example load it; real environment variables take precedence. `make test-live` runs the
   opt-in DIDBase and DriftBase login tests.
 - Examples must not contain personal absolute paths. Take data locations from
-  environment variables with a safe default (for example the bundled files in
-  `examples/data/`), as `examples/digisonde/rsf_direction_ionogram.py` does.
+  environment variables with a safe default (for example made-up files, or
+  open data as in `examples/digisonde/boulder.py`), as `examples/digisonde/rsf_direction_ionogram.py` does.
 
 ## Code style
 

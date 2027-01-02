@@ -9,11 +9,11 @@ two-population amplitude data with a known gap between the populations.
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+from made_up_files import DAY, write_rsf
 
 pytest.importorskip("sklearn", reason="needs pynasonde[digisonde-scaler]")
 pytest.importorskip("joblib", reason="needs pynasonde[digisonde-scaler]")
@@ -26,8 +26,13 @@ from pynasonde.digisonde.scaler.rfi_filter import (
     VerticalRfiFilter,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "examples/data"
-RSF_FILES = sorted(str(p) for p in DATA.glob("WS833_*.RSF"))
+
+@pytest.fixture(scope="module")
+def rsf_files(tmp_path_factory):
+    """Two made-up soundings."""
+    folder = tmp_path_factory.mktemp("rsf")
+    times = [DAY + dt.timedelta(hours=h) for h in (11, 12)]
+    return [str(write_rsf(folder, time)) for time in times]
 
 
 def echoes(freqs, heights, mode="O", amp=20.0):
@@ -269,22 +274,22 @@ def test_valid_window_edge_cases():
 
 
 def test_time_from_name_parses_digisonde_timestamps():
-    got = AdaptiveAmpGate._time_from_name("/x/WS833_2023287151418.RSF")
+    got = AdaptiveAmpGate._time_from_name("/x/BC840_2023287151418.RSF")
     assert got == dt.datetime(2023, 10, 14, 15, 14, 18)  # day 287 of 2023
     assert AdaptiveAmpGate._time_from_name("nonsense.RSF") == dt.datetime(1970, 1, 1)
 
 
-def test_load_one_reads_a_real_rsf_file():
-    rec = AdaptiveAmpGate._load_one(RSF_FILES[0], "amplitude_db")
+def test_load_one_reads_an_rsf_file(rsf_files):
+    rec = AdaptiveAmpGate._load_one(rsf_files[0], "amplitude_db")
     assert isinstance(rec["time"], dt.datetime)
     assert rec["amps"].dtype == float and len(rec["amps"]) > 0
 
 
-def test_load_one_rejects_unsupported_missing_and_wrong_column(tmp_path):
+def test_load_one_rejects_unsupported_missing_and_wrong_column(tmp_path, rsf_files):
     load = AdaptiveAmpGate._load_one
     assert load(str(tmp_path / "a.txt"), "amplitude_db") is None
     assert load(str(tmp_path / "missing.RSF"), "amplitude_db") is None
-    assert load(RSF_FILES[0], "no_such_column") is None
+    assert load(rsf_files[0], "no_such_column") is None
 
 
 @pytest.mark.parametrize(
@@ -312,7 +317,7 @@ def test_load_one_sbf_and_mmm_branches(monkeypatch, tmp_path, ext, module, cls):
     monkeypatch.setattr(importlib.import_module(module), cls, FakeExtractor)
     monkeypatch.setattr(rfi_filter, "normalize_echo_dataframe", lambda df, **_: df)
     rec = AdaptiveAmpGate._load_one(
-        str(tmp_path / f"WS833_2023287010203{ext}"), "amplitude_db"
+        str(tmp_path / f"BC840_2023287010203{ext}"), "amplitude_db"
     )
     assert rec["time"] == dt.datetime(2023, 10, 14, 1, 2, 3)
     assert rec["amps"].tolist() == [5.0, 6.0]  # NaN dropped
@@ -351,10 +356,10 @@ def test_fit_with_no_files_or_no_loadable_files_uses_the_fallback(tmp_path):
     assert gate.time_window is None
 
 
-def test_fit_on_the_bundled_rsf_files(tmp_path):
-    gate = AdaptiveAmpGate(n_jobs=1).fit(RSF_FILES)
+def test_fit_on_rsf_files(tmp_path, rsf_files):
+    gate = AdaptiveAmpGate(n_jobs=1).fit(rsf_files)
     assert gate.amp_lo <= gate.threshold <= gate.amp_hi
-    assert len(gate.per_file_df) == len(RSF_FILES)
+    assert len(gate.per_file_df) == len(rsf_files)
     assert list(gate.per_file_df.columns) == ["time", "n_echoes", "threshold"]
     assert gate.per_file_df["time"].is_monotonic_increasing
     start, end = gate.time_window
@@ -366,9 +371,9 @@ def test_fit_on_the_bundled_rsf_files(tmp_path):
     assert out.exists() and out.stat().st_size > 0
 
 
-def test_fit_out_of_bounds_detection_uses_the_fallback():
+def test_fit_out_of_bounds_detection_uses_the_fallback(rsf_files):
     gate = AdaptiveAmpGate(n_jobs=1, amp_lo=0.0, amp_hi=0.1, fallback=27.0)
-    gate.fit(RSF_FILES)
+    gate.fit(rsf_files)
     assert gate.threshold == 27.0
 
 

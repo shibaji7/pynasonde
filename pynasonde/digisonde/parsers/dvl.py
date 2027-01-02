@@ -164,7 +164,7 @@ class DvlExtractor(object):
         extractor = DvlExtractor(file, extract_time_from_name, extract_stn_from_name)
         df = pd.DataFrame.from_records([extractor.extract()])
         df["datetime"] = extractor.date
-        df["local_datetime"] = extractor.local_time
+        df["local_datetime"] = getattr(extractor, "local_time", None)
         return df
 
     @staticmethod
