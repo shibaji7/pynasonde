@@ -89,6 +89,8 @@ class CadiArray:
     receiver_layout: Union[CadiReceiverLayout, str] = CadiReceiverLayout.STANDARD
     unit_vectors: Optional[Mapping[int, Tuple[float, float]]] = None
     dipole_orient_deg: Optional[Mapping[int, float]] = None
+    # +1 or -1 per physical receiver; -1 undoes a reversed antenna feed or cable.
+    rx_polarity: Optional[Mapping[int, int]] = None
 
     def __post_init__(self) -> None:
         self.half_diag = self.diagonal_m / 2.0
@@ -96,6 +98,7 @@ class CadiArray:
         self.hemisphere = "N" if self.lat >= 0 else "S"
         self.receiver_layout = CadiReceiverLayout.coerce(self.receiver_layout)
         self.unit_vectors, self.dipole_orient_deg = self._resolve_layout()
+        self.rx_polarity = self._resolve_polarity()
 
         rot_rad = np.deg2rad(self.orientation_deg)
         cos_r, sin_r = np.cos(rot_rad), np.sin(rot_rad)
@@ -144,6 +147,14 @@ class CadiArray:
             )
         return unit_vectors, dipole_orient_deg
 
+    def _resolve_polarity(self) -> Dict[int, int]:
+        overrides = dict(self.rx_polarity or {})
+        if not set(overrides) <= {1, 2, 3, 4}:
+            raise ValueError("rx_polarity keys must be receiver IDs 1, 2, 3, or 4.")
+        if any(sign not in (1, -1) for sign in overrides.values()):
+            raise ValueError("rx_polarity values must be +1 or -1.")
+        return {rx_id: int(overrides.get(rx_id, 1)) for rx_id in (1, 2, 3, 4)}
+
     @classmethod
     def from_receiver_count(
         cls,
@@ -156,6 +167,7 @@ class CadiArray:
         receiver_layout: Union[CadiReceiverLayout, str] = CadiReceiverLayout.STANDARD,
         unit_vectors: Optional[Mapping[int, Tuple[float, float]]] = None,
         dipole_orient_deg: Optional[Mapping[int, float]] = None,
+        rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> "CadiArray":
         """Build geometry from file receiver count and optional active bitmask."""
         if rx_bitmask is None:
@@ -169,6 +181,7 @@ class CadiArray:
             receiver_layout=receiver_layout,
             unit_vectors=unit_vectors,
             dipole_orient_deg=dipole_orient_deg,
+            rx_polarity=rx_polarity,
         )
 
     def _build_baselines(self) -> List[Tuple[int, int, float, float]]:
@@ -250,6 +263,7 @@ class CadiArray:
                     "east_m": float(east),
                     "north_m": float(north),
                     "dipole_orient_deg": float(self.dipole_orientations[rx_id]),
+                    "polarity": self.rx_polarity[rx_id],
                 }
             )
 
@@ -365,14 +379,17 @@ def map_file_iq_to_physical_rx(row: pd.Series, array: CadiArray) -> Dict[int, co
 
     CADI blocks store only active receiver samples in order. If ``rx_bitmask``
     is 14, for example, file columns ``rx1_*``, ``rx2_*``, ``rx3_*`` represent
-    physical receivers Rx2, Rx3, and Rx4 respectively.
+    physical receivers Rx2, Rx3, and Rx4 respectively. ``array.rx_polarity``
+    is applied here, so the returned samples are polarity-corrected.
     """
     iq = {}
     for file_idx, physical_rx in enumerate(array.active_rx, start=1):
         i_col = f"rx{file_idx}_i"
         q_col = f"rx{file_idx}_q"
         if i_col in row.index and q_col in row.index:
-            iq[physical_rx] = complex(float(row[i_col]), float(row[q_col]))
+            sample = complex(float(row[i_col]), float(row[q_col]))
+            # + 0j turns -0.0 into 0.0, whose angle would otherwise be 180 deg
+            iq[physical_rx] = sample * array.rx_polarity[physical_rx] + 0j
     return iq
 
 
