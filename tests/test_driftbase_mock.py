@@ -183,6 +183,13 @@ def test_ping_connect_errors(monkeypatch, error, expected):
         ping()
 
 
+@pytest.mark.parametrize("error", ["335544344", "login failed", "335544578"])
+def test_ping_shows_the_message_of_the_database(monkeypatch, error):
+    ping_db(monkeypatch, connect_error=DatabaseError(error))
+    with pytest.raises(RuntimeError, match=f"Firebird error: {error}"):
+        ping()
+
+
 def test_ping_role_not_granted(monkeypatch):
     db = ping_db(monkeypatch, granted=("READONLY",))
     with pytest.raises(RuntimeError, match="not granted to user"):

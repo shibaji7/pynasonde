@@ -6,5 +6,6 @@ Dataclasses modeling RSF-format headers and spectral blocks.
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.datatypes.rsfdatatypes
-   :members: RsfHeader, RsfFreuencyGroup, RsfDataUnit, RsfDataFile
+   :members:
+   :inherited-members:
 ```

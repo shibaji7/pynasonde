@@ -45,7 +45,7 @@ The core install has only `numpy`, `pandas`, `matplotlib`, `loguru`, `toml` and
 |-------|------|------------|
 | `digisonde` | `lxml`, `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `joblib` | SAO, RSF, SBF, MMM, DFT, DVL, SKY, EDP, CADI and raw IQ parsers and plots |
 | `digisonde-scaler` | `digisonde` + `opencv-python-headless` | Scaling of ionograms (`pynasonde.digisonde.scaler`) |
-| `digisonde-db` | `digisonde` + `fdb` | DIDBase (Firebird) connector |
+| `digisonde-db` | `digisonde` + `fdb` | [DIDBase](../dev/digisonde/didbase.md) and [DriftBase](../dev/digisonde/driftbase.md) connectors (also needs the Firebird client library) |
 | `ocr` | `opencv-python-headless`, `pytesseract` | Ionogram image parser (also needs the `tesseract` system package) |
 | `vipir` | `scipy`, `xarray`, `netCDF4`, `pytz`, `timezonefinder`, `pysolar`, `joblib`, `scikit-learn`, `scikit-image`, `opencv-python-headless` | VIPIR NGI and RIQ readers and tools |
 | `vipir-analysis` | nothing extra | `PolarizationClassifier` (core only; reading RIQ files needs `vipir`) |
@@ -94,7 +94,7 @@ Measured by importing each name on an install that has only that extra:
 | `echo_grid_from_riq`, `echo_grid_from_ngi` and `scale_day` for VIPIR | `vipir` |
 | `SaoExtractor`, `RsfExtractor`, `SbfExtractor`, `DftExtractor`, `DvlExtractor`, `ModMaxExtractor`, `SkyExtractor`, `EdpExtractor`, `CadiReader`, `CadiExtractor`, and the plot classes (`SaoSummaryPlots`, `SkySummaryPlots`, `RsfIonogram`, `CadiIonogram`, `DigiPlots`) | `digisonde` |
 | `IonogramImageExtractor` | `ocr` |
-| `DidBaseConnector` (`pynasonde.digisonde.didbase`; importing is light, connecting needs `fdb`) | `digisonde-db` |
+| `DidBaseConnector` (`pynasonde.digisonde.didbase`), `DriftBaseConnector` (`pynasonde.digisonde.driftbase`). Importing is light, connecting needs `fdb` | `digisonde-db` |
 | `DataSource`, `Dataset`, `Trace`, `AutoScaler`, `Ionogram`, `NoiseProfile`, `RiqDataset`, `Echo`, `EchoExtractor`, `IonogramFilter` | `vipir` |
 | `Webhook` | `web` |
 | `TimeZoneConversion` (importing it is light; creating an instance needs `pytz` and `timezonefinder`) | `time` |

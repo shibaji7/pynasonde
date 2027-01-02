@@ -287,6 +287,27 @@ class DigiPlots(object):
         This is the generic numeric scatter primitive used by CADI power and
         Doppler-bin plots, but it is intentionally format-agnostic so examples
         can use ``DigiPlots`` directly when no specialized plot class is needed.
+
+        Args:
+            df: Table with the columns named below.
+            xparam: Column of the x axis.
+            yparam: Column of the y axis.
+            zparam: Column of the color.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            xlim: Limits of the x axis.
+            ylim: Limits of the y axis.
+            xticks: Ticks of the frequency axis in MHz, used if ``log_x`` is True.
+            cmap: Color map.
+            prange: Lowest and highest value of the color scale.
+            cbar_label: Label of the color bar.
+            marker: Marker of the points.
+            ms: Size of the markers.
+            alpha: Opacity, 0 to 1.
+            log_x: Logarithmic frequency axis.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+            add_cbar: Draw the color bar.
         """
         ax = self.get_axes(del_ticks=del_ticks)
         work = df.dropna(subset=[xparam, yparam, zparam]).copy()
@@ -356,7 +377,29 @@ class DigiPlots(object):
         del_ticks: bool = False,
         legend_loc: str = "upper right",
     ):
-        """Add a categorical frequency-height scatter plot."""
+        """Add a categorical frequency-height scatter plot.
+
+        Args:
+            df: Table with the columns named below.
+            xparam: Column of the x axis.
+            yparam: Column of the y axis.
+            category_param: Column with the category of each point.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            xlim: Limits of the x axis.
+            ylim: Limits of the y axis.
+            xticks: Ticks of the frequency axis in MHz, used if ``log_x`` is True.
+            colors: Color of each category; one without a color is gray.
+            category_order: Categories to draw, in this order. Default: all, as they
+                come.
+            marker: Marker of the points.
+            ms: Size of the markers.
+            alpha: Opacity, 0 to 1.
+            log_x: Logarithmic frequency axis.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+            legend_loc: Place of the legend.
+        """
         ax = self.get_axes(del_ticks=del_ticks)
         work = df.dropna(subset=[xparam, yparam, category_param]).copy()
 
@@ -631,6 +674,10 @@ class SaoSummaryPlots(DigiPlots):
             ms: Marker size for all series.
             color_map: If given, colors are picked from it at random instead.
             seed: Seed of those random colors.
+            alpha: Opacity, 0 to 1.
+            title: Title of the plot.
+            right_axis_color: Color of the right axis.
+            left_axis_color: Color of the left axis.
 
         Returns:
             Tuple (ax, tax) where `ax` is the left axis and `tax` is the
@@ -989,6 +1036,9 @@ class SaoSummaryPlots(DigiPlots):
             fname: If provided, save the figure to this path.
             figsize: Figure size (width, height) in inches.
             lw: Line width for marker edges.
+            alpha: Opacity, 0 to 1.
+            zorder: Drawing order.
+            cmap: Color map.
         """
         plot = SaoSummaryPlots(figsize=figsize, nrows=1, ncols=1)
         ax = plot.get_axes(del_ticks)
@@ -1082,6 +1132,12 @@ class SkySummaryPlots(DigiPlots):
         This is an `apply` helper used by `plot_skymap`. It computes radial
         distance and angle (theta). Marker style is chosen based on the
         sign of `zparam` (useful to differentiate doppler sign).
+
+        Args:
+            row: One row of the table.
+            xparam: Column with the coordinate that is drawn toward north.
+            yparam: Column with the coordinate that is drawn toward west.
+            zparam: Column whose sign picks the marker.
         """
 
         # Radius and angle (note arctan2 returns angle in radians)
@@ -1119,6 +1175,25 @@ class SkySummaryPlots(DigiPlots):
         The DataFrame should contain x/y coordinates in same units and a
         color parameter `zparam`. The method converts coords to (r,theta) and
         plots them on a polar projection with optional colorbar.
+
+        Args:
+            df: Table of ``SkyExtractor.to_pandas``.
+            xparam: Column with the coordinate that is drawn toward north.
+            yparam: Column with the coordinate that is drawn toward west.
+            zparam: Column of the color.
+            theta_lim: First and last angle of the plot in degrees.
+            rlim: Radius of the plot, in the unit of the coordinates.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+            cmap: Color map.
+            cbar: Draw the color bar.
+            clim: Lowest and highest value of the color scale.
+            cbar_label: Label of the color bar.
+            ms: Size of the markers.
+            zorder: Drawing order.
+            nrticks: Number of dashed circles.
+            txt_loc: Place of ``text``, as fractions of the axes.
+            txt_fontsize: Font size of ``text`` in points.
         """
         ax = self.get_axes(del_ticks)
         ax.set_thetamin(theta_lim[0])
@@ -1538,6 +1613,7 @@ class SkySummaryPlots(DigiPlots):
             fname: If provided, save the figure to this path.
             figsize: Figure size (width, height) in inches.
             draw_local_time: If True, convert `xparam` to local time.
+            font_size: Font size in points.
         Returns:
             If `fname` is None, returns the `SkySummaryPlots` object containing
                 the figure and axes. Otherwise, saves the figure to `fname` and
@@ -2171,7 +2247,28 @@ class CadiIonogram(DigiPlots):
         text: str = None,
         del_ticks: bool = False,
     ):
-        """Add a CADI power ionogram (frequency-height scatter)."""
+        """Add a CADI power ionogram (frequency-height scatter).
+
+        Args:
+            df: Table of ``CadiExtractor.to_dataframe_products``.
+            xparam: Column of the x axis.
+            yparam: Column of the y axis.
+            zparam: Column of the color.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            xlim: Limits of the x axis.
+            ylim: Limits of the y axis.
+            xticks: Ticks of the frequency axis in MHz, used if ``log_x`` is True.
+            cmap: Color map.
+            prange: Lowest and highest value of the color scale.
+            cbar_label: Label of the color bar.
+            marker: Marker of the points.
+            ms: Size of the markers.
+            alpha: Opacity, 0 to 1.
+            log_x: Logarithmic frequency axis.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+        """
         return self.add_frequency_height_scatter(
             df=df,
             xparam=xparam,
@@ -2214,7 +2311,28 @@ class CadiIonogram(DigiPlots):
         text: str = None,
         del_ticks: bool = False,
     ):
-        """Add a CADI Doppler-bin ionogram (frequency-height scatter)."""
+        """Add a CADI Doppler-bin ionogram (frequency-height scatter).
+
+        Args:
+            df: Table of ``CadiExtractor.to_dataframe_products``.
+            xparam: Column of the x axis.
+            yparam: Column of the y axis.
+            zparam: Column of the color.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            xlim: Limits of the x axis.
+            ylim: Limits of the y axis.
+            xticks: Ticks of the frequency axis in MHz, used if ``log_x`` is True.
+            cmap: Color map.
+            prange: Lowest and highest value of the color scale.
+            cbar_label: Label of the color bar.
+            marker: Marker of the points.
+            ms: Size of the markers.
+            alpha: Opacity, 0 to 1.
+            log_x: Logarithmic frequency axis.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+        """
         return self.add_frequency_height_scatter(
             df=df,
             xparam=xparam,
@@ -2254,7 +2372,26 @@ class CadiIonogram(DigiPlots):
         text: str = None,
         del_ticks: bool = False,
     ):
-        """Add a CADI O/X mode ionogram from echo-level products."""
+        """Add a CADI O/X mode ionogram from echo-level products.
+
+        Args:
+            df: Table of ``CadiExtractor.to_dataframe_echoes``.
+            xparam: Column of the x axis.
+            yparam: Column of the y axis.
+            mode_param: Column with the mode: ``O``, ``X``, ``ambiguous`` or
+                ``unknown``.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            xlim: Limits of the x axis.
+            ylim: Limits of the y axis.
+            xticks: Ticks of the frequency axis in MHz, used if ``log_x`` is True.
+            marker: Marker of the points.
+            ms: Size of the markers.
+            alpha: Opacity, 0 to 1.
+            log_x: Logarithmic frequency axis.
+            text: Text in the upper left of the plot.
+            del_ticks: Remove the ticks.
+        """
         return self.add_categorical_frequency_height_scatter(
             df=df,
             xparam=xparam,

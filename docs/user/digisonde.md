@@ -53,6 +53,20 @@ From these raw echoes the DPS4D computes:
 | `.DFT` | Structured Binary | Full Doppler Fourier spectra (amplitude + phase per height gate) |
 | `.RSF` | Structured Binary (`data_format=4`) | Raw Sounding File — full amplitude/phase/direction per frequency |
 | `.SBF` | Structured Binary (`data_format=5`) | Single Byte Format — compact ionogram without directional data |
+| `.MMM` | Structured Binary (`data_format=1`) | ModMax ionogram: the strongest echo of each height ([parser](../dev/digisonde/parsers/mmm.md)) |
+| `.EDP` | Structured ASCII | Electron-density profile ([parser](../dev/digisonde/parsers/edp.md)) |
+| `.GRM` | Archive | Several RSF, SBF or MMM ionograms in one file ([splitter](../dev/digisonde/parsers/grm.md)) |
+
+Files of CADI sounders (`.md2`, `.md4`) have [their own reader](../dev/digisonde/cadi.md).
+
+### From the GIRO databases
+
+With an account at GIRO you can also get the data straight from the databases, without files:
+
+| Database | Connector | What it has |
+|----------|-----------|-------------|
+| DIDBase | [`DidBaseConnector`](../dev/digisonde/didbase.md) | ionograms, and scaled values such as foF2 |
+| DriftBase | [`DriftBaseConnector`](../dev/digisonde/driftbase.md) | drift velocities, Doppler spectra and sky maps |
 
 ---
 

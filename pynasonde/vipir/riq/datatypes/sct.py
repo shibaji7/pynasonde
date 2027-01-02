@@ -334,6 +334,10 @@ class TimingType:
     def read_timing_from_file_pointer(self, fp, unicode: str = "latin-1") -> None:
         """Read TimingType fields from a binary file pointer using the
         timing factory descriptors.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
         """
         for i, dtype in enumerate(Timing_default_factory):
             self = read_dtype(dtype, self, fp, unicode)
@@ -419,7 +423,12 @@ class FrequencyType:
     user: str = ""  # Spare space for user-defined information
 
     def read_frequency_from_file_pointer(self, fp, unicode: str = "latin-1") -> None:
-        """Read FrequencyType fields from a binary file pointer."""
+        """Read FrequencyType fields from a binary file pointer.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
+        """
         for i, dtype in enumerate(Frequency_default_factory):
             self = read_dtype(dtype, self, fp, unicode)
         self.clean()
@@ -496,7 +505,12 @@ class RecieverType:
     user: str = ""  # Spare space for user-defined information
 
     def read_reciever_from_file_pointer(self, fp, unicode: str = "latin-1") -> None:
-        """Read receiver parameters from a binary file pointer."""
+        """Read receiver parameters from a binary file pointer.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
+        """
         for i, dtype in enumerate(Reciever_default_factory):
             self = read_dtype(dtype, self, fp, unicode)
         return
@@ -546,7 +560,12 @@ class ExciterType:
     user: str = ""  # Spare space for user-defined information
 
     def read_exciter_from_file_pointer(self, fp, unicode: str = "latin-1") -> None:
-        """Read exciter parameters from a binary file pointer."""
+        """Read exciter parameters from a binary file pointer.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
+        """
         for i, dtype in enumerate(Exciter_default_factory):
             self = read_dtype(dtype, self, fp, unicode)
         self.clean()
@@ -595,7 +614,12 @@ class MonitorType:
     user: str = ""  # Spare space for user-defined information
 
     def read_monitor_from_file_pointer(self, fp, unicode: str = "latin-1") -> None:
-        """Read monitor values from a binary file pointer."""
+        """Read monitor values from a binary file pointer.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
+        """
         for i, dtype in enumerate(Monitor_default_factory):
             self = read_dtype(dtype, self, fp, unicode)
         return
@@ -703,6 +727,10 @@ class SctType:
 
         The logic mirrors the default factory descriptors and decodes
         fixed-width ASCII fields as needed.
+
+        Args:
+            fp: Binary file, open at the start of this block.
+            unicode: Encoding of the text fields.
         """
         logger.info(f"Reading SCT ....")
         for i, dtype in enumerate(SCT_default_factory):

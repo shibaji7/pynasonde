@@ -29,7 +29,12 @@ I+Q samples stored across the receiver array:
 
 ```{eval-rst}
 .. autoclass:: pynasonde.vipir.riq.echo.EchoExtractor
-   :members: extract, to_dataframe, to_xarray, echoes
+   :members:
+```
+
+```{eval-rst}
+.. autoclass:: pynasonde.vipir.riq.echo.DopplerSpectrum
+   :members:
 ```
 
 ## Quick start

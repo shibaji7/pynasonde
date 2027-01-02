@@ -80,6 +80,9 @@ class ModMaxExtractor(object):
 
         Args:
             filename (str): Path to the MMM file to be processed.
+            extract_time_from_name: Take the time from the file name.
+            extract_stn_from_name: Take the station from the file name.
+            DATA_BLOCK_SIZE: Size of a block in bytes.
         """
         # Initialize the data structure to hold extracted data
         self.filename = filename
@@ -345,7 +348,13 @@ class ModMaxExtractor(object):
         return
 
     def add_dicts_selected_keys(self, d0, du, keys=None) -> dict:
-        """Merge parser dictionaries, optionally selecting keys from ``du``."""
+        """Merge parser dictionaries, optionally selecting keys from ``du``.
+
+        Args:
+            d0: First dictionary.
+            du: Dictionary whose values are added.
+            keys: Keys to take from ``du``. Default: all.
+        """
         return merge_dicts_selected_keys(d0, du, keys=keys)
 
     def to_pandas(self) -> pd.DataFrame:
@@ -358,9 +367,18 @@ class ModMaxExtractor(object):
         return df
 
     def unpack_5_3(self, bcd_byte: int) -> List[int]:
-        """Unpacks a 1-byte packed BCD into 5 bit MSB and 3 bit LSB."""
+        """Unpacks a 1-byte packed BCD into 5 bit MSB and 3 bit LSB.
+
+        Args:
+            bcd_byte: The byte, 0 to 255.
+        """
         return unpack_5_3_byte(bcd_byte)
 
     def unpack_bcd(self, bcd_byte: int, format: str = "int") -> int | tuple:
-        """Unpacks a 1-byte packed BCD into two decimal digits."""
+        """Unpacks a 1-byte packed BCD into two decimal digits.
+
+        Args:
+            bcd_byte: The byte, 0 to 255.
+            format: ``"int"`` for one number, ``"tuple"`` for the two digits.
+        """
         return unpack_bcd_byte(bcd_byte, format=format)

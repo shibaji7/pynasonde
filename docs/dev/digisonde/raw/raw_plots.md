@@ -7,6 +7,7 @@ Plotting helpers for raw digisonde data.
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.raw.raw_plots
    :members:
+   :show-inheritance:
 ```
 
 ## Example

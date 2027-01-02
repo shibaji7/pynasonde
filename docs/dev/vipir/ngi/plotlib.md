@@ -4,5 +4,5 @@
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.ngi.plotlib
-   :members: Ionogram
+   :members:
 ```

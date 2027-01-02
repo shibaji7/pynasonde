@@ -114,10 +114,11 @@ check-docs: ## Check docs code blocks, API directives and example imports agains
 	$(RUN) python tools/check_docs.py
 	printf "\n$(GREEN)  ✔  Docs match the code.$(RESET)\n\n"
 
-docs: ## Build the Sphinx docs into site/; warnings are errors
+docs: ## Build the Sphinx docs into site/; warnings and names missing from the reference are errors
 	@set -euo pipefail
 	printf "\n$(CYAN)  ▶ sphinx build ...$(RESET)\n\n"
 	$(RUN) python -m sphinx -W --keep-going -j auto -b dirhtml docs site
+	$(RUN) python tools/check_reference.py site
 	printf "\n$(GREEN)  ✔  Site built in site/$(RESET)\n\n"
 
 docs-serve: docs ## Build the docs and show them at http://localhost:8000

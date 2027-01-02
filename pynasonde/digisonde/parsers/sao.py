@@ -88,7 +88,13 @@ class SaoExtractor(object):
             return SAOarch
 
     def pad(self, s, length, pad_char=" ") -> str:
-        """Right-pad a string to the requested fixed width."""
+        """Right-pad a string to the requested fixed width.
+
+        Args:
+            s: Text to pad.
+            length: Width to reach.
+            pad_char: Character to fill with.
+        """
         return s.ljust(length, pad_char)
 
     def parse_line(self, line: str, fmt: str, num_ch: int) -> List:
@@ -896,6 +902,16 @@ class SaoExtractor(object):
 
         Same behaviour as :meth:`load_SAO_files` but matches XML file
         extensions by default.
+
+        Args:
+            folders: Folders to search.
+            ext: Pattern of the file names.
+            n_procs: Number of worker processes.
+            extract_time_from_name: See :meth:`extract_SAO`.
+            extract_stn_from_name: See :meth:`extract_SAO`.
+            func_name: What to extract: ``"height_profile"`` or ``"scaled"``.
+            mode: See :meth:`extract_SAO`.
+            record_index: See :meth:`extract_SAO`.
         """
         return load_files_to_dataframe(
             folders=folders,

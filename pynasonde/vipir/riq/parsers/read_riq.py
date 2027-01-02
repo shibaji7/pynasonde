@@ -155,7 +155,11 @@ class Pulset:
     pcts: List[PctType] = None
 
     def append(self, pct: PctType) -> None:
-        """Attach a pulse configuration to the group."""
+        """Attach a pulse configuration to the group.
+
+        Args:
+            pct: The pulse to add.
+        """
         self.pcts.append(pct)
         return
 

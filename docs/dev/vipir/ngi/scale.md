@@ -12,5 +12,5 @@ heights and uncertainties.
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.ngi.scale
-   :members: NoiseProfile, AutoScaler
+   :members:
 ```

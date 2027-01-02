@@ -126,6 +126,10 @@ class IQStream:
         method reuses internal buffers across calls to minimize allocations.  When
         ``n_samples`` is ``None`` the entire one-second file that contains
         ``epoch0`` is returned.
+
+        Args:
+            epoch0: Time of the first sample, in UTC.
+            n_samples: Number of samples. Default: the whole file of one second.
         """
         epoch0_utc = _ensure_utc(epoch0)
         read_full_file = n_samples is None
@@ -238,6 +242,11 @@ def get_frequencies(
 
     The search scans forward in one-minute increments for up to 24 hours, then
     backwards for another 24 hours, mirroring the Julia implementation.
+
+    Args:
+        dir_iq: Top folder of the IQ files.
+        epoch: Time to look for, in UTC.
+        fmt: ``strftime`` pattern of the folders of one minute.
     """
     dir_path = Path(dir_iq)
     epoch_utc = _ensure_utc(epoch)
@@ -294,6 +303,7 @@ def get_channels(
     Args:
         dir_iq: Root IQ directory.
         epoch: Optional epoch to inspect.  Defaults to ``datetime.now(timezone.utc)``.
+        fmt: ``strftime`` pattern of the folders of one minute.
     """
     dir_path = Path(dir_iq)
     epoch = _ensure_utc(epoch or dt.datetime.now(_UTC))

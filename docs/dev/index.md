@@ -8,6 +8,9 @@ One page for each module, made from its docstrings.
 
 digisonde/index
 vipir/index
+timeutils
+webhook
+matlab
 ```
 
 ```{rubric} Digisonde
@@ -25,6 +28,10 @@ vipir/index
 | [EDP Parser](digisonde/parsers/edp.md) | Electron density profile extraction |
 | [SBF Parser](digisonde/parsers/sbf.md) | Read binary SBF ionogram amplitude/phase blocks |
 | [MMM Parser](digisonde/parsers/mmm.md) | Read binary ModMax MMM ionogram blocks |
+| [GRM Parser](digisonde/parsers/grm.md) | Split GRM archives into RSF, SBF and MMM ionograms (`GrmSplitter`) |
+| [CADI](digisonde/cadi.md) | Read CADI MD2 and MD4 files; echoes with mode, direction and velocity (`CadiExtractor`) |
+| [DIDBase](digisonde/didbase.md) | Ionograms and scaled values from the GIRO database (`DidBaseConnector`) |
+| [DriftBase](digisonde/driftbase.md) | Drift velocities, Doppler spectra and sky maps from the GIRO database (`DriftBaseConnector`) |
 | [Image Parser](digisonde/parsers/image.md) | Extract ionogram images (`IonogramImageExtractor`) |
 | [Day scaler](digisonde/scaler/vision.md) | `scale_day`, `trace_ionogram`, `invert_trace`, `muf3000` — foE, foF1, foF2, hmE, hmF1, hmF2, MUF(3000) |
 | [Echo schema](digisonde/scaler/schema.md) | The same column names for RSF, SBF and MMM echo tables |
@@ -42,7 +49,7 @@ vipir/index
 
 | Module | Purpose |
 |--------|---------|
-| [NGI Utils](vipir/ngi/utils.md) | Time-zone conversion, smoothing, color helpers |
+| [NGI Utils](vipir/ngi/utils.md) | Smoothing, grid and color helpers |
 | [NGI Source](vipir/ngi/source.md) | `Dataset` / `DataSource` for loading NGI NetCDF files |
 | [NGI Scale](vipir/ngi/scale.md) | Auto-scaling, noise profiling, trace extraction |
 | [NGI Plot Utils](vipir/ngi/plotlib.md) | Ionogram and profile visualisation helpers |
@@ -62,3 +69,12 @@ vipir/index
 | [Polarization](vipir/analysis/polarization.md) | `PolarizationClassifier` → `PolarizationResult` — O/X mode labelling from PP chirality |
 | [Scaler](vipir/analysis/scaler.md) | `IonogramScaler` — retired, use the day scaler |
 | [Day scaler](vipir/analysis/echo_grid.md) | `echo_grid_from_riq`, `echo_grid_from_ngi` — VIPIR soundings for the OpenCV and Viterbi scaler (`scale_day`) |
+
+```{rubric} For both
+```
+
+| Module | Purpose |
+|--------|---------|
+| [Time zones](timeutils.md) | Local time of a station (`TimeZoneConversion`) |
+| [Downloads](webhook.md) | NGI and RIQ files from a public archive (`Webhook`) |
+| [MATLAB](matlab.md) | Time series drawn by MATLAB (`CreateFig`) |

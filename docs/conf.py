@@ -36,6 +36,7 @@ autodoc_member_order = "bysource"
 autodoc_typehints = "none"  # they are in the signatures
 autodoc_typehints_format = "short"
 autodoc_preserve_defaults = True
+autodoc_mock_imports = ["matlab"]  # comes with MATLAB, not from PyPI
 napoleon_google_docstring = True
 napoleon_numpy_docstring = True
 napoleon_use_ivar = True  # no second entry for the attributes of a class

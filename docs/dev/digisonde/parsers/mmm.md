@@ -6,5 +6,5 @@ Parses MMM (multi-mode) digisonde outputs.
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.parsers.mmm
-   :members: ModMaxExtractor
+   :members:
 ```

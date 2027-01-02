@@ -27,6 +27,12 @@ def compute_height_correction_km(
     Positive values increase ``height_km``. For the common SHA location.ini
     values ``sampling_delay_us=2063`` and ``transmitting_delay_us=2056``, the
     correction is about 1.05 km.
+
+    Args:
+        transmitting_delay_us: Delay of the transmitter in microseconds, from the site's
+            ``location.ini``.
+        sampling_delay_us: Delay of the sampling in microseconds, from the site's
+            ``location.ini``. Heights are corrected only if both delays are given.
     """
     if transmitting_delay_us is None or sampling_delay_us is None:
         return np.nan
@@ -169,7 +175,27 @@ class CadiArray:
         dipole_orient_deg: Optional[Mapping[int, float]] = None,
         rx_polarity: Optional[Mapping[int, int]] = None,
     ) -> "CadiArray":
-        """Build geometry from file receiver count and optional active bitmask."""
+        """Build geometry from file receiver count and optional active bitmask.
+
+        Args:
+            n_receivers: Number of receivers in the file.
+            lat: Latitude of the station in degrees. Its sign decides which rotation is
+                the O mode.
+            lon: Longitude of the station in degrees.
+            diagonal_m: Diagonal of the square of receivers in meters.
+            orientation_deg: Rotation of the array in degrees, counterclockwise from
+                receiver 1 in the north.
+            rx_bitmask: Receivers in use, one bit each: 15 is all four, 14 is receivers
+                2, 3 and 4. Default: the first ones, as many as the file has.
+            receiver_layout: ``"standard"``, or ``"custom"`` with both ``unit_vectors``
+                and ``dipole_orient_deg``.
+            unit_vectors: Direction (east, north) of each receiver 1 to 4 from the
+                center, before the rotation.
+            dipole_orient_deg: Direction of the dipole of each receiver 1 to 4 in
+                degrees, before the rotation.
+            rx_polarity: +1 or -1 for each receiver; -1 for one whose antenna feed or
+                cable is reversed. Default: +1.
+        """
         if rx_bitmask is None:
             rx_bitmask = (1 << n_receivers) - 1
         return cls(
@@ -194,7 +220,12 @@ class CadiArray:
         return baselines
 
     def validate_rx_count(self, n_rx_from_file: int, min_receivers: int = 3) -> None:
-        """Validate active/file receiver counts for echo extraction."""
+        """Validate active/file receiver counts for echo extraction.
+
+        Args:
+            n_rx_from_file: Number of receivers that the file reports.
+            min_receivers: Smallest number of receivers that is enough.
+        """
         if n_rx_from_file < min_receivers:
             raise ValueError(
                 f"CADI echo extraction requires at least {min_receivers} receivers; "
@@ -361,14 +392,27 @@ def doppler_frequency(
     fft_size: Optional[int],
     pulse_rate_hz: Optional[float],
 ) -> float:
-    """Convert Doppler bin index to Hz when calibration is available."""
+    """Convert Doppler bin index to Hz when calibration is available.
+
+    Args:
+        bin_index: Doppler bin of the echo, counted from 0.
+        fft_size: Number of Doppler bins (pulses per FFT). Without it there is no
+            Doppler frequency or velocity.
+        pulse_rate_hz: Pulses per second at one frequency. Without it there is no
+            Doppler frequency or velocity.
+    """
     if fft_size is None or pulse_rate_hz is None:
         return np.nan
     return float((bin_index - fft_size // 2) * (pulse_rate_hz / fft_size))
 
 
 def los_velocity(fd_hz: float, freq_hz: float) -> float:
-    """Line-of-sight velocity from Doppler frequency."""
+    """Line-of-sight velocity from Doppler frequency.
+
+    Args:
+        fd_hz: Doppler frequency in Hz.
+        freq_hz: Radio frequency in Hz.
+    """
     if not np.isfinite(fd_hz) or freq_hz <= 0:
         return np.nan
     return float(fd_hz * (C_LIGHT / freq_hz) / 2.0)
@@ -381,6 +425,10 @@ def map_file_iq_to_physical_rx(row: pd.Series, array: CadiArray) -> Dict[int, co
     is 14, for example, file columns ``rx1_*``, ``rx2_*``, ``rx3_*`` represent
     physical receivers Rx2, Rx3, and Rx4 respectively. ``array.rx_polarity``
     is applied here, so the returned samples are polarity-corrected.
+
+    Args:
+        row: One row of the table of :meth:`CadiExtractor.to_dataframe_products`.
+        array: Geometry of the receiver array.
     """
     iq = {}
     for file_idx, physical_rx in enumerate(array.active_rx, start=1):
@@ -398,7 +446,15 @@ def classify_ox_mode(
     array: CadiArray,
     ambiguous_threshold_deg: float = 15.0,
 ) -> Tuple[str, float]:
-    """Classify CADI echo O/X mode from perpendicular dipole phase."""
+    """Classify CADI echo O/X mode from perpendicular dipole phase.
+
+    Args:
+        iq_data: Complex sample of each physical receiver, from
+            :func:`map_file_iq_to_physical_rx`.
+        array: Geometry of the receiver array.
+        ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+            crossed dipoles is closer to 0° than this.
+    """
     phase_votes = []
     for rx_a, rx_b in array.get_perpendicular_pairs():
         if rx_a not in iq_data or rx_b not in iq_data:
@@ -433,7 +489,16 @@ def compute_aoa(
     freq_hz: float,
     aoa_safe: bool = True,
 ) -> dict:
-    """Compute CADI direction cosines and arrival angles."""
+    """Compute CADI direction cosines and arrival angles.
+
+    Args:
+        iq_data: Complex sample of each physical receiver, from
+            :func:`map_file_iq_to_physical_rx`.
+        array: Geometry of the receiver array.
+        freq_hz: Radio frequency in Hz.
+        aoa_safe: If True, use only pairs of receivers with parallel dipoles when there
+            are at least two; else use all pairs.
+    """
     same_bl = array.get_same_orientation_baselines()
     k = 2.0 * np.pi * freq_hz / C_LIGHT
 
@@ -497,7 +562,17 @@ def debug_echo_geometry(
     aoa_safe: bool = True,
     ambiguous_threshold_deg: float = 15.0,
 ) -> dict:
-    """Return receiver mapping, baseline phases, O/X, and AOA for one echo row."""
+    """Return receiver mapping, baseline phases, O/X, and AOA for one echo row.
+
+    Args:
+        row: One row of the table of :meth:`CadiExtractor.to_dataframe_products`.
+        array: Geometry of the receiver array.
+        freq_hz: Radio frequency in Hz.
+        aoa_safe: If True, use only pairs of receivers with parallel dipoles when there
+            are at least two; else use all pairs.
+        ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+            crossed dipoles is closer to 0° than this.
+    """
     if freq_hz is None:
         freq_hz = float(row["frequency_hz"])
 
@@ -554,7 +629,20 @@ def debug_echo_geometry(
 
 
 class CadiEchoExtractor:
-    """Build echo-level products from a CADI product DataFrame."""
+    """Build echo-level products from a CADI product DataFrame.
+
+    Args:
+        df: Table of :meth:`CadiExtractor.to_dataframe_products`.
+        array: Geometry of the receiver array.
+        fft_size: Number of Doppler bins (pulses per FFT). Without it there is no
+            Doppler frequency or velocity.
+        pulse_rate_hz: Pulses per second at one frequency. Without it there is no
+            Doppler frequency or velocity.
+        aoa_safe: If True, use only pairs of receivers with parallel dipoles when there
+            are at least two; else use all pairs.
+        ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+            crossed dipoles is closer to 0° than this.
+    """
 
     def __init__(
         self,
@@ -660,7 +748,12 @@ class CadiEchoExtractor:
 
 
 class CadiInterferometryExtractor:
-    """Build baseline-level products from at least two CADI receivers."""
+    """Build baseline-level products from at least two CADI receivers.
+
+    Args:
+        df: Table of :meth:`CadiExtractor.to_dataframe_products`.
+        array: Geometry of the receiver array.
+    """
 
     def __init__(self, df: pd.DataFrame, array: CadiArray) -> None:
         self.df = df
@@ -751,7 +844,12 @@ class CadiInterferometryExtractor:
 
 
 def compute_velocity_from_skymap(skymap_points: Sequence[dict]) -> dict:
-    """Fit 3D drift velocity from echo direction cosines and LOS velocities."""
+    """Fit 3D drift velocity from echo direction cosines and LOS velocities.
+
+    Args:
+        skymap_points: At least three echoes, each with ``XL``, ``YL``, ``ZL`` and
+            ``v_los``.
+    """
     if len(skymap_points) < 3:
         raise ValueError(f"Need at least 3 sky map points; have {len(skymap_points)}.")
     A = np.array([[p["XL"], p["YL"], p["ZL"]] for p in skymap_points])

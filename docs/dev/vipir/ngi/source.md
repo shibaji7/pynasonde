@@ -4,5 +4,5 @@
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.ngi.source
-   :members: Trace, Dataset, DataSource
+   :members:
 ```
