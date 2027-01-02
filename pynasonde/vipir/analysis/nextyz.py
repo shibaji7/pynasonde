@@ -76,6 +76,8 @@ from loguru import logger
 from scipy.integrate import solve_ivp
 from scipy.optimize import minimize, minimize_scalar
 
+from pynasonde import plot_style as ps
+
 # ── Physical constants ───────────────────────────────────────────────────────
 _GYR_MHZ_PER_GAUSS = 2.80  # electron gyrofrequency, MHz gauss⁻¹
 _FP2_TO_N_CM3 = 1.2399e4  # N_cm3 = fp_mhz² × this
@@ -325,6 +327,7 @@ class NeXtYZResult:
             f"mean_Δh={np.nanmean(self.h_errors_km):.1f} km"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot the fp(h) profile with error bars and tilt angles.
 
@@ -341,7 +344,9 @@ class NeXtYZResult:
         matplotlib.axes.Axes — profile axes.
         """
         if ax is None:
-            fig, (ax_prof, ax_tilt) = plt.subplots(1, 2, figsize=(10, 6), sharey=True)
+            fig, (ax_prof, ax_tilt) = plt.subplots(
+                1, 2, figsize=(ps.WIDTH_IN, 3.8), sharey=True
+            )
         else:
             ax_prof = ax
             ax_tilt = None
@@ -353,37 +358,39 @@ class NeXtYZResult:
                 xerr=None,
                 yerr=self.h_errors_km,
                 fmt="o-",
-                color="steelblue",
-                ecolor="lightblue",
+                color=ps.LAYER_COLORS["F2"],
+                ecolor=ps.ECHO_COLOR,
                 capsize=3,
                 label=f"NeXtYZ {self.method}",
             )
         ax_prof.set_xlabel("Plasma frequency (MHz)")
         ax_prof.set_ylabel("True height (km)")
         ax_prof.set_title(f"NeXtYZ {self.method}  —  fp(h)")
-        ax_prof.legend()
-        ax_prof.grid(True, alpha=0.3)
+        ps.light_legend(ax_prof)
+        ps.horizontal_grid(ax_prof)
 
         if ax_tilt is not None and len(self.h_true_km) > 0:
             ax_tilt.plot(
                 self.tilt_meridional_deg,
                 self.h_true_km,
-                "r-o",
+                "o-",
+                color=ps.LAYER_COLORS["F2"],
                 ms=4,
                 label="Meridional (Θₓ)",
             )
             ax_tilt.plot(
                 self.tilt_zonal_deg,
                 self.h_true_km,
-                "b-o",
+                "o-",
+                color=ps.LAYER_COLORS["F1"],
                 ms=4,
                 label="Zonal (Θᵧ)",
             )
-            ax_tilt.axvline(0, color="k", lw=0.5)
+            ax_tilt.axvline(0, color=ps.OTHER_COLOR, lw=0.5)
             ax_tilt.set_xlabel("Tilt angle (°)")
             ax_tilt.set_title("Layer tilts")
-            ax_tilt.legend()
-            ax_tilt.grid(True, alpha=0.3)
+            ps.light_legend(ax_tilt)
+            ps.horizontal_grid(ax_tilt)
 
         return ax_prof
 

@@ -19,8 +19,10 @@ import pandas as pd
 import xarray as xr
 from joblib import Parallel, delayed
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
 from pysolar.solar import get_altitude
 
+from pynasonde import plot_style as ps
 from pynasonde.vipir.ngi.plotlib import Ionogram
 from pynasonde.vipir.ngi.utils import TimeZoneConversion
 
@@ -371,16 +373,16 @@ class DataSource(object):
         flim: List[float] = [3.95, 4.05],
         mode: str = "O",
         fname: str = None,
-        xlabel: str = "Time, UT",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Time (UT)",
+        ylabel: str = "Virtual height (km)",
         xlim: List[dt.datetime] = None,
         add_cbar: bool = True,
-        cbar_label: str = "{}-mode Power, dB",
-        cmap: str = "Spectral",
+        cbar_label: str = "{}-mode power (dB)",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         xtick_locator: mdates.HourLocator = mdates.HourLocator(interval=4),
         prange: List[float] = [5, 70],
         noise_scale: float = 1.2,
-        date_format: str = r"$%H^{%M}$",
+        date_format: str = ps.TIME_FORMAT,
         del_ticks: bool = False,
         xdate_lims: List[dt.datetime] = None,
     ) -> pd.DataFrame:
@@ -445,9 +447,7 @@ class DataSource(object):
             fig_title = f"""{ds.URSI}/{rti.time.min().strftime('%H%M-')}{rti.time.max().strftime('%H%M')} UT, {rti.time.max().strftime('%d %b %Y')}"""
         else:
             fig_title = f"""{ds.URSI}/{xdate_lims[0].strftime('%H%M-')}{xdate_lims[1].strftime('%H%M')} UT, {xdate_lims[1].strftime('%d %b %Y')}"""
-        fig_title += (
-            r"/ $f_0\sim$[" + "%.2f" % flim[0] + "-" + "%.2f" % flim[1] + "] MHz"
-        )
+        fig_title += " / f0 [" + "%.2f" % flim[0] + "-" + "%.2f" % flim[1] + "] MHz"
         i = Ionogram(fig_title=fig_title, nrows=1, ncols=1)
         i.add_interval_plots(
             rti,

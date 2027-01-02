@@ -79,6 +79,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
+
+from pynasonde import plot_style as ps
 
 # ===========================================================================
 # Result dataclass
@@ -146,12 +149,13 @@ class EsImagingResult:
             }
         )
 
+    @ps.styled
     def plot(
         self,
         ax: Optional[plt.Axes] = None,
         snapshot: Optional[int] = None,
         vmin: float = -60.0,
-        cmap: str = "jet",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
     ) -> plt.Axes:
         """Plot the imaging result.
 
@@ -166,18 +170,22 @@ class EsImagingResult:
         vmin:
             Minimum colour/y scale in dB.  Default ``-60``.
         cmap:
-            Colour map for the 2-D plot.  Default ``"jet"``.
+            Colour map for the 2-D plot.
 
         Returns
         -------
         matplotlib.axes.Axes
         """
         if ax is None:
-            _, ax = plt.subplots(figsize=(8, 5))
+            _, ax = plt.subplots(figsize=(0.55 * ps.WIDTH_IN, 2.6))
 
         if snapshot is not None or self.n_snapshots == 1:
             idx = snapshot if snapshot is not None else 0
-            ax.plot(self.pseudospectrum_db[idx], self.heights_km, color="steelblue")
+            ax.plot(
+                self.pseudospectrum_db[idx],
+                self.heights_km,
+                color=ps.LAYER_COLORS["F2"],
+            )
             ax.set_xlabel("Normalised power (dB)")
             ax.set_ylabel("Virtual height (km)")
             ax.set_xlim(vmin, 2)
@@ -188,7 +196,7 @@ class EsImagingResult:
             # overlay original gate positions
             ax.axhline(y=0, color="none")
             for gh in self.gate_heights_km:
-                ax.axhline(y=gh, color="gray", lw=0.4, ls="--", alpha=0.5)
+                ax.axhline(y=gh, color=ps.OTHER_COLOR, lw=0.4, ls="--", alpha=0.5)
         else:
             t_axis = np.arange(self.n_snapshots) * self.coherent_integrations
             ax.pcolormesh(

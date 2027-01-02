@@ -34,6 +34,7 @@ import pandas as pd
 from joblib import Parallel, delayed
 from loguru import logger
 
+from pynasonde import plot_style as ps
 from pynasonde.digisonde.scaler.schema import normalize_echo_dataframe
 
 # ===========================================================================
@@ -353,6 +354,7 @@ class VerticalRfiFilter:
 
         return df[keep].reset_index(drop=True)
 
+    @ps.styled
     def plot_diagnostic(
         self,
         out_path: str | Path | None = None,
@@ -386,10 +388,11 @@ class VerticalRfiFilter:
         freqs = counts.index.values  # MHz
         vals = counts.values
 
-        fig, ax = plt.subplots(figsize=(10, 3.5), constrained_layout=True)
+        fig, ax = plt.subplots(figsize=(ps.WIDTH_IN, 2.7), constrained_layout=True)
 
-        # Bar colour: red if flagged, steelblue if clean
-        colors = ["tomato" if f in self.rfi_freqs_mhz_ else "steelblue" for f in freqs]
+        # Bar colour: red if flagged, blue if clean
+        blue = ps.LAYER_COLORS["F2"]
+        colors = [ps.WARN_COLOR if f in self.rfi_freqs_mhz_ else blue for f in freqs]
         # ``freq_bin`` is already expressed in MHz for canonical data.
         ax.bar(
             freqs,
@@ -403,19 +406,19 @@ class VerticalRfiFilter:
         # Threshold line
         ax.axhline(
             self.max_echoes_per_bin,
-            color="red",
+            color=ps.WARN_COLOR,
             lw=1.2,
             ls="--",
             label=f"threshold = {self.max_echoes_per_bin}",
         )
 
-        ax.set_xlabel("Frequency (MHz)", fontsize=9)
-        ax.set_ylabel("O-mode echo count\nper 50 kHz bin", fontsize=9)
+        ax.set_xlabel("Frequency (MHz)")
+        ax.set_ylabel("O-mode echo count\nper 50 kHz bin")
         title = "VerticalRfiFilter — O-mode counts per frequency bin"
         if time_label:
             title += f"  [{time_label}]"
-        ax.set_title(title, fontsize=9, loc="left")
-        ax.legend(fontsize=8)
+        ax.set_title(title, loc="left")
+        ax.legend()
         ax.set_xlim(freqs.min() - 0.1, freqs.max() + 0.1)
 
         if out_path is not None:
@@ -801,6 +804,7 @@ class AdaptiveAmpGate:
     # Diagnostic plot
     # ------------------------------------------------------------------
 
+    @ps.styled
     def plot_diagnostic(
         self,
         out_path: str | Path | None = None,
@@ -824,7 +828,7 @@ class AdaptiveAmpGate:
 
         bins = n_bins or self.n_bins
         fig, (ax_hist, ax_ts) = plt.subplots(
-            1, 2, figsize=(10, 3.5), constrained_layout=True
+            1, 2, figsize=(ps.WIDTH_IN, 2.7), constrained_layout=True
         )
 
         # ── Panel left: pooled amplitude histogram ────────────────────────
@@ -832,29 +836,29 @@ class AdaptiveAmpGate:
             ax_hist.hist(
                 self.pooled_amps_,
                 bins=bins,
-                color="steelblue",
+                color=ps.LAYER_COLORS["F2"],
                 alpha=0.75,
                 edgecolor="none",
                 label=f"Non-zero echoes  (n={len(self.pooled_amps_):,})",
             )
         ax_hist.axvline(
             self.threshold,
-            color="red",
+            color=ps.WARN_COLOR,
             lw=1.5,
             label=f"Adaptive ({self.method}): {self.threshold:.1f}",
         )
         if not np.isclose(self.threshold, self.fallback):
             ax_hist.axvline(
                 self.fallback,
-                color="grey",
+                color=ps.OTHER_COLOR,
                 lw=1.0,
                 ls="--",
                 label=f"Fallback: {self.fallback:.1f}",
             )
-        ax_hist.set_xlabel("Amplitude (SNR units)", fontsize=9)
-        ax_hist.set_ylabel("Count", fontsize=9)
-        ax_hist.set_title("Pooled amplitude distribution", fontsize=9, loc="left")
-        ax_hist.legend(fontsize=8)
+        ax_hist.set_xlabel("Amplitude (SNR units)")
+        ax_hist.set_ylabel("Count")
+        ax_hist.set_title("Pooled amplitude distribution", loc="left")
+        ax_hist.legend()
 
         # ── Panel right: per-file threshold time-series ───────────────────
         if not self.per_file_df.empty and "threshold" in self.per_file_df.columns:
@@ -867,20 +871,26 @@ class AdaptiveAmpGate:
                 "o-",
                 ms=3,
                 lw=0.8,
-                color="steelblue",
+                color=ps.LAYER_COLORS["F2"],
                 label="Per-file threshold",
             )
             ax_ts.axhline(
                 self.threshold,
-                color="red",
+                color=ps.WARN_COLOR,
                 lw=1.2,
                 label=f"Global: {self.threshold:.1f} dB",
             )
             ax_ts.axhline(
-                self.threshold + self.validity_tol_dB, color="red", lw=0.6, ls=":"
+                self.threshold + self.validity_tol_dB,
+                color=ps.WARN_COLOR,
+                lw=0.6,
+                ls=":",
             )
             ax_ts.axhline(
-                self.threshold - self.validity_tol_dB, color="red", lw=0.6, ls=":"
+                self.threshold - self.validity_tol_dB,
+                color=ps.WARN_COLOR,
+                lw=0.6,
+                ls=":",
             )
 
             # Shade valid window
@@ -888,17 +898,17 @@ class AdaptiveAmpGate:
                 ax_ts.axvspan(
                     self.time_window[0],
                     self.time_window[1],
-                    color="green",
+                    color=ps.LAYER_COLORS["F1"],
                     alpha=0.12,
                     label="Valid window",
                 )
 
             ax_ts.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
             ax_ts.xaxis.set_major_locator(mdates.AutoDateLocator())
-            ax_ts.set_xlabel("UT", fontsize=9)
-            ax_ts.set_ylabel("Threshold (dB)", fontsize=9)
-            ax_ts.set_title("Per-file stability", fontsize=9, loc="left")
-            ax_ts.legend(fontsize=8)
+            ax_ts.set_xlabel("UT")
+            ax_ts.set_ylabel("Threshold (dB)")
+            ax_ts.set_title("Per-file stability", loc="left")
+            ax_ts.legend()
             fig.autofmt_xdate(rotation=30)
 
         if out_path:

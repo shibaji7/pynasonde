@@ -55,6 +55,8 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Physical constants
 # ---------------------------------------------------------------------------
@@ -141,6 +143,7 @@ class EDPResult:
             f"NmF2={self.NmF2_cm3:.2e} cm⁻³"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot N(h) electron density profile alongside the virtual-height trace.
 
@@ -155,7 +158,7 @@ class EDPResult:
             Left panel axes (N vs h).
         """
         if ax is None:
-            fig, axes = plt.subplots(1, 2, figsize=(10, 5), sharey=True)
+            fig, axes = plt.subplots(1, 2, figsize=(ps.WIDTH_IN, 3.2), sharey=True)
         else:
             axes = [ax, ax]
 
@@ -165,7 +168,7 @@ class EDPResult:
             self.electron_density_cm3,
             self.true_height_km,
             "o-",
-            color="tab:red",
+            color=ps.WARN_COLOR,
             ms=4,
             lw=1.2,
             label="N(h)",
@@ -174,7 +177,7 @@ class EDPResult:
         ax0.set_ylabel("True height  (km)")
         ax0.set_title("Electron density profile")
         ax0.xaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f"{x:.1e}"))
-        ax0.legend(fontsize=8)
+        ps.light_legend(ax0)
 
         # ── right: virtual vs true height trace ─────────────────────────
         ax1 = axes[1]
@@ -182,7 +185,7 @@ class EDPResult:
             self.frequency_mhz,
             self.virtual_height_km,
             "s--",
-            color="steelblue",
+            color=ps.LAYER_COLORS["F2"],
             ms=4,
             lw=1,
             label="h' (virtual)",
@@ -191,14 +194,14 @@ class EDPResult:
             self.frequency_mhz,
             self.true_height_km,
             "o-",
-            color="tab:red",
+            color=ps.WARN_COLOR,
             ms=4,
             lw=1.2,
             label="h (true)",
         )
         ax1.set_xlabel("Frequency  (MHz)")
         ax1.set_title("Virtual vs true height")
-        ax1.legend(fontsize=8)
+        ps.light_legend(ax1)
 
         if ax is None:
             plt.tight_layout()

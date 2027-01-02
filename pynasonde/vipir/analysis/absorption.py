@@ -105,6 +105,8 @@ import numpy as np
 import pandas as pd
 from loguru import logger
 
+from pynasonde import plot_style as ps
+
 # ---------------------------------------------------------------------------
 # Physical constants
 # ---------------------------------------------------------------------------
@@ -198,10 +200,11 @@ class DifferentialResult:
             f"n_O={self.n_echoes_o}  n_X={self.n_echoes_x}"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot ΔL(f) = SNR_O − SNR_X vs frequency."""
         if ax is None:
-            _, ax = plt.subplots(figsize=(7, 4))
+            _, ax = plt.subplots(figsize=(0.55 * ps.WIDTH_IN, 2.6))
         df = self.profile_df
         if df.empty:
             ax.text(
@@ -217,23 +220,23 @@ class DifferentialResult:
             df["frequency_mhz"],
             df["delta_snr_db"],
             "o-",
-            color="tab:blue",
+            color=ps.LAYER_COLORS["F2"],
             ms=4,
             lw=1.4,
         )
-        ax.axhline(0, color="k", lw=0.8, ls="--")
+        ax.axhline(0, color=ps.OTHER_COLOR, lw=0.8, ls="--")
         ax.set_xlabel("Frequency  (MHz)")
         ax.set_ylabel("ΔL = SNR_O − SNR_X  (dB)")
         ax.set_title("Differential O/X HF Absorption")
         if not np.isnan(self.mean_delta_db):
             ax.axhline(
                 self.mean_delta_db,
-                color="tab:red",
+                color=ps.WARN_COLOR,
                 lw=1,
                 ls=":",
                 label=f"mean = {self.mean_delta_db:.1f} dB",
             )
-            ax.legend(fontsize=8)
+            ps.light_legend(ax)
         return ax
 
 
@@ -282,10 +285,11 @@ class TotalAbsorptionResult:
             f"EIRP={self.tx_eirp_dbw:.1f} dBW"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot absolute one-way absorption L(f) vs frequency."""
         if ax is None:
-            _, ax = plt.subplots(figsize=(7, 4))
+            _, ax = plt.subplots(figsize=(0.55 * ps.WIDTH_IN, 2.6))
         df = self.profile_df
         if df.empty:
             ax.text(
@@ -301,7 +305,7 @@ class TotalAbsorptionResult:
             df["frequency_mhz"],
             df["absorption_db"],
             "s-",
-            color="tab:orange",
+            color=ps.LAYER_COLORS["F1"],
             ms=4,
             lw=1.4,
         )
@@ -361,10 +365,11 @@ class AbsorptionProfileResult:
             f"total L={self.total_absorption_db:.2f} dB (one-way)"
         )
 
+    @ps.styled
     def plot(self, ax: Optional[plt.Axes] = None) -> plt.Axes:
         """Plot κ(z) and cumulative L(z) vs height."""
         if ax is None:
-            _, axes = plt.subplots(1, 2, figsize=(10, 5), sharey=True)
+            _, axes = plt.subplots(1, 2, figsize=(ps.WIDTH_IN, 3.2), sharey=True)
         else:
             axes = [ax, ax]
 
@@ -373,14 +378,24 @@ class AbsorptionProfileResult:
 
         ax0 = axes[0]
         if not df.empty:
-            ax0.plot(df["kappa_dB_per_km"], df["height_km"], color="tab:blue", lw=1.4)
+            ax0.plot(
+                df["kappa_dB_per_km"],
+                df["height_km"],
+                color=ps.LAYER_COLORS["F2"],
+                lw=1.4,
+            )
         ax0.set_xlabel("κ  (dB km⁻¹)")
         ax0.set_ylabel("Height  (km)")
         ax0.set_title("Local absorption rate")
 
         ax1 = axes[1]
         if not cdf.empty:
-            ax1.plot(cdf["L_oneway_db"], cdf["height_km"], color="tab:orange", lw=1.4)
+            ax1.plot(
+                cdf["L_oneway_db"],
+                cdf["height_km"],
+                color=ps.LAYER_COLORS["F1"],
+                lw=1.4,
+            )
         ax1.set_xlabel("Cumulative L  (dB, one-way)")
         ax1.set_title("Cumulative absorption")
 

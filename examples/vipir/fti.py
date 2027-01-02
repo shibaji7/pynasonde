@@ -169,8 +169,8 @@ def generate_fti_profiles(
             ax = ionogram._add_axis(del_ticks=False)
             ax.set_xlim(xdate_lims)
             ax.set_ylim(50, 400)
-            ax.set_xlabel("Time, UT" if idx == len(bands) - 1 else "")
-            ax.set_ylabel("Virtual Height, km")
+            ax.set_xlabel("Time (UT)" if idx == len(bands) - 1 else "")
+            ax.set_ylabel("Virtual height (km)")
             ax.text(
                 0.5,
                 0.5,
@@ -202,7 +202,7 @@ def generate_fti_profiles(
             band_df,
             mode,
             xlabel="Time, LT" if idx == len(bands) - 1 else "",
-            ylabel="Virtual Height, km",
+            ylabel="Virtual height (km)",
             ylim=[50, 400],
             add_cbar=idx == len(bands) - 1,
             cbar_label="O-mode Power, dB",

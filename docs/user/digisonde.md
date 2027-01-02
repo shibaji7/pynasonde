@@ -181,6 +181,12 @@ p.save("sao_isodensity.png")
 p.close()
 ```
 
+!!! note "Plot style"
+    All Pynasonde plots share one style: F2 is blue, F1 green and E yellow, and amplitudes go
+    from light to dark blue. Pass `cmap`, `color` or `font_size` to change one plot. For your
+    own figures in the same style, draw them inside
+    `with pynasonde.plot_style.plot_style():`.
+
 ---
 
 ## Skymap Data File (SKY)
@@ -352,13 +358,13 @@ from pynasonde.digisonde.digi_plots import SkySummaryPlots
 
 # Waterfall: Doppler bin × height, amplitude color
 sk = SkySummaryPlots(figsize=(7, 5), font_size=10, subplot_kw={})
-sk.plot_doppler_waterfall(df, cmap="inferno", text="KR835  2023-10-14 00:09 UT")
+sk.plot_doppler_waterfall(df, text="KR835  2023-10-14 00:09 UT")
 sk.save("dft_waterfall.png")
 sk.close()
 
 # Spectra: amplitude vs Doppler bin, one line per height
 sk2 = SkySummaryPlots(figsize=(7, 4), font_size=10, subplot_kw={})
-sk2.plot_doppler_spectra(df, n_heights=8, cmap="viridis", text="KR835  2023-10-14 00:09 UT")
+sk2.plot_doppler_spectra(df, n_heights=8, text="KR835  2023-10-14 00:09 UT")
 sk2.save("dft_spectra.png")
 sk2.close()
 ```

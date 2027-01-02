@@ -6,9 +6,11 @@ from typing import List, Tuple
 import cv2
 import numpy as np
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
 from scipy.optimize import curve_fit
 
 import pynasonde.vipir.ngi.utils as utils
+from pynasonde import plot_style as ps
 from pynasonde.vipir.ngi.plotlib import Ionogram
 from pynasonde.vipir.ngi.source import Dataset
 
@@ -288,16 +290,16 @@ class AutoScaler(object):
     def draw_sanity_check_images(
         self,
         fname: str,
-        cmap: str = "Greens",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         xticks: List[float] = [1.5, 2.0, 3.0, 5.0, 7.0, 10.0, 15.0, 20.0],
-        xlabel: str = "Frequency, MHz",
-        ylabel: str = "Virtual Height, km",
+        xlabel: str = "Frequency (MHz)",
+        ylabel: str = "Virtual height (km)",
         prange: List[float] = [5, 70],
         ylim: List[float] = [50, 800],
         xlim: List[float] = [1, 22],
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (6, 3),
-        txt_color: str = "w",
+        txt_color: str = None,
     ):
         """Generate a multi-panel figure showing intermediate scaling outputs."""
         ion = Ionogram(
@@ -390,7 +392,7 @@ class AutoScaler(object):
                 trace["height"],
                 marker="o",
                 ls="None",
-                color=utils.get_color_by_index(key, len(self.traces.keys())),
+                color=utils.get_color_by_index(key, len(self.traces.keys()), "autumn"),
                 ms=0.3,
                 zorder=5,
                 alpha=0.6,
@@ -413,7 +415,7 @@ class AutoScaler(object):
         )
         for key in list(self.trace_params.keys()):
             trace_info = self.trace_params[key]
-            color = utils.get_color_by_index(key, len(self.traces.keys()))
+            color = utils.get_color_by_index(key, len(self.traces.keys()), "autumn")
             ax.axvline(
                 np.log10(trace_info["fs"]),
                 color=color,
@@ -431,7 +433,7 @@ class AutoScaler(object):
                 trace["height"],
                 marker="o",
                 ls="None",
-                color=utils.get_color_by_index(key, len(self.traces.keys())),
+                color=utils.get_color_by_index(key, len(self.traces.keys()), "autumn"),
                 ms=0.3,
                 zorder=5,
                 alpha=0.6,
@@ -439,7 +441,7 @@ class AutoScaler(object):
             ax.plot(
                 np.log10(trace_info["frequency"]),
                 trace_info["height"],
-                color="yellow",
+                color=ps.LAYER_COLORS["E"],
                 ls="-",
                 lw=1.2,
                 zorder=8,

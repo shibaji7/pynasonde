@@ -27,10 +27,11 @@ from typing import List
 import matplotlib.pyplot as plt
 import numpy as np
 from loguru import logger
+from matplotlib.colors import LinearSegmentedColormap
 
 DATE_FORMAT: str = r"$%H^{%M}$"
 
-import pynasonde.digisonde.digi_utils as utils
+from pynasonde import plot_style as ps
 
 
 class RawPlots(object):
@@ -43,7 +44,7 @@ class RawPlots(object):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -73,20 +74,21 @@ class RawPlots(object):
         self.subplot_kw = subplot_kw
         self.n_sub_plots = 0
         self.draw_local_time = draw_local_time
-        self.fig, self.axes = plt.subplots(
-            figsize=(figsize[0] * nrows, figsize[1] * ncols),
-            dpi=300,
-            nrows=nrows,
-            ncols=ncols,
-            subplot_kw=self.subplot_kw,
-        )  # Size for website
+        with ps.plot_style(font_size):
+            self.fig, self.axes = plt.subplots(
+                figsize=(figsize[0] * nrows, figsize[1] * ncols),
+                dpi=300,
+                nrows=nrows,
+                ncols=ncols,
+                subplot_kw=self.subplot_kw,
+            )  # Size for website
         if type(self.axes) == list or type(self.axes) == np.ndarray:
             self.axes = self.axes.ravel()
         return
 
+    @ps.styled
     def get_axes(self, del_ticks=True):
         """Return the next plotting axes and optionally remove ticks."""
-        utils.setsize(self.font_size)
         ax = (
             self.axes[self.n_sub_plots]
             if type(self.axes) == np.ndarray or type(self.axes) == list
@@ -95,16 +97,9 @@ class RawPlots(object):
         if del_ticks:
             ax.set_xticks([])
             ax.set_yticks([])
+        ax.tick_params(labelsize=self.font_size)
         if self.n_sub_plots == 0:
-            ax.text(
-                0.01,
-                1.05,
-                self.fig_title,
-                ha="left",
-                va="center",
-                transform=ax.transAxes,
-                fontdict={"size": self.font_size},
-            )
+            ax.set_title(self.fig_title, loc="left")
         self.n_sub_plots += 1
         return ax
 
@@ -140,8 +135,10 @@ class RawPlots(object):
         cax = fig.add_axes(cpos)
         cb = fig.colorbar(im, ax=ax, cax=cax)
         cb.set_label(label)
+        cb.outline.set_visible(False)
         return
 
+    @ps.styled
     def add_pcolor(
         self,
         ax,
@@ -150,7 +147,7 @@ class RawPlots(object):
         zz: np.array,
         add_cbar: bool = True,
         label: str = "",
-        cmap: str = "jet",
+        cmap: str | LinearSegmentedColormap = ps.SEQUENTIAL,
         prange: List[float] = [1, 15],
         ylabel: str = "",
         xlabel: str = "",
@@ -199,7 +196,7 @@ class AFRLPlots(RawPlots):
         fig_title: str = "",
         nrows: int = 1,
         ncols: int = 1,
-        font_size: float = 10,
+        font_size: float = ps.FONT_SIZE,
         figsize: tuple = (3, 3),
         date: dt.datetime = None,
         date_lims: List[dt.datetime] = [],
@@ -220,13 +217,14 @@ class AFRLPlots(RawPlots):
         )
         return
 
+    @ps.styled
     def draw_psd(
         self,
         f: np.array,
         psd: np.array,
-        color: str = "r",
-        ylabel: str = "Power Spectral Density",
-        xlabel: str = "Frequency, MHz",
+        color: str = ps.LAYER_COLORS["F2"],
+        ylabel: str = "Power spectral density",
+        xlabel: str = "Frequency (MHz)",
         ylim: List = [],
         xlim: List = [],
         ls: str = "-",
@@ -236,7 +234,6 @@ class AFRLPlots(RawPlots):
         ax=None,
     ):
         """Draw a power spectral density line plot."""
-        utils.setsize(self.font_size)
         ax = ax if ax else self.get_axes(del_ticks=False)
         xlim = xlim if len(xlim) == 2 else [f.min(), f.max()]
         ylim = ylim if len(ylim) == 2 else [psd.min(), psd.max()]
@@ -245,7 +242,7 @@ class AFRLPlots(RawPlots):
         ax.set_ylabel(ylabel)
         ax.set_ylim(ylim)
         if title:
-            ax.text(0.95, 1.05, title, ha="right", va="center", transform=ax.transAxes)
+            ax.set_title(title, loc="right")
         ax.plot(
             f,
             psd,
@@ -257,14 +254,15 @@ class AFRLPlots(RawPlots):
         ax.set_yscale("log")
         return
 
+    @ps.styled
     def draw_psd_scan(
         self,
         f: np.array,
         t_spec: np.array,
         psd: np.array,
         color: str = "r",
-        ylabel: str = "Time, us",
-        xlabel: str = "Frequency, MHz",
+        ylabel: str = "Time (µs)",
+        xlabel: str = "Frequency (MHz)",
         ylim: List = [],
         xlim: List = [],
         alpha: float = 0.7,
@@ -272,7 +270,6 @@ class AFRLPlots(RawPlots):
         ax=None,
     ):
         """Draw a PSD time-frequency scan as a pseudocolor mesh."""
-        utils.setsize(self.font_size)
         ax = ax if ax else self.get_axes(del_ticks=False)
         xlim = xlim if len(xlim) == 2 else [f.min(), f.max()]
         ylim = ylim if len(ylim) == 2 else [t_spec.min(), t_spec.max()]
@@ -281,7 +278,7 @@ class AFRLPlots(RawPlots):
         ax.set_ylabel(ylabel)
         ax.set_ylim(ylim)
         if title:
-            ax.text(0.95, 1.05, title, ha="right", va="center", transform=ax.transAxes)
+            ax.set_title(title, loc="right")
         # self.add_pcolor(
         #     ax,
         #     f,
@@ -294,7 +291,7 @@ class AFRLPlots(RawPlots):
             psd.T,
             lw=0.01,
             edgecolors="None",
-            cmap="jet",
+            cmap=ps.SEQUENTIAL,
             # vmax=prange[1],
             # vmin=prange[0],
             zorder=3,
