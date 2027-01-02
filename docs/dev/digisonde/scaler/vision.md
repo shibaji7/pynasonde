@@ -70,35 +70,35 @@ certain = day[day.good_F2]
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.day
-   :members: scale_day, gyro_and_dip
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.grid
-   :members: EchoGrid, read_echo_grid, read_rsf_grid, read_mmm_grid, echo_grid_from_dataframe
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.image
-   :members: ionogram_image, clean_image, keep_inner_edge, weaken_x_mode, weaken_upper_lines
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.trace
-   :members: IonogramTrace, trace_ionogram, viterbi_path, find_traces, select_first_echo, strongest_echo
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.critical
-   :members: foe_evidence, fof1_evidence, fof2_evidence, path_through_time, blocked_frequencies, simple_trace
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.heights
-   :members: TrueHeights, invert_trace, muf3000, group_index
+   :members:
 ```
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.scaler.vision.synthetic
-   :members: make_ionogram, plasma_profile, virtual_heights
+   :members:
 ```

@@ -93,7 +93,11 @@ class RsfSbfFreuencyGroup:
     azm_directions: list | None = None
 
     def setup(self, threshold: float = 0.0):
-        """Convert raw group arrays and metadata to parser-facing units."""
+        """Convert raw group arrays and metadata to parser-facing units.
+
+        Args:
+            threshold: Kept for older calls; not used.
+        """
         self.azimuth *= 60
         self.phase = self.phase.astype(np.float64) * 11.25
         self.amplitude *= 3

@@ -4,5 +4,5 @@
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.riq.parsers.read_riq
-   :members: find_thresholds, remove_morphological_noise, adaptive_gain_filter, Pulset, RiqDataset
+   :members:
 ```

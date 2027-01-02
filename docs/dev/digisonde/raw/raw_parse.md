@@ -10,7 +10,7 @@ Dataclass that holds all arrays produced by a single Digisonde sounding.
 
 ```{eval-rst}
 .. autoclass:: pynasonde.digisonde.raw.raw_parse.IonogramResult
-   :members: frequency_mhz, power_total, power_db, to_xarray, to_netcdf
+   :members:
 ```
 
 ---

@@ -291,6 +291,7 @@ class Ionogram(object):
             del_ticks: Remove ticks before plotting, if desired.
             xtick_locator: Locator used for primary x-axis ticks.
             xdate_lims: Optional override for the x-axis limits.
+            kind: ``"pcolormesh"`` (smoothed) or ``"contourf"``.
 
         Returns:
             Matplotlib axes instance containing the interval plot.
@@ -459,7 +460,11 @@ class Ionogram(object):
         return
 
     def save(self, filepath):
-        """Persist the assembled figure to disk."""
+        """Persist the assembled figure to disk.
+
+        Args:
+            filepath: File to write.
+        """
         self.fig.savefig(filepath, bbox_inches="tight")
         return
 

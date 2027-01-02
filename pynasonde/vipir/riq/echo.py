@@ -220,6 +220,11 @@ class EchoExtractor:
         max_echoes_per_pulset (int or None, default 5): Maximum number of echo candidates retained per frequency step.
             Candidates are ranked by descending amplitude before truncation.
             Pass ``None`` to keep all candidates above the SNR threshold.
+        enable_mvdr: Also estimate the direction with the Capon (MVDR) method; needs
+            four receivers.
+        enable_elevation: Also estimate the elevation angle from the positions of the
+            receivers in 3-D; needs three receivers.
+        enable_doppler_spectrum: Also keep the Doppler spectrum of each echo.
 
     Examples:
         >>> riq = RiqDataset.create_from_file("WI937_2022233235902.RIQ")

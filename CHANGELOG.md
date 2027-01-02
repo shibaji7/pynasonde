@@ -25,12 +25,17 @@ selector, or `/en/v1.3.0/`, `/en/stable/`, `/en/latest/`).
   their style is in `pynasonde.plot_style`.
 - Example of the 8 April 2024 eclipse at Boulder, from raw ionograms to layer values
   (`examples/digisonde/boulder_eclipse_2024.py`), with open files from NOAA.
+- `DriftBaseConnector` (`pynasonde.digisonde.driftbase`): drift velocities, drift files and
+  sky maps from GIRO DriftBase, beside `DidBaseConnector` for DIDBase.
 - `GrmSplitter.load_dataframes(frame_slice=...)` to load a subset of ionograms.
 - `pynasonde.timeutils.TimeZoneConversion` (shared by Digisonde and VIPIR).
 - Docs: example for `PolarizationClassifier`; the VIPIR ionogram
   filter example also saves the decoded RIQ power figure, and its page now matches
   the current output.
 - `make check-docs` (`tools/check_docs.py`, also run in CI): verifies the docs against the code.
+- The reference in the docs shows every public class, function and method, now also of the
+  DriftBase connector and CADI, and describes every argument. `tools/check_reference.py`
+  (in `make docs` and CI) reports a public name that is missing.
 - `CONTRIBUTING.md` and `ROADMAP.md`, linked from the README.
 - Credentials via a git-ignored `.env` (template: `.env.example`) and an opt-in live
   DIDBase and DriftBase login tests (`make test-live`).

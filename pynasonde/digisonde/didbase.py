@@ -2,10 +2,10 @@
 
 Connection details
 ------------------
-host     : didbase.giro.uml.edu
-database : didb
-role     : COMMON  ← required; grants SELECT/EXECUTE to ionogram data
-driver   : fdb  (native Python Firebird client, no Java required)
+- host: didbase.giro.uml.edu
+- database: didb
+- role: COMMON  ← required; grants SELECT/EXECUTE to ionogram data
+- driver: fdb  (native Python Firebird client, no Java required)
 
 Install::
 
@@ -61,7 +61,7 @@ Query flow (raw ionograms — fetch_files / fetch_dataframe)
    per ionogram (IDENT, TIMEUT, …).
 3. ``SELECT DATA, ZIPPED, FORMATID FROM IONOGRAM WHERE MEASUREMENTID = ?``
    — returns the raw binary blob for each measurement.
-4. If ``ZIPPED = 1`` the blob is zlib-decompressed before being written or
+4. If ``ZIPPED = 1`` the blob is unzipped before being written or
    parsed.
 
 Query flow (scaled characteristics — fetch_scaled_params)

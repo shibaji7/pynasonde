@@ -197,6 +197,9 @@ class GrmSplitter:
     def detect_format(path: Union[str, Path]) -> str:
         """Scan the first matching block and return the format string.
 
+        Args:
+            path: Path of the ``.GRM`` file.
+
         Raises:
             ValueError: if no known record-type byte is found.
         """

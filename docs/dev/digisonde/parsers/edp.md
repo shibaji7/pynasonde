@@ -6,5 +6,5 @@ Parses EDP format files.
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.parsers.edp
-   :members: EdpExtractor
+   :members:
 ```

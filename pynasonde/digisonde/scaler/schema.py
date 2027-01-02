@@ -137,7 +137,11 @@ def detect_echo_schema(df: pd.DataFrame) -> str:
 
 
 def normalize_mode_values(values: pd.Series) -> pd.Series:
-    """Normalize polarization/mode labels to ``O``/``X`` where possible."""
+    """Normalize polarization/mode labels to ``O``/``X`` where possible.
+
+    Args:
+        values: Labels such as ``o``, ``X-mode`` or ``O``.
+    """
     out = values.astype("string").str.strip().str.upper()
     out = out.str.replace("-MODE", "", regex=False)
     out = out.str.replace("MODE", "", regex=False)

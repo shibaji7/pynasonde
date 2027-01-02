@@ -40,6 +40,9 @@ def parabola(x: float | np.ndarray, a: float, b: float, c: float) -> float | np.
 class NoiseProfile(object):
     """Encapsulate the noise amplification profile applied during scaling.
 
+    Args:
+        constant: Factor for the noise level.
+
     Attributes:
         type: Descriptive name of the profile (currently unused).
         profile: Scalar or array multiplier applied to the dataset noise floor.
@@ -51,7 +54,14 @@ class NoiseProfile(object):
         return
 
     def get_exp_profile(self, x: np.array, a0: float, b0: float, x0: float):
-        """Evaluate an exponential decay profile and store it in `profile`."""
+        """Evaluate an exponential decay profile and store it in `profile`.
+
+        Args:
+            x: Ranges or heights.
+            a0: Value at ``x = 0``.
+            b0: Strength of the decay.
+            x0: Scale of ``x``.
+        """
         self.profile = a0 * np.exp(-b0 * x / x0)
         return self.profile
 
@@ -105,7 +115,11 @@ class AutoScaler(object):
         return
 
     def extract(self, mode: str = None):
-        """Prepare filtered power arrays and metadata for the requested mode."""
+        """Prepare filtered power arrays and metadata for the requested mode.
+
+        Args:
+            mode: ``"O"`` or ``"X"``. Default: the mode of the scaler.
+        """
         mode = mode if mode else self.mode
         logger.info(f"Run {mode}-Mode Scaler")
         self.param_name = f"{mode}_mode_power"
@@ -138,7 +152,13 @@ class AutoScaler(object):
         tau: int = 4,
         kernel: np.array = np.array([[1, 2, 1], [2, 5, 2], [1, 2, 1]]),
     ):
-        """Apply a weighted median filter to suppress sparse noise."""
+        """Apply a weighted median filter to suppress sparse noise.
+
+        Args:
+            tau: Least number of non-zero pixels in a window; with fewer the pixel
+                becomes 0.
+            kernel: 3 x 3 weights of the window.
+        """
         self.filtered_2D_image = np.zeros_like(self.image2d)
         med_filt_data = np.copy(self.image2d)
         shape = med_filt_data.shape
@@ -158,7 +178,12 @@ class AutoScaler(object):
     def image_segmentation(
         self, segmentation_method: str = None, data: np.array = None, **kwargs
     ):
-        """Run the configured image segmentation routine on the provided data."""
+        """Run the configured image segmentation routine on the provided data.
+
+        Args:
+            segmentation_method: Name of the method; only ``"k-means"`` is available.
+            data: Image to segment. Default: the filtered image.
+        """
         if data is None:
             data = np.copy(self.filtered_2D_image)
         segmentation_method = (
@@ -176,7 +201,15 @@ class AutoScaler(object):
         criteria: Tuple = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 0.1),
         center_selection: int = cv2.KMEANS_PP_CENTERS,
     ):
-        """Cluster the ionogram using OpenCV's K-means implementation."""
+        """Cluster the ionogram using OpenCV's K-means implementation.
+
+        Args:
+            image: Image to segment; its number of pixels must be a multiple of 3.
+            K: Number of clusters.
+            criteria: Stop rule of ``cv2.kmeans``; its second value is also the number
+                of attempts.
+            center_selection: How ``cv2.kmeans`` picks the first centers.
+        """
         pixels = np.float32(image)
         pixels = pixels.reshape((-1, 3))
         attempts = criteria[1]
@@ -194,7 +227,12 @@ class AutoScaler(object):
         return
 
     def fit_parabola(self, tr, label):
-        """Fit a parabolic trace model to the provided cluster samples."""
+        """Fit a parabolic trace model to the provided cluster samples.
+
+        Args:
+            tr: Points of one trace, with ``frequency`` and ``height``.
+            label: Name under which the trace is stored.
+        """
         if len(tr) > 10:
             try:
                 logger.info("Identified region, fitting parabola")
@@ -233,7 +271,17 @@ class AutoScaler(object):
             sza_thresh=90.0,
         ),
     ):
-        """Convert segmented ionogram data into clustered traces and fits."""
+        """Convert segmented ionogram data into clustered traces and fits.
+
+        Args:
+            nbins: Number of bins of the histogram for Otsu's threshold.
+            thresh: Factor for Otsu's threshold.
+            eps: Largest distance of neighbors in DBSCAN.
+            min_samples: Least number of neighbors in DBSCAN.
+            trace_params: ``region_thick_thresh``, the height range in km above which
+                two layers are fitted, and ``sza_thresh``, the largest solar zenith
+                angle in degrees for it.
+        """
         import pandas as pd
         from skimage.filters import threshold_otsu
         from sklearn.cluster import DBSCAN
@@ -316,7 +364,21 @@ class AutoScaler(object):
         figsize: tuple = (6, 3),
         txt_color: str = None,
     ):
-        """Generate a multi-panel figure showing intermediate scaling outputs."""
+        """Generate a multi-panel figure showing intermediate scaling outputs.
+
+        Args:
+            fname: File to write.
+            cmap: Color map.
+            xticks: Ticks of the frequency axis in MHz.
+            xlabel: Label of the x axis.
+            ylabel: Label of the y axis.
+            prange: Lowest and highest value of the color scale.
+            ylim: Limits of the y axis.
+            xlim: Limits of the x axis.
+            font_size: Font size in points.
+            figsize: Size of one panel (width, height) in inches.
+            txt_color: Color of the text.
+        """
         ion = Ionogram(
             fig_title=f"{self.ds.StationName.strip()} / {self.ds.time.strftime('%H:%M:%S UT %d %b %Y')} / {self.mode}-Mode",
             font_size=font_size,

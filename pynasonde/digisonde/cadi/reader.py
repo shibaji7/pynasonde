@@ -66,6 +66,10 @@ class CadiDataset:
 class CadiReader:
     """Binary MD2/MD4 reader.
 
+    Args:
+        filename: Path of the ``.md2`` or ``.md4`` file.
+        dheight_km: Height step of the file in km.
+
     Notes:
         Parsing follows the same control-flow as the reference converter scripts
         bundled under ``tmp/CADI`` for compatibility with existing datasets.

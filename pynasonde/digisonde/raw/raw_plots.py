@@ -88,7 +88,11 @@ class RawPlots(object):
 
     @ps.styled
     def get_axes(self, del_ticks=True):
-        """Return the next plotting axes and optionally remove ticks."""
+        """Return the next plotting axes and optionally remove ticks.
+
+        Args:
+            del_ticks: Remove the ticks.
+        """
         ax = (
             self.axes[self.n_sub_plots]
             if type(self.axes) == np.ndarray or type(self.axes) == list
@@ -104,7 +108,11 @@ class RawPlots(object):
         return ax
 
     def save(self, filepath):
-        """Save the current figure to ``filepath``."""
+        """Save the current figure to ``filepath``.
+
+        Args:
+            filepath: File to write.
+        """
         self.fig.savefig(filepath, bbox_inches="tight")
         return
 
@@ -124,6 +132,14 @@ class RawPlots(object):
     ):
         """
         Add a colorbar to the right of an axis.
+
+        Args:
+            im: Plot that the color bar explains.
+            fig: Figure of the plot.
+            ax: Axes of the plot.
+            label: Label of the color bar.
+            mpos: Gap to the right of the axes, gap above their bottom, width, and
+                height as a fraction of theirs.
         """
         pos = ax.get_position()
         cpos = [
@@ -203,7 +219,19 @@ class AFRLPlots(RawPlots):
         subplot_kw: dict = None,
         draw_local_time: bool = False,
     ):
-        """Create an AFRL raw-IQ plotting canvas."""
+        """Create an AFRL raw-IQ plotting canvas.
+
+        Args:
+            fig_title: Text above the first subplot.
+            nrows: Number of subplot rows.
+            ncols: Number of subplot columns.
+            font_size: Font size of labels and ticks in points.
+            figsize: Size of one subplot (width, height) in inches.
+            date: Date of the data.
+            date_lims: Limits of the time axis.
+            subplot_kw: Options for the subplots of Matplotlib.
+            draw_local_time: Time axis in local time instead of UT.
+        """
         super().__init__(
             fig_title,
             nrows,
@@ -233,7 +261,22 @@ class AFRLPlots(RawPlots):
         title: str = None,
         ax=None,
     ):
-        """Draw a power spectral density line plot."""
+        """Draw a power spectral density line plot.
+
+        Args:
+            f: Frequencies.
+            psd: Power spectral density.
+            color: Color of the line.
+            ylabel: Label of the y axis.
+            xlabel: Label of the x axis.
+            ylim: Limits of the y axis. Default: the range of the data.
+            xlim: Limits of the x axis. Default: the range of the data.
+            ls: Line style.
+            lw: Line width.
+            alpha: Opacity, 0 to 1.
+            title: Title at the right.
+            ax: Axes to draw in. Default: the next free ones.
+        """
         ax = ax if ax else self.get_axes(del_ticks=False)
         xlim = xlim if len(xlim) == 2 else [f.min(), f.max()]
         ylim = ylim if len(ylim) == 2 else [psd.min(), psd.max()]
@@ -269,7 +312,21 @@ class AFRLPlots(RawPlots):
         title: str = None,
         ax=None,
     ):
-        """Draw a PSD time-frequency scan as a pseudocolor mesh."""
+        """Draw a PSD time-frequency scan as a pseudocolor mesh.
+
+        Args:
+            f: Frequencies, along the x axis.
+            t_spec: Times, along the y axis.
+            psd: Power spectral density.
+            color: Not used.
+            ylabel: Label of the y axis.
+            xlabel: Label of the x axis.
+            ylim: Limits of the y axis. Default: the range of the data.
+            xlim: Limits of the x axis. Default: the range of the data.
+            alpha: Not used.
+            title: Title at the right.
+            ax: Axes to draw in. Default: the next free ones.
+        """
         ax = ax if ax else self.get_axes(del_ticks=False)
         xlim = xlim if len(xlim) == 2 else [f.min(), f.max()]
         ylim = ylim if len(ylim) == 2 else [t_spec.min(), t_spec.max()]

@@ -99,6 +99,11 @@ def flatten_dict(
     Nested keys are joined with ``sep``. Lists and other non-mapping values are
     preserved as values because parser flattening should not silently expand
     array-valued science products into ambiguous column names.
+
+    Args:
+        payload: Mapping to flatten.
+        parent_key: Text in front of every key.
+        sep: Text between the joined keys.
     """
     flattened = {}
     for key, value in payload.items():
@@ -250,13 +255,21 @@ def load_files_to_dataframe(
 
 
 def extract_station_code_from_filename(filename: str) -> str:
-    """Return the leading station token from a Digisonde-style filename."""
+    """Return the leading station token from a Digisonde-style filename.
+
+    Args:
+        filename: Name or path of the file.
+    """
     stem = os.path.splitext(os.path.basename(str(filename)))[0]
     return stem.split("_")[0] if stem else ""
 
 
 def extract_datetime_token_from_filename(filename: str) -> str:
-    """Return the trailing filename token likely containing date/time."""
+    """Return the trailing filename token likely containing date/time.
+
+    Args:
+        filename: Name or path of the file.
+    """
     stem = os.path.splitext(os.path.basename(str(filename)))[0]
     parts = stem.split("_")
     return parts[-1] if parts else stem
@@ -266,11 +279,15 @@ def parse_digisonde_datetime_token(token: str) -> dt.datetime | None:
     """Parse common Digisonde filename timestamp tokens.
 
     Supported forms:
+
     - ``YYYYmmddHHMMSS`` for one scan
     - ``YYYYDDDHHMMSS`` for one scan
     - ``YYYYmmdd(DDD)`` for a day file
     - ``YYYYmmdd`` for a day file
     - ``YYYYDDD`` for a day file
+
+    Args:
+        token: Date and time part of the file name.
     """
     token = str(token).strip()
 
@@ -386,7 +403,11 @@ RSF_SBF_IONOGRAM_SETTINGS = {
 
 
 def as_uint8(value: int) -> int:
-    """Validate and return an integer byte value."""
+    """Validate and return an integer byte value.
+
+    Args:
+        value: The byte, 0 to 255.
+    """
     value = int(value)
     if value < 0 or value > 0xFF:
         raise ValueError(f"Expected byte value in [0, 255], got {value}.")
@@ -395,6 +416,11 @@ def as_uint8(value: int) -> int:
 
 def split_packed_byte(value: int, high_bits: int, low_bits: int) -> tuple[int, int]:
     """Split one byte into high and low bit fields.
+
+    Args:
+        value: The byte, 0 to 255.
+        high_bits: Width of the high field in bits.
+        low_bits: Width of the low field in bits; both widths together are 8.
 
     Examples:
         ``split_packed_byte(0b00101011, 5, 3)`` returns ``(5, 3)``.
@@ -409,17 +435,29 @@ def split_packed_byte(value: int, high_bits: int, low_bits: int) -> tuple[int, i
 
 
 def unpack_5_3_byte(value: int) -> list[int]:
-    """Unpack a byte into a 5-bit high field and 3-bit low field."""
+    """Unpack a byte into a 5-bit high field and 3-bit low field.
+
+    Args:
+        value: The byte, 0 to 255.
+    """
     return list(split_packed_byte(value, 5, 3))
 
 
 def unpack_4_4_byte(value: int) -> tuple[int, int]:
-    """Unpack a byte into high and low nibbles."""
+    """Unpack a byte into high and low nibbles.
+
+    Args:
+        value: The byte, 0 to 255.
+    """
     return split_packed_byte(value, 4, 4)
 
 
 def low_nibble(value: int) -> int:
-    """Return the low 4-bit nibble from a byte."""
+    """Return the low 4-bit nibble from a byte.
+
+    Args:
+        value: The byte, 0 to 255.
+    """
     return unpack_4_4_byte(value)[1]
 
 
@@ -440,7 +478,12 @@ def unpack_bcd_byte(value: int, format: str = "int") -> int | tuple[int, int]:
 
 
 def read_exact(stream: BinaryIO, n_bytes: int) -> bytes:
-    """Read exactly ``n_bytes`` or raise EOFError."""
+    """Read exactly ``n_bytes`` or raise EOFError.
+
+    Args:
+        stream: Open binary file.
+        n_bytes: Number of bytes to read.
+    """
     raw = stream.read(n_bytes)
     if len(raw) != n_bytes:
         raise EOFError(f"Expected {n_bytes} bytes, got {len(raw)}.")
@@ -448,17 +491,30 @@ def read_exact(stream: BinaryIO, n_bytes: int) -> bytes:
 
 
 def read_u8(stream: BinaryIO) -> int:
-    """Read one unsigned byte."""
+    """Read one unsigned byte.
+
+    Args:
+        stream: Open binary file.
+    """
     return read_exact(stream, 1)[0]
 
 
 def read_i8(stream: BinaryIO) -> int:
-    """Read one signed byte."""
+    """Read one signed byte.
+
+    Args:
+        stream: Open binary file.
+    """
     return struct.unpack("b", read_exact(stream, 1))[0]
 
 
 def read_u16(stream: BinaryIO, endian: str = "<") -> int:
-    """Read one unsigned 16-bit integer."""
+    """Read one unsigned 16-bit integer.
+
+    Args:
+        stream: Open binary file.
+        endian: Byte order: ``"<"`` (little-endian) or ``">"`` (big-endian).
+    """
     return struct.unpack(f"{endian}H", read_exact(stream, 2))[0]
 
 

@@ -8,7 +8,9 @@ This section documents the Digisonde-related modules in the `pynasonde.digisonde
 digi_utils
 digi_plots
 didbase
+driftbase
 parsers/index
+cadi
 scaler/index
 datatypes/index
 raw/index

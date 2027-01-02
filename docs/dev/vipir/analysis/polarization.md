@@ -18,7 +18,7 @@ The sign convention is station-specific:
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.analysis.polarization
-   :members: PolarizationClassifier, PolarizationResult
+   :members:
 ```
 
 ---

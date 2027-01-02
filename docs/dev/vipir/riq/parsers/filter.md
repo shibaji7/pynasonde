@@ -38,7 +38,7 @@ EchoExtractor(s)  ─┐
 
 ```{eval-rst}
 .. autoclass:: pynasonde.vipir.riq.parsers.filter.IonogramFilter
-   :members: filter, summary, stats
+   :members:
 ```
 
 ---

@@ -39,7 +39,7 @@ Layer height windows used internally:
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.analysis.scaler
-   :members: IonogramScaler, ScaledParameters
+   :members:
 ```
 
 ---

@@ -187,7 +187,13 @@ class RsfSbfBinaryBlockExtractor:
     def add_dicts_selected_keys(
         self, d0: dict, du: dict, keys: List[str] = None
     ) -> dict:
-        """Merge two dictionaries, optionally selecting keys from the second."""
+        """Merge two dictionaries, optionally selecting keys from the second.
+
+        Args:
+            d0: First dictionary.
+            du: Dictionary whose values are added.
+            keys: Keys to take from ``du``. Default: all.
+        """
         return merge_dicts_selected_keys(d0, du, keys=keys)
 
     def to_pandas(self) -> pd.DataFrame:
@@ -252,10 +258,19 @@ class RsfSbfBinaryBlockExtractor:
 
     @staticmethod
     def unpack_5_3(bcd_byte: int) -> List[int]:
-        """Unpack a byte into 5-bit and 3-bit fields."""
+        """Unpack a byte into 5-bit and 3-bit fields.
+
+        Args:
+            bcd_byte: The byte, 0 to 255.
+        """
         return unpack_5_3_byte(bcd_byte)
 
     @staticmethod
     def unpack_bcd(bcd_byte: int, format: str = "int") -> int | tuple:
-        """Unpack a BCD-encoded byte."""
+        """Unpack a BCD-encoded byte.
+
+        Args:
+            bcd_byte: The byte, 0 to 255.
+            format: ``"int"`` for one number, ``"tuple"`` for the two digits.
+        """
         return unpack_bcd_byte(bcd_byte, format=format)

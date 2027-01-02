@@ -16,7 +16,12 @@ from pynasonde.timeutils import TimeZoneConversion
 
 
 def set_timestamp(df: pd.DataFrame, extractor: "EdpExtractor") -> pd.DataFrame:
-    """Attach UTC/local timestamp and station metadata when available."""
+    """Attach UTC/local timestamp and station metadata when available.
+
+    Args:
+        df: Table of the profile; the columns are added to it.
+        extractor: Extractor that read the file.
+    """
     if hasattr(extractor, "date"):
         df["datetime"] = extractor.date
     if hasattr(extractor, "local_time"):

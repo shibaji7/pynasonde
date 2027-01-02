@@ -6,5 +6,6 @@ Parses RSF digisonde outputs.
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.parsers.rsf
-   :members: RsfExtractor
+   :members:
+   :inherited-members:
 ```

@@ -70,5 +70,5 @@ fig.savefig("steps.png", dpi=170)
 
 ```{eval-rst}
 .. automodule:: pynasonde.vipir.analysis.echo_grid
-   :members: echo_grid_from_riq, echo_grid_from_ngi
+   :members:
 ```

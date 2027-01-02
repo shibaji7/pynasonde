@@ -10,7 +10,7 @@ Mirrors the Julia `IQStream` object.  Manages file handles across second boundar
 
 ```{eval-rst}
 .. autoclass:: pynasonde.digisonde.raw.iq_reader.IQStream
-   :members: read_samples, close
+   :members:
 ```
 
 ---

@@ -1,9 +1,8 @@
 """High-level CADI extractor helpers.
 
-Phase-2 scope:
-- decode MD2/MD4 binary files
-- expose raw per-detection I/Q tables
-- expose derived signal products (power, phase, Doppler-bin)
+- decodes MD2 and MD4 binary files
+- gives raw tables with I and Q of each detection
+- gives derived products: power, phase, Doppler bin, interferometry and echoes
 """
 
 from __future__ import annotations
@@ -25,7 +24,12 @@ from pynasonde.digisonde.digi_utils import load_files_to_dataframe
 
 
 class CadiExtractor:
-    """Extractor wrapper around :class:`CadiReader`."""
+    """Extractor wrapper around :class:`CadiReader`.
+
+    Args:
+        filename: Path of the ``.md2`` or ``.md4`` file.
+        dheight_km: Height step of the file in km.
+    """
 
     def __init__(self, filename: str, dheight_km: float = 3.0):
         self.filename = filename
@@ -239,6 +243,38 @@ class CadiExtractor:
         Echo extraction requires at least three active receivers. Doppler Hz
         and line-of-sight velocity are returned as NaN unless ``fft_size`` and
         ``pulse_rate_hz`` are provided.
+
+        Args:
+            lat: Latitude of the station in degrees. Its sign decides which rotation is
+                the O mode.
+            lon: Longitude of the station in degrees.
+            diagonal_m: Diagonal of the square of receivers in meters.
+            orientation_deg: Rotation of the array in degrees, counterclockwise from
+                receiver 1 in the north.
+            rx_bitmask: Receivers in use, one bit each: 15 is all four, 14 is receivers
+                2, 3 and 4. Default: the first ones, as many as the file has.
+            receiver_layout: ``"standard"``, or ``"custom"`` with both ``unit_vectors``
+                and ``dipole_orient_deg``.
+            unit_vectors: Direction (east, north) of each receiver 1 to 4 from the
+                center, before the rotation.
+            dipole_orient_deg: Direction of the dipole of each receiver 1 to 4 in
+                degrees, before the rotation.
+            fft_size: Number of Doppler bins (pulses per FFT). Without it there is no
+                Doppler frequency or velocity.
+            pulse_rate_hz: Pulses per second at one frequency. Without it there is no
+                Doppler frequency or velocity.
+            transmitting_delay_us: Delay of the transmitter in microseconds, from the
+                site's ``location.ini``.
+            sampling_delay_us: Delay of the sampling in microseconds, from the site's
+                ``location.ini``. Heights are corrected only if both delays are given.
+            aoa_safe: If True, use only pairs of receivers with parallel dipoles when
+                there are at least two; else use all pairs.
+            ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+                crossed dipoles is closer to 0° than this.
+            coherence_groupby: Columns that name the groups over which the coherence is
+                taken. Default: time and frequency.
+            rx_polarity: +1 or -1 for each receiver; -1 for one whose antenna feed or
+                cable is reversed. Default: +1.
         """
         if self.dataset is None:
             self.extract()
@@ -295,6 +331,30 @@ class CadiExtractor:
         This product requires at least two active receivers. With two receivers,
         the output is a one-dimensional phase/projection estimate per baseline,
         not a full two-dimensional AOA/O-X echo solution.
+
+        Args:
+            lat: Latitude of the station in degrees. Its sign decides which rotation is
+                the O mode.
+            lon: Longitude of the station in degrees.
+            diagonal_m: Diagonal of the square of receivers in meters.
+            orientation_deg: Rotation of the array in degrees, counterclockwise from
+                receiver 1 in the north.
+            rx_bitmask: Receivers in use, one bit each: 15 is all four, 14 is receivers
+                2, 3 and 4. Default: the first ones, as many as the file has.
+            receiver_layout: ``"standard"``, or ``"custom"`` with both ``unit_vectors``
+                and ``dipole_orient_deg``.
+            unit_vectors: Direction (east, north) of each receiver 1 to 4 from the
+                center, before the rotation.
+            dipole_orient_deg: Direction of the dipole of each receiver 1 to 4 in
+                degrees, before the rotation.
+            transmitting_delay_us: Delay of the transmitter in microseconds, from the
+                site's ``location.ini``.
+            sampling_delay_us: Delay of the sampling in microseconds, from the site's
+                ``location.ini``. Heights are corrected only if both delays are given.
+            coherence_groupby: Columns that name the groups over which the coherence is
+                taken. Default: time and frequency.
+            rx_polarity: +1 or -1 for each receiver; -1 for one whose antenna feed or
+                cable is reversed. Default: +1.
         """
         if self.dataset is None:
             self.extract()
@@ -349,6 +409,38 @@ class CadiExtractor:
         Args:
             product: ``"raw"``, ``"products"``, ``"interferometry"``, or
                 ``"echoes"``.
+            file: Path of the ``.md2`` or ``.md4`` file.
+            dheight_km: Height step of the file in km.
+            coherence_groupby: Columns that name the groups over which the coherence is
+                taken. Default: time and frequency.
+            lat: Latitude of the station in degrees. Its sign decides which rotation is
+                the O mode.
+            lon: Longitude of the station in degrees.
+            diagonal_m: Diagonal of the square of receivers in meters.
+            orientation_deg: Rotation of the array in degrees, counterclockwise from
+                receiver 1 in the north.
+            rx_bitmask: Receivers in use, one bit each: 15 is all four, 14 is receivers
+                2, 3 and 4. Default: the first ones, as many as the file has.
+            receiver_layout: ``"standard"``, or ``"custom"`` with both ``unit_vectors``
+                and ``dipole_orient_deg``.
+            unit_vectors: Direction (east, north) of each receiver 1 to 4 from the
+                center, before the rotation.
+            dipole_orient_deg: Direction of the dipole of each receiver 1 to 4 in
+                degrees, before the rotation.
+            fft_size: Number of Doppler bins (pulses per FFT). Without it there is no
+                Doppler frequency or velocity.
+            pulse_rate_hz: Pulses per second at one frequency. Without it there is no
+                Doppler frequency or velocity.
+            transmitting_delay_us: Delay of the transmitter in microseconds, from the
+                site's ``location.ini``.
+            sampling_delay_us: Delay of the sampling in microseconds, from the site's
+                ``location.ini``. Heights are corrected only if both delays are given.
+            aoa_safe: If True, use only pairs of receivers with parallel dipoles when
+                there are at least two; else use all pairs.
+            ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+                crossed dipoles is closer to 0° than this.
+            rx_polarity: +1 or -1 for each receiver; -1 for one whose antenna feed or
+                cable is reversed. Default: +1.
         """
         extractor = CadiExtractor(file, dheight_km=dheight_km)
         if product == "raw":
@@ -444,6 +536,26 @@ class CadiExtractor:
                 delays. When both are supplied, products/interferometry/echoes
                 use corrected ``height_km`` and retain
                 ``height_uncorrected_km``.
+            orientation_deg: Rotation of the array in degrees, counterclockwise from
+                receiver 1 in the north.
+            rx_bitmask: Receivers in use, one bit each: 15 is all four, 14 is receivers
+                2, 3 and 4. Default: the first ones, as many as the file has.
+            receiver_layout: ``"standard"``, or ``"custom"`` with both ``unit_vectors``
+                and ``dipole_orient_deg``.
+            unit_vectors: Direction (east, north) of each receiver 1 to 4 from the
+                center, before the rotation.
+            dipole_orient_deg: Direction of the dipole of each receiver 1 to 4 in
+                degrees, before the rotation.
+            fft_size: Number of Doppler bins (pulses per FFT). Without it there is no
+                Doppler frequency or velocity.
+            pulse_rate_hz: Pulses per second at one frequency. Without it there is no
+                Doppler frequency or velocity.
+            aoa_safe: If True, use only pairs of receivers with parallel dipoles when
+                there are at least two; else use all pairs.
+            ambiguous_threshold_deg: The mode is ``"ambiguous"`` if the phase between
+                crossed dipoles is closer to 0° than this.
+            rx_polarity: +1 or -1 for each receiver; -1 for one whose antenna feed or
+                cable is reversed. Default: +1.
         """
         return load_files_to_dataframe(
             folders=folders,

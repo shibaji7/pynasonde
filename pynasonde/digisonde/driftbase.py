@@ -3,12 +3,10 @@
 
 Connection details
 ------------------
-host     : 129.63.134.45
-database : drift  ← a Firebird *alias*, not a filesystem path (unlike a
-           raw path such as ``/ext2/db/ib/dfdb``, which does not exist on
-           the server — the registered alias is ``drift``)
-role     : COMMON  ← required; grants SELECT/EXECUTE to drift data
-driver   : fdb  (native Python Firebird client, no Java required)
+- host: 129.63.134.45
+- database: drift  ← a Firebird *alias*, not a filesystem path
+- role: COMMON  ← required; grants SELECT/EXECUTE to drift data
+- driver: fdb  (native Python Firebird client, no Java required)
 
 Install::
 
@@ -78,14 +76,14 @@ needed:
 3. A measurement can be scaled by more than one expert; :meth:`fetch_velocity`
    joins against ``BESTEXPERT`` — DriftBase's own "official expert per
    measurement" view — to pick exactly one row per measurement by default
-   (mirrors :meth:`~pynasonde.digisonde.didbase.DidBaseConnector.
-   fetch_scaled_params`'s scaler disambiguation, but DriftBase already
-   provides the "which one is authoritative" answer directly).
+   (mirrors the scaler disambiguation of
+   :meth:`~pynasonde.digisonde.didbase.DidBaseConnector.fetch_scaled_params`,
+   but DriftBase already provides the "which one is authoritative" answer directly).
 
 Loading raw DRIFTDATA/SKYDATA blobs into DataFrames
 ------------------------------------------------------
-Confirmed live: DriftBase's raw blobs are the *same* binary formats
-pynasonde already parses elsewhere — no new parser needed::
+DriftBase's raw blobs are the *same* binary formats that pynasonde already
+parses elsewhere::
 
     from pynasonde.digisonde.parsers.dft import DftExtractor
     from pynasonde.digisonde.parsers.sky import SkyExtractor
@@ -110,10 +108,7 @@ pynasonde already parses elsewhere — no new parser needed::
     sky_df = ext.to_pandas()  # columns: x_coord, y_coord, spect_amp, spect_dop,
                                # zenith_angle, n_sources, rms_error, datetime, ...
 
-Verified against real AL945 (2015-03-16) blobs: a 393,216-byte ``.DFT``
-file (96 x 4096-byte blocks) parsed into 196,608 Doppler-spectra rows,
-and a ``.SKY`` file parsed into 1,781 skymap-point rows — both with
-sensible physical values. ``fetch_sky_files``'s default filenames
+The default filenames of ``fetch_sky_files``
 (``{station}_{timestamp}.SKY``, one per measurement via ``BESTEXPERT``)
 are required for ``extract_time_from_name``/``extract_stn_from_name`` to
 work; the ``_expert{N}``-suffixed filenames written when
@@ -289,7 +284,7 @@ class DriftBaseConnector:
                     f"Database '{database}' not found on {host}.\n"
                     "If this is meant to be a Firebird alias (not a filesystem "
                     "path), double-check the alias name with the DriftBase "
-                    "administrator.\nFirebird error: {e}"
+                    f"administrator.\nFirebird error: {e}"
                 )
             if (
                 "335544578" in msg
@@ -427,9 +422,9 @@ class DriftBaseConnector:
     def experts(self) -> pd.DataFrame:
         """Return the catalog of drift "experts" (scalers) DriftBase knows.
 
-        Analogous to :meth:`~pynasonde.digisonde.didbase.
-        DidBaseConnector.scaled_params_catalog` — ``EXPERT.RANK`` mirrors
-        DIDBase's ``SCALER.RANK``, but there is no human/auto flag here
+        Analogous to
+        :meth:`~pynasonde.digisonde.didbase.DidBaseConnector.scaled_params_catalog` —
+        ``EXPERT.RANK`` mirrors DIDBase's ``SCALER.RANK``, but there is no human/auto flag here
         (see :meth:`fetch_velocity`'s ``prefer_best`` for how DriftBase's
         own ``BESTEXPERT`` view resolves multi-expert measurements).
 

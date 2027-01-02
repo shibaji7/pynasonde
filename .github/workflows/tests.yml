@@ -194,3 +194,7 @@ jobs:
       - name: Build documentation (strict)
         run: python -m sphinx -W --keep-going -j auto -b dirhtml docs site
         shell: bash
+
+      - name: Check that the reference shows every public name
+        run: python tools/check_reference.py site
+        shell: bash

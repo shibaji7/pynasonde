@@ -6,5 +6,6 @@ Dataclasses for SBF-format records and frequency groups.
 
 ```{eval-rst}
 .. automodule:: pynasonde.digisonde.datatypes.sbfdatatypes
-   :members: SbfDataFile, SbfDataUnit, SbfFreuencyGroup, SbfHeader
+   :members:
+   :inherited-members:
 ```
